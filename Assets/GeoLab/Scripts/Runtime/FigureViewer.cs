@@ -24,8 +24,11 @@ namespace GeoLab
         Vector3 m_LastMouse;
         Coroutine m_Return;
 
+        static FigureViewer s_Active;
+
         void Awake()
         {
+            s_Active = this;
             BuildSocle();
 
             m_Holder = new GameObject("Figure en main").transform;
@@ -159,25 +162,34 @@ namespace GeoLab
             m_Holder.rotation = m_HomeRotation;
         }
 
-        /// <summary>Sur ordinateur : glisser la souris sur la figure la fait tourner.</summary>
+        /// <summary>Sur écran : glisser la souris ou le doigt sur la figure la fait tourner.</summary>
         void MouseRotate()
         {
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (mouse == null) return;
-            Vector3 position = mouse.position.ReadValue();
-            if (mouse.leftButton.wasPressedThisFrame)
+            var pointer = UnityEngine.InputSystem.Pointer.current;
+            if (pointer == null) return;
+            Vector3 position = pointer.position.ReadValue();
+            if (pointer.press.wasPressedThisFrame)
             {
                 var ray = Camera.main.ScreenPointToRay(position);
                 m_Dragging = m_Collider.Raycast(ray, out _, 10f);
                 m_LastMouse = position;
             }
-            if (mouse.leftButton.wasReleasedThisFrame) m_Dragging = false;
+            if (pointer.press.wasReleasedThisFrame || !pointer.press.isPressed) m_Dragging = false;
             if (!m_Dragging) return;
             var delta = position - m_LastMouse;
             m_LastMouse = position;
+            // Même vitesse quelle que soit la taille de l'écran.
+            float speed = 480f / Mathf.Max(Screen.height, 1);
             var camera = Camera.main.transform;
-            m_HomeRotation = Quaternion.AngleAxis(-delta.x * 0.4f, Vector3.up) * Quaternion.AngleAxis(delta.y * 0.4f, camera.right) * m_HomeRotation;
+            m_HomeRotation = Quaternion.AngleAxis(-delta.x * speed, Vector3.up) * Quaternion.AngleAxis(delta.y * speed, camera.right) * m_HomeRotation;
             m_Holder.rotation = m_HomeRotation;
+        }
+
+        /// <summary>Vrai si une figure est affichée à cet endroit de l'écran.</summary>
+        public static bool IsFigureAt(Vector2 screenPosition)
+        {
+            if (s_Active == null || !s_Active.m_Holder.gameObject.activeSelf || Camera.main == null) return false;
+            return s_Active.m_Collider.Raycast(Camera.main.ScreenPointToRay(screenPosition), out _, 10f);
         }
     }
 

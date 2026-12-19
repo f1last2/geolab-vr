@@ -231,6 +231,85 @@ public static class GeoLabSetup
         };
     }
 
+    // ---------- 4. Version téléphone ----------
+
+    const string PhoneTestKey = "GeoLab.TestTelephone";
+
+    /// <summary>Quand la case est cochée, le bouton Play lance GeoLab comme sur un téléphone.</summary>
+    [MenuItem("GeoLab/Tester en mode téléphone", priority = 30)]
+    static void TogglePhoneTest()
+    {
+        bool on = !EditorPrefs.GetBool(PhoneTestKey, false);
+        EditorPrefs.SetBool(PhoneTestKey, on);
+        File.WriteAllText(Report, "Test en mode téléphone : " + (on ? "oui" : "non"));
+    }
+
+    [MenuItem("GeoLab/Tester en mode téléphone", true)]
+    static bool TogglePhoneTestCheck()
+    {
+        Menu.SetChecked("GeoLab/Tester en mode téléphone", EditorPrefs.GetBool(PhoneTestKey, false));
+        return true;
+    }
+
+    /// <summary>
+    /// Exporte une version pour téléphone Android, sans réalité virtuelle :
+    /// OpenXR est retiré le temps de l'export, puis tous les réglages Quest sont remis.
+    /// </summary>
+    [MenuItem("GeoLab/Exporter l'APK téléphone Android", priority = 41)]
+    static void ExportPhone()
+    {
+        File.WriteAllText(Report, "En cours (téléphone)");
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        EditorApplication.delayCall += () =>
+        {
+            var target = NamedBuildTarget.Android;
+            string id = PlayerSettings.GetApplicationIdentifier(target);
+            string name = PlayerSettings.productName;
+            var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            var preloaded = PlayerSettings.GetPreloadedAssets();
+            EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out XRGeneralSettingsPerBuildTarget perTarget);
+            var general = perTarget != null ? perTarget.SettingsForBuildTarget(BuildTargetGroup.Android) : null;
+            var manager = perTarget != null ? perTarget.ManagerSettingsForBuildTarget(BuildTargetGroup.Android) : null;
+            bool hadLoader = manager != null && manager.activeLoaders.Count > 0;
+            bool initOnStart = general != null && general.InitManagerOnStart;
+            string text;
+            try
+            {
+                // Une autre application : elle s'installe à côté de la version Quest.
+                PlayerSettings.SetApplicationIdentifier(target, "com.siruiseboilat.geolab.mobile");
+                PlayerSettings.productName = "GeoLab Mobile";
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+                if (manager != null) XRPackageMetadataStore.RemoveLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", BuildTargetGroup.Android);
+                if (general != null) general.InitManagerOnStart = false;
+                PlayerSettings.Android.bundleVersionCode++;
+                EditorUserBuildSettings.buildAppBundle = false;
+                AssetDatabase.SaveAssets();
+
+                Directory.CreateDirectory("Builds");
+                var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/GeoLab-Android.apk", BuildTarget.Android, BuildOptions.None);
+                text = $"Téléphone : {report.summary.result} en {report.summary.totalTime:mm\\:ss}, {report.summary.totalErrors} erreur(s)\n";
+                foreach (var step in report.steps)
+                foreach (var message in step.messages)
+                    if (message.type == LogType.Error || message.type == LogType.Exception) text += $"[{step.name}] {message.content}\n";
+            }
+            finally
+            {
+                // On remet la version Meta Quest telle qu'elle était.
+                PlayerSettings.SetApplicationIdentifier(target, id);
+                PlayerSettings.productName = name;
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, apis);
+                PlayerSettings.SetPreloadedAssets(preloaded);
+                if (manager != null && hadLoader) XRPackageMetadataStore.AssignLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", BuildTargetGroup.Android);
+                if (general != null) { general.InitManagerOnStart = initOnStart; EditorUtility.SetDirty(general); }
+                if (manager != null) EditorUtility.SetDirty(manager);
+                AssetDatabase.SaveAssets();
+            }
+            text += $"Réglages Quest remis : {id}, OpenXR {(manager != null && manager.activeLoaders.Count > 0 ? "actif" : "absent")}";
+            File.WriteAllText(Report, text);
+        };
+    }
+
     static void Write(List<string> log)
     {
         Directory.CreateDirectory("Logs");

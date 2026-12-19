@@ -35,6 +35,10 @@ namespace GeoLab
 
         /// <summary>Vrai si aucun casque n'est branché : on joue à la souris.</summary>
         public static bool Desktop { get; set; }
+        /// <summary>Vrai sur téléphone : on joue au doigt sur l'écran tactile.</summary>
+        public static bool Touch { get; set; }
+        /// <summary>Vrai pendant l'étude d'une figure.</summary>
+        public static bool StudyOpen { get; set; }
 
         void Start()
         {
@@ -252,6 +256,7 @@ namespace GeoLab
         {
             GeoAudio.Play(GeoAudio.Click);
             Show(Page.Study);
+            StudyOpen = true;
             m_Study.Open(m_Level, topic, m_Intermediate);
         }
 
@@ -259,6 +264,7 @@ namespace GeoLab
         public void CloseStudy()
         {
             m_Viewer.Clear();
+            StudyOpen = false;
             m_Study.Close();
             Back(Page.Level);
         }

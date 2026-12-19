@@ -19,6 +19,7 @@ On choisit son profil (débutant ou intermédiaire), un niveau de 1 à 4, puis u
 - Deux profils : **débutant** (explication simple) et **intermédiaire** (propriété ou formule en plus)
 - Figures **attrapables** à la manette, qui reviennent sur leur socle quand on les lâche
 - **Mode ordinateur** automatique quand aucun casque n'est branché : on joue à la souris
+- **Version téléphone Android** : on touche les boutons et on fait tourner les figures avec le doigt
 - Toutes les figures sont **construites par le code** : aucun modèle 3D externe
 
 ## Le parcours
@@ -46,11 +47,11 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md).
 
 ## Commandes
 
-| Action | Meta Quest | Ordinateur (sans casque) |
-|---|---|---|
-| Appuyer sur un bouton | Viser avec le laser, puis gâchette avant | Clic gauche |
-| Attraper une figure | Viser la figure, puis gâchette arrière (grip) | Clic gauche maintenu sur la figure |
-| Regarder autour | Tourner la tête | Clic droit maintenu |
+| Action | Meta Quest | Ordinateur (sans casque) | Téléphone |
+|---|---|---|---|
+| Appuyer sur un bouton | Viser avec le laser, puis gâchette avant | Clic gauche | Toucher le bouton |
+| Tourner une figure | Viser la figure, puis gâchette arrière (grip) | Clic gauche maintenu sur la figure | Glisser le doigt sur la figure |
+| Regarder autour | Tourner la tête | Clic droit maintenu | Glisser le doigt hors du panneau |
 
 ## Installer
 
@@ -60,7 +61,15 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md).
 2. Brancher le casque au PC et installer l'APK avec **Meta Quest Developer Hub** ou **SideQuest**.
 3. Dans le casque : **Bibliothèque > Sources inconnues > GeoLab**.
 
-L'APK se crée depuis Unity avec **GeoLab > Exporter l'APK Meta Quest**. Il n'est pas enregistré dans Git : pour le partager, l'ajouter à une **Release** GitHub.
+L'APK se crée depuis Unity avec **GeoLab > Exporter l'APK Meta Quest**.
+
+### Sur un téléphone Android
+
+1. Copier `GeoLab-Android.apk` sur le téléphone.
+2. L'ouvrir et autoriser l'**installation d'applications inconnues** pour l'application qui l'ouvre (Fichiers, navigateur…).
+3. Lancer **GeoLab Mobile** et tenir le téléphone **à l'horizontale**.
+
+Cette version est une application à part (`com.siruiseboilat.geolab.mobile`) : elle peut être installée à côté de la version Quest. Elle demande Android 12 ou plus et un téléphone 64 bits. Elle se crée avec **GeoLab > Exporter l'APK téléphone Android**. Il n'est pas enregistré dans Git : pour le partager, l'ajouter à une **Release** GitHub.
 
 ### Dans Unity
 
@@ -68,7 +77,7 @@ L'APK se crée depuis Unity avec **GeoLab > Exporter l'APK Meta Quest**. Il n'es
 2. Cloner le dépôt et l'ajouter dans Unity Hub (**Add > Add project from disk**).
 3. Ouvrir `Assets/GeoLab/Scenes/GeoLab.unity` et appuyer sur **Play**.
 
-Sans casque, l'application démarre en mode ordinateur.
+Sans casque, l'application démarre en mode ordinateur. Pour voir le jeu comme sur un téléphone, cocher **GeoLab > Tester en mode téléphone** avant **Play**.
 
 ## Technologies
 
@@ -94,7 +103,7 @@ Sans casque, l'application démarre en mode ordinateur.
 
 ## Limites de la version 1
 
-- Testée dans l'éditeur Unity, **pas encore dans un vrai casque**.
+- Testée dans l'éditeur Unity, **pas encore dans un vrai casque ni sur un vrai téléphone** (le toucher a été simulé à la souris).
 - Les champs de connexion et d'inscription sont **décoratifs** : aucun compte n'est enregistré.
 - La taille des textes doit encore être vérifiée dans le casque.
 

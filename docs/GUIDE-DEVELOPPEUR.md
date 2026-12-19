@@ -7,7 +7,9 @@
 | **1. Préparer la VR (Meta Quest)** | Importe le joueur VR, active OpenXR et le profil Meta Quest, règle Android, crée les matériaux et les polices |
 | **2. Construire la scène** | Recrée `GeoLab.unity` : joueur VR, système d'événements, objet GeoLab |
 | **Capture de la vue de jeu** | Enregistre une image dans `Logs/Captures` (pendant le jeu) |
+| **Tester en mode téléphone** | Case à cocher : **Play** lance le jeu comme sur un téléphone |
 | **Exporter l'APK Meta Quest** | Crée `Builds/GeoLab.apk` |
+| **Exporter l'APK téléphone Android** | Crée `Builds/GeoLab-Android.apk`, sans réalité virtuelle |
 
 Chaque commande écrit son résultat dans `Logs/geolab.txt`.
 
@@ -26,6 +28,16 @@ Après un clonage, les étapes 1 et 2 sont déjà faites : leurs résultats sont
 - [ ] Chaque figure se construit sans erreur dans la console
 - [ ] La figure tourne à la souris et revient avec « Replacer »
 - [ ] Dans le casque : laser, saisie avec la gâchette arrière, lisibilité des textes
+
+## Tester la version téléphone
+
+1. Cocher **GeoLab > Tester en mode téléphone**.
+2. Dans la vue **Game**, choisir le format **2160x1080 Landscape**.
+3. Appuyer sur **Play**. La console affiche « GeoLab : mode téléphone, écran tactile ».
+
+La souris remplace le doigt. Le glissement « hors du panneau » pour regarder autour ne se teste que sur un vrai téléphone.
+
+Décocher la case après le test pour revenir au mode ordinateur.
 
 ## Ajouter une figure
 
@@ -67,6 +79,16 @@ Les écrans sont dans `GeoApp.cs`, une fonction par écran (`BuildLogin`, `Build
 
 Réglages Android : identifiant `com.siruiseboilat.geolab`, IL2CPP, ARM64, Vulkan, Android 12 minimum.
 
+### Version téléphone
+
+**GeoLab > Exporter l'APK téléphone Android** crée `Builds/GeoLab-Android.apk`. Pendant l'export seulement, la commande :
+
+- retire OpenXR, pour que l'application ne cherche pas de casque ;
+- change l'identifiant en `com.siruiseboilat.geolab.mobile` et le nom en « GeoLab Mobile » ;
+- ajoute OpenGL ES 3 en plus de Vulkan, pour les téléphones plus anciens.
+
+Tous les réglages Quest sont remis à la fin, même si l'export échoue. `Logs/geolab.txt` le confirme par la ligne « Réglages Quest remis ».
+
 ## Problèmes connus
 
 | Problème | Solution |
@@ -75,4 +97,5 @@ Réglages Android : identifiant `com.siruiseboilat.geolab`, IL2CPP, ARM64, Vulka
 | L'export ne démarre pas | Mettre Unity au premier plan, puis relancer la commande |
 | Le texte est trop fin à petite taille | Utiliser Orbitron en gras plutôt que Montserrat |
 | L'APK demande le suivi des yeux | Vient du profil des manettes Touch Pro ; GeoLab ne s'en sert pas |
+| Sur téléphone, le panneau est coupé | Régler `phoneFieldOfView` et `phonePitch` dans `DesktopRig.cs` |
 | Un composant devient « Missing script » | Unity veut un fichier par composant de scène, au nom de la classe |

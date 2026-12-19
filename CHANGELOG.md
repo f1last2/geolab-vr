@@ -1,5 +1,12 @@
 # Journal des versions
 
+## Version 1.1, 19 décembre 2026
+
+- Version téléphone Android : « GeoLab Mobile », sans casque, au doigt
+- Nouveau menu : **Tester en mode téléphone** et **Exporter l'APK téléphone Android**
+- La figure tourne aussi au doigt ; la vitesse ne dépend plus de la taille de l'écran
+- Sur téléphone, la vue tourne quand on glisse le doigt hors des panneaux
+
 ## Version 1.0, 19 décembre 2026
 
 Première version, réalisée à partir de la maquette Figma.

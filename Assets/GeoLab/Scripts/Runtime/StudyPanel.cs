@@ -69,7 +69,9 @@ namespace GeoLab
             m_Intermediate = intermediate;
             m_Index = 0;
             m_Canvas.gameObject.SetActive(true);
-            m_Hint.text = GeoApp.Desktop
+            m_Hint.text = GeoApp.Touch
+                ? "Glisse le doigt sur la figure pour la tourner."
+                : GeoApp.Desktop
                 ? "Clic gauche maintenu sur la figure pour la tourner."
                 : "Vise la figure et serre la gâchette arrière pour l'attraper et la tourner.";
             ShowFigure();

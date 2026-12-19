@@ -46,12 +46,12 @@ Assets/
 | `FigureViewer.cs` | Socle, apparition, rotation, saisie à la manette ou à la souris |
 | `ShapeFactory.cs` | Construction des 35 figures en 3D |
 | `Scenery.cs` | Salle : fond, brouillard, sol quadrillé, formes flottantes |
-| `DesktopRig.cs` | Détecte le casque ; sinon, caméra à hauteur d'yeux et commandes à la souris |
+| `DesktopRig.cs` | Détecte le casque ; sinon, caméra à hauteur d'yeux, commandes à la souris ou au doigt |
 | `Editor/GeoLabSetup.cs` | Menu GeoLab : réglages Quest, construction de la scène, export de l'APK |
 
 ## Déroulement
 
-1. `DesktopRig` attend une demi-seconde qu'OpenXR démarre, puis regarde si un casque est actif. Sans casque, il place la caméra à 1,60 m et cache les manettes.
+1. `DesktopRig` attend une demi-seconde qu'OpenXR démarre, puis regarde si un casque est actif. Sans casque, il place la caméra à 1,60 m et cache les manettes. Sur téléphone, il resserre le champ de vision pour que le panneau remplisse l'écran et remplace le module d'entrée par celui de l'Input System, qui gère le toucher.
 2. `Scenery` construit la salle.
 3. `GeoApp` crée le grand panneau et ses 9 pages, puis affiche le démarrage.
 4. Chaque bouton appelle `Go(page)` : une seule page est visible à la fois.
@@ -88,6 +88,20 @@ Les maillages (plaques, cônes, pyramides) sont calculés par `Meshes`, qui orie
 | Saisie des figures | `XRGrabInteractable` sur le support de la figure |
 | Retour sur le socle | Animation dans `FigureViewer.MoveHome` |
 | Souris | `GraphicRaycaster` pour les boutons, rayon sur la boîte de collision pour la rotation |
+| Toucher (téléphone) | `InputSystemUIInputModule` pour les boutons ; `Pointer.current` pour tourner la figure ; glisser hors des panneaux pour regarder autour |
+
+### Les trois modes
+
+```mermaid
+flowchart TD
+    A[Démarrage] --> B{Casque actif ?}
+    B -->|Oui| C[Mode VR<br/>lasers des manettes]
+    B -->|Non| D{Téléphone ?}
+    D -->|Non| E[Mode ordinateur<br/>souris]
+    D -->|Oui| F[Mode téléphone<br/>toucher, champ de vision resserré]
+```
+
+Pendant l'étude d'une figure, la caméra du téléphone recule de 45 cm pour montrer le panneau et le socle en entier.
 
 Dans le casque, les `GraphicRaycaster` sont coupés : seuls les lasers des manettes cliquent.
 
