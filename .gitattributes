@@ -1,0 +1,9 @@
+* text=auto
+*.png binary
+*.jpg binary
+*.ttf binary
+*.fbx binary
+*.asset -text
+*.unity -text
+*.prefab -text
+*.mat -text

@@ -1,0 +1,98 @@
+# Architecture
+
+## Vue d'ensemble
+
+```mermaid
+flowchart TD
+    S[Scène GeoLab.unity] --> R[XR Origin<br/>joueur VR]
+    S --> E[EventSystem<br/>XRUIInputModule]
+    S --> G[Objet GeoLab]
+    G --> D[DesktopRig<br/>casque ou souris ?]
+    G --> SC[Scenery<br/>salle 3D]
+    G --> A[GeoApp<br/>9 écrans]
+    A --> U[GeoUI<br/>boutons, textes]
+    A --> P[StudyPanel<br/>panneau d'étude]
+    P --> V[FigureViewer<br/>socle et saisie]
+    V --> F[ShapeFactory<br/>figures 3D]
+    P --> C[(GeoContent<br/>programme)]
+```
+
+La scène ne contient que le joueur VR, le système d'événements et un objet `GeoLab`. Tout le reste (écrans, panneau, figures, décor) est **construit par le code au lancement**. Ainsi, une modification se fait à un seul endroit, dans le code, et pas dans la scène.
+
+## Dossiers
+
+```
+Assets/
+├── GeoLab/
+│   ├── Scripts/
+│   │   ├── Runtime/        Code de l'application
+│   │   └── Editor/         Menu « GeoLab » de Unity
+│   ├── Resources/GeoLab/   Fonds d'écran, matériaux et polices chargés par le code
+│   ├── Polices/            Fichiers des polices (licence OFL)
+│   └── Scenes/GeoLab.unity Scène unique
+├── Samples/                Joueur VR prêt à l'emploi (XR Interaction Toolkit)
+└── XR/, XRI/               Réglages OpenXR et XR Interaction Toolkit
+```
+
+## Scripts
+
+| Fichier | Rôle |
+|---|---|
+| `GeoApp.cs` | Construit les 9 écrans et gère la navigation entre eux |
+| `GeoUI.cs` | Couleurs, polices, placement en coordonnées Figma, boutons, champs, traits |
+| `Effects.cs` | Dégradé de texte, survol des boutons, étiquettes tournées vers le joueur, sons générés |
+| `GeoContent.cs` | Le programme : niveaux, thèmes, figures et leurs textes |
+| `StudyPanel.cs` | Panneau d'étude : nom, leçon, « À retenir », boutons |
+| `FigureViewer.cs` | Socle, apparition, rotation, saisie à la manette ou à la souris |
+| `ShapeFactory.cs` | Construction des 35 figures en 3D |
+| `Scenery.cs` | Salle : fond, brouillard, sol quadrillé, formes flottantes |
+| `DesktopRig.cs` | Détecte le casque ; sinon, caméra à hauteur d'yeux et commandes à la souris |
+| `Editor/GeoLabSetup.cs` | Menu GeoLab : réglages Quest, construction de la scène, export de l'APK |
+
+## Déroulement
+
+1. `DesktopRig` attend une demi-seconde qu'OpenXR démarre, puis regarde si un casque est actif. Sans casque, il place la caméra à 1,60 m et cache les manettes.
+2. `Scenery` construit la salle.
+3. `GeoApp` crée le grand panneau et ses 9 pages, puis affiche le démarrage.
+4. Chaque bouton appelle `Go(page)` : une seule page est visible à la fois.
+5. Au choix d'un thème, `GeoApp` cache le grand panneau et `StudyPanel` s'ouvre à gauche du joueur.
+6. `StudyPanel` demande la figure à `FigureViewer`, qui la fait construire par `ShapeFactory` et la pose sur le socle.
+
+## Construction d'une figure
+
+Chaque figure est décrite en quelques lignes dans `ShapeFactory.Build`. Une unité vaut 12 cm dans le casque.
+
+```csharp
+case "triangle":
+    b.Polygon(Poly(V(-2, -1.4f), V(2.2f, -1.4f), V(0.4f, 1.8f)), "ABC", intermediate);
+    break;
+```
+
+| Pièce | Fonction | Rendu |
+|---|---|---|
+| Point nommé | `Point` | Petite sphère blanche et sa lettre |
+| Côté, arête | `Edge` | Cylindre fin rose lumineux |
+| Droite, demi-droite | `Line` | Arête et flèches aux bouts infinis |
+| Trait de construction | `Dashed` | Pointillés bleus |
+| Figure plane | `Polygon` | Plaque transparente, côtés et sommets |
+| Solide | `Box`, `Prism`, `Pyramid`, `Cylinder`, `Cone`, `Sphere` | Volume transparent et arêtes lumineuses |
+| Volume en petits cubes | `UnitCubes` | Cubes d'1 cm³ empilés |
+
+Les maillages (plaques, cônes, pyramides) sont calculés par `Meshes`, qui oriente chaque face vers l'extérieur.
+
+## Interaction
+
+| Élément | Composant |
+|---|---|
+| Laser et boutons | `XRUIInputModule` + `TrackedDeviceGraphicRaycaster` sur chaque panneau |
+| Saisie des figures | `XRGrabInteractable` sur le support de la figure |
+| Retour sur le socle | Animation dans `FigureViewer.MoveHome` |
+| Souris | `GraphicRaycaster` pour les boutons, rayon sur la boîte de collision pour la rotation |
+
+Dans le casque, les `GraphicRaycaster` sont coupés : seuls les lasers des manettes cliquent.
+
+## Rendu
+
+- **Faces** : matériau URP Lit transparent, visible des deux côtés (`Resources/GeoLab/Materiaux/Face.mat`).
+- **Arêtes et points** : matériau URP Unlit (`Lumiere.mat`), coloré par objet avec un `MaterialPropertyBlock`.
+- Les matériaux sont dans `Resources` pour que leurs shaders soient inclus dans l'APK.

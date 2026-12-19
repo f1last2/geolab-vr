@@ -1,0 +1,240 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GeoLab;
+using TMPro;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.PackageManager.UI;
+using UnityEditor.SceneManagement;
+using UnityEditor.XR.Management;
+using UnityEditor.XR.Management.Metadata;
+using UnityEditor.XR.OpenXR.Features;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.TextCore.LowLevel;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+using UnityEngine.XR.Management;
+using UnityEngine.XR.OpenXR;
+
+/// <summary>
+/// Menu « GeoLab » de Unity : prépare le projet pour le Meta Quest, construit la scène
+/// et exporte l'APK. Chaque étape écrit son résultat dans Logs/geolab.txt.
+/// </summary>
+public static class GeoLabSetup
+{
+    const string Report = "Logs/geolab.txt";
+    const string ScenePath = "Assets/GeoLab/Scenes/GeoLab.unity";
+    const string ResourceFolder = "Assets/GeoLab/Resources/GeoLab";
+
+    // ---------- 1. Préparer le projet ----------
+
+    [MenuItem("GeoLab/1. Préparer la VR (Meta Quest)", priority = 0)]
+    public static void Prepare()
+    {
+        var log = new List<string>();
+        ImportSamples(log);
+        ConfigureOpenXR(log);
+        ConfigurePlayer(log);
+        CreateMaterials(log);
+        CreateFonts(log);
+        AssetDatabase.SaveAssets();
+        Write(log);
+    }
+
+    static void ImportSamples(List<string> log)
+    {
+        foreach (var sample in Sample.FindByPackage("com.unity.xr.interaction.toolkit", null))
+        {
+            if (sample.displayName != "Starter Assets") continue;
+            if (!sample.isImported) sample.Import(Sample.ImportOptions.OverridePreviousImports);
+            log.Add("Exemples XR importés : " + sample.displayName);
+        }
+    }
+
+    static void ConfigureOpenXR(List<string> log)
+    {
+        EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out XRGeneralSettingsPerBuildTarget perTarget);
+        if (perTarget == null)
+        {
+            Directory.CreateDirectory("Assets/XR");
+            perTarget = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
+            AssetDatabase.CreateAsset(perTarget, "Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
+            EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, perTarget, true);
+        }
+        if (!perTarget.HasSettingsForBuildTarget(BuildTargetGroup.Android)) perTarget.CreateDefaultSettingsForBuildTarget(BuildTargetGroup.Android);
+        if (!perTarget.HasManagerSettingsForBuildTarget(BuildTargetGroup.Android)) perTarget.CreateDefaultManagerSettingsForBuildTarget(BuildTargetGroup.Android);
+        var manager = perTarget.ManagerSettingsForBuildTarget(BuildTargetGroup.Android);
+        bool assigned = XRPackageMetadataStore.AssignLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", BuildTargetGroup.Android);
+        log.Add("OpenXR sur Android : " + (assigned || manager.activeLoaders.Count > 0 ? "oui" : "ÉCHEC"));
+
+        FeatureHelpers.RefreshFeatures(BuildTargetGroup.Android);
+        var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android);
+        var wanted = new[] { "MetaQuestFeature", "OculusTouchControllerProfile", "MetaQuestTouchPlusControllerProfile", "MetaQuestTouchProControllerProfile" };
+        foreach (var feature in settings.GetFeatures())
+            if (wanted.Contains(feature.GetType().Name))
+            {
+                feature.enabled = true;
+                log.Add("Fonction OpenXR activée : " + feature.GetType().Name);
+            }
+        settings.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
+        EditorUtility.SetDirty(settings);
+        EditorUtility.SetDirty(manager);
+    }
+
+    static void ConfigurePlayer(List<string> log)
+    {
+        PlayerSettings.companyName = "Siruise Boilat";
+        PlayerSettings.productName = "GeoLab";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.siruiseboilat.geolab");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel32;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.bundleVersion = "1.0";
+        EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
+        log.Add("Réglages Android : IL2CPP, ARM64, Vulkan, Android 12 minimum");
+    }
+
+    static void CreateMaterials(List<string> log)
+    {
+        Directory.CreateDirectory(ResourceFolder + "/Materiaux");
+
+        // Faces transparentes, visibles des deux côtés.
+        var face = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Face" };
+        face.SetFloat("_Surface", 1f);
+        face.SetFloat("_Blend", 0f);
+        face.SetFloat("_Cull", 0f);
+        face.SetFloat("_ZWrite", 0f);
+        face.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        face.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        face.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        face.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        face.SetFloat("_Smoothness", 0.7f);
+        face.SetOverrideTag("RenderType", "Transparent");
+        face.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        face.renderQueue = (int)RenderQueue.Transparent;
+        face.SetColor("_BaseColor", new Color(0.55f, 0.27f, 0.85f, 0.45f));
+        Save(face, ResourceFolder + "/Materiaux/Face.mat");
+
+        // Arêtes et points lumineux, sans ombre ni éclairage.
+        var glow = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "Lumiere" };
+        glow.SetColor("_BaseColor", Color.white);
+        Save(glow, ResourceFolder + "/Materiaux/Lumiere.mat");
+        log.Add("Matériaux créés : Face, Lumiere");
+    }
+
+    static void Save(Object asset, string path)
+    {
+        AssetDatabase.DeleteAsset(path);
+        AssetDatabase.CreateAsset(asset, path);
+    }
+
+    /// <summary>Crée une police TextMesh Pro pour chaque fichier .ttf du dossier GeoLab/Polices.</summary>
+    static void CreateFonts(List<string> log)
+    {
+        Directory.CreateDirectory(ResourceFolder + "/Polices");
+        foreach (var path in Directory.GetFiles("Assets/GeoLab/Polices", "*.ttf"))
+        {
+            string name = Path.GetFileNameWithoutExtension(path).Split('-', '[')[0];
+            string target = $"{ResourceFolder}/Polices/{name}.asset";
+            if (File.Exists(target)) continue;
+            var font = AssetDatabase.LoadAssetAtPath<Font>(path.Replace('\\', '/'));
+            var asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+            asset.name = name;
+            AssetDatabase.CreateAsset(asset, target);
+            asset.atlasTextures[0].name = name + " Atlas";
+            AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+            asset.material.name = name + " Material";
+            AssetDatabase.AddObjectToAsset(asset.material, asset);
+            if (TMP_Settings.defaultFontAsset != null) asset.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
+            EditorUtility.SetDirty(asset);
+            log.Add("Police créée : " + name);
+        }
+    }
+
+    // ---------- 2. Construire la scène ----------
+
+    [MenuItem("GeoLab/2. Construire la scène", priority = 1)]
+    public static void BuildScene()
+    {
+        var log = new List<string>();
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var light = new GameObject("Lumière", typeof(Light)).GetComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = 1.1f;
+        light.shadows = LightShadows.None;
+        light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+        var rig = AssetDatabase.FindAssets("\"XR Origin (XR Rig)\" t:Prefab")
+            .Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(p => p.Contains("Starter Assets"));
+        if (rig != null)
+        {
+            PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(rig));
+            log.Add("Joueur VR ajouté : " + rig);
+        }
+        else
+        {
+            var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" };
+            camera.transform.position = new Vector3(0f, 1.6f, 0f);
+            log.Add("ATTENTION : XR Origin introuvable, caméra simple ajoutée. Lance d'abord l'étape 1.");
+        }
+
+        new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
+        var app = new GameObject("GeoLab");
+        app.AddComponent<DesktopRig>();
+        app.AddComponent<Scenery>();
+        app.AddComponent<GeoApp>();
+
+        Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        log.Add("Scène enregistrée : " + ScenePath);
+        Write(log);
+    }
+
+    // ---------- 3. Capture et export ----------
+
+    [MenuItem("GeoLab/Capture de la vue de jeu", priority = 20)]
+    static void Capture()
+    {
+        Directory.CreateDirectory("Logs/Captures");
+        string path = $"Logs/Captures/geolab-{System.DateTime.Now:HHmmss}.png";
+        ScreenCapture.CaptureScreenshot(path);
+        File.WriteAllText(Report, "Capture : " + path);
+    }
+
+    [MenuItem("GeoLab/Exporter l'APK Meta Quest", priority = 40)]
+    static void Export()
+    {
+        File.WriteAllText(Report, "En cours");
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        PlayerSettings.Android.bundleVersionCode++;
+        EditorUserBuildSettings.buildAppBundle = false;
+        AssetDatabase.SaveAssets();
+        EditorApplication.delayCall += () =>
+        {
+            Directory.CreateDirectory("Builds");
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/GeoLab.apk", BuildTarget.Android, BuildOptions.None);
+            string text = $"{report.summary.result} en {report.summary.totalTime:mm\\:ss}, {report.summary.totalErrors} erreur(s)\n";
+            foreach (var step in report.steps)
+            foreach (var message in step.messages)
+                if (message.type == LogType.Error || message.type == LogType.Exception) text += $"[{step.name}] {message.content}\n";
+            File.WriteAllText(Report, text);
+        };
+    }
+
+    static void Write(List<string> log)
+    {
+        Directory.CreateDirectory("Logs");
+        File.WriteAllText(Report, string.Join("\n", log));
+        Debug.Log("GeoLab :\n" + string.Join("\n", log));
+    }
+}

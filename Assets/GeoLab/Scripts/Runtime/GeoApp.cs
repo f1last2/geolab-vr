@@ -1,0 +1,274 @@
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+
+namespace GeoLab
+{
+    /// <summary>
+    /// Application GeoLab : construit les écrans de la maquette Figma sur un grand panneau
+    /// flottant, gère le parcours, puis ouvre le panneau d'étude d'une figure en 3D.
+    /// Toutes les positions (x, y) sont celles de Figma, dans un cadre de 1512 x 982.
+    /// </summary>
+    public class GeoApp : MonoBehaviour
+    {
+        enum Page { Splash, Login, SignUp, Type, Levels, Level, Study }
+
+        [Header("Placement dans la pièce (mètres)")]
+        public Vector3 panelPosition = new Vector3(0f, 1.45f, 1.9f);
+        public float panelScale = 0.0013f;
+
+        readonly Dictionary<Page, RectTransform> m_Pages = new Dictionary<Page, RectTransform>();
+        Canvas m_Main;
+        Image m_Background;
+        Sprite m_MenuBackground, m_SplashBackground;
+        FigureViewer m_Viewer;
+        StudyPanel m_Study;
+        TextMeshProUGUI m_Toast;
+        float m_ToastUntil;
+
+        bool m_Intermediate;
+        int m_Level = 1;
+        RectTransform m_LevelPage;
+
+        /// <summary>Vrai si aucun casque n'est branché : on joue à la souris.</summary>
+        public static bool Desktop { get; set; }
+
+        void Start()
+        {
+            m_MenuBackground = LoadSprite("fond_menu");
+            m_SplashBackground = LoadSprite("fond_splash");
+            m_Main = CreateCanvas("Écran GeoLab", GeoUI.FrameWidth, GeoUI.FrameHeight, panelPosition, Quaternion.identity, panelScale);
+
+            m_Background = GeoUI.Image(m_Main.transform, "Fond", GeoUI.FrameWidth / 2f, GeoUI.FrameHeight / 2f, GeoUI.FrameWidth, GeoUI.FrameHeight, m_MenuBackground, Color.white);
+            m_Background.type = Image.Type.Simple;
+            var frame = GeoUI.Image(m_Main.transform, "Cadre", GeoUI.FrameWidth / 2f, GeoUI.FrameHeight / 2f, GeoUI.FrameWidth + 8f, GeoUI.FrameHeight + 8f, GeoUI.PanelFrame, new Color(1f, 1f, 1f, 0.7f));
+            frame.transform.SetAsFirstSibling();
+
+            m_Pages[Page.Splash] = BuildSplash();
+            m_Pages[Page.Login] = BuildLogin();
+            m_Pages[Page.SignUp] = BuildSignUp();
+            m_Pages[Page.Type] = BuildType();
+            m_Pages[Page.Levels] = BuildLevels();
+            m_Pages[Page.Level] = GeoUI.Stretch(m_Main.transform, "Niveau choisi");
+
+            m_Toast = GeoUI.Text(m_Main.transform, "", GeoUI.BodyFont, 22f, 756f, 950f, 1200f, 40f);
+            m_Toast.color = GeoUI.Blue;
+
+            m_Viewer = new GameObject("Visionneuse de figures").AddComponent<FigureViewer>();
+            m_Study = new GameObject("Panneau d'étude").AddComponent<StudyPanel>();
+            m_Study.Build(this, m_Viewer);
+
+            Show(Page.Splash);
+            StartCoroutine(LeaveSplash());
+        }
+
+        void Update()
+        {
+            if (m_ToastUntil > 0f && Time.time > m_ToastUntil)
+            {
+                m_ToastUntil = 0f;
+                m_Toast.text = "";
+            }
+        }
+
+        // ---------- Outils ----------
+
+        public static Canvas CreateCanvas(string name, float width, float height, Vector3 position, Quaternion rotation, float scale)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster));
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = Camera.main;
+            go.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 3f;
+            var rect = (RectTransform)go.transform;
+            rect.sizeDelta = new Vector2(width, height);
+            rect.SetPositionAndRotation(position, rotation);
+            rect.localScale = Vector3.one * scale;
+            return canvas;
+        }
+
+        static Sprite LoadSprite(string name)
+        {
+            var texture = Resources.Load<Texture2D>("GeoLab/" + name);
+            return texture == null ? null : Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * 0.5f);
+        }
+
+        void Show(Page page)
+        {
+            foreach (var pair in m_Pages) pair.Value.gameObject.SetActive(pair.Key == page);
+            m_Main.gameObject.SetActive(page != Page.Study);
+            m_Background.sprite = page == Page.Splash ? m_SplashBackground : m_MenuBackground;
+            m_Toast.text = "";
+        }
+
+        void Go(Page page)
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            Show(page);
+        }
+
+        void Back(Page page)
+        {
+            GeoAudio.Play(GeoAudio.Back);
+            Show(page);
+        }
+
+        void Toast(string text)
+        {
+            m_Toast.text = text;
+            m_ToastUntil = Time.time + 3f;
+        }
+
+        RectTransform NewPage(string name) => GeoUI.Stretch(m_Main.transform, name);
+
+        // ---------- Écran de démarrage ----------
+
+        IEnumerator LeaveSplash()
+        {
+            yield return new WaitForSeconds(6f);
+            if (m_Pages[Page.Splash].gameObject.activeSelf) Go(Page.Login);
+        }
+
+        RectTransform BuildSplash()
+        {
+            var page = NewPage("Démarrage");
+            // Tout l'écran est cliquable pour passer au suivant.
+            var skip = GeoUI.Image(page, "Passer", GeoUI.FrameWidth / 2f, GeoUI.FrameHeight / 2f, GeoUI.FrameWidth, GeoUI.FrameHeight, GeoUI.White, new Color(0f, 0f, 0f, 0f));
+            skip.raycastTarget = true;
+            skip.gameObject.AddComponent<Button>().onClick.AddListener(() => Go(Page.Login));
+
+            GeoUI.GradientTitle(page, "GEOLAB", 108f, 347f, 455f, 600f, 130f);
+            GeoUI.Text(page, "Comprendre les bases de la géométrie", GeoUI.TechFont, 17f, 340f, 541f, 560f, 40f);
+
+            GeoUI.Image(page, "Cadre", 1040f, 491f, 665f, 727f, GeoUI.SplashFrame, Color.white);
+            var text = GeoUI.Text(page,
+                "GeoLab est une application qui aide les élèves à apprendre la géométrie avec un casque de réalité virtuelle.\n\n" +
+                "On y voit en 3D des formes géométriques : droites, carrés, cercles, triangles, solides…\n\n" +
+                "On peut les attraper et les faire tourner, comme dans un jeu vidéo. Une leçon explique chaque figure.",
+                GeoUI.TechFont, 21f, 1040f, 480f, 540f, 520f, TextAlignmentOptions.Left);
+            text.lineSpacing = 18f;
+
+            var hint = GeoUI.Text(page, "Appuie sur la gâchette pour commencer", GeoUI.BodyFont, 20f, 1040f, 905f, 665f, 40f);
+            hint.color = new Color(1f, 1f, 1f, 0.6f);
+            hint.gameObject.AddComponent<Pulse>();
+            return page;
+        }
+
+        // ---------- Connexion et inscription ----------
+
+        RectTransform BuildLogin()
+        {
+            var page = NewPage("Connexion");
+            GeoUI.GradientTitle(page, "GEOLAB", 60f, 756f, 307f, 400f, 80f);
+            GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 471f, 482f, 62f);
+            GeoUI.Field(page, "MOT DE PASSE", true, 753f, 561f, 482f, 62f);
+            GeoUI.WhiteButton(page, "SE CONNECTER", 753f, 683f, 482f, 62f, () => Go(Page.Type));
+            GeoUI.TextButton(page, "Mot de passe oublié ?", GeoUI.BodyFont, 20f, 880f, 742f, 240f, 40f,
+                () => Toast("Cette version de démonstration n'enregistre pas de compte : touche « SE CONNECTER »."), TextAlignmentOptions.Right);
+            GeoUI.TextButton(page, "C'est ma première fois !", GeoUI.BodyFont, 21f, 753f, 845f, 360f, 44f, () => Go(Page.SignUp));
+            return page;
+        }
+
+        RectTransform BuildSignUp()
+        {
+            var page = NewPage("Inscription");
+            GeoUI.GradientTitle(page, "GEOLAB", 60f, 756f, 257f, 400f, 80f);
+            GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 396f, 482f, 62f);
+            GeoUI.Field(page, "ADRESSE E-MAIL", false, 753f, 490f, 482f, 62f);
+            GeoUI.Field(page, "MOT DE PASSE", true, 753f, 581f, 482f, 62f);
+            GeoUI.Field(page, "CONFIRMER LE MOT DE PASSE", true, 753f, 673f, 482f, 62f);
+            GeoUI.WhiteButton(page, "S'INSCRIRE", 753f, 794f, 482f, 62f, () => Go(Page.Type));
+            GeoUI.TextButton(page, "J'ai déjà un compte", GeoUI.BodyFont, 21f, 753f, 880f, 360f, 44f, () => Back(Page.Login));
+            return page;
+        }
+
+        // ---------- Débutant ou intermédiaire ----------
+
+        RectTransform BuildType()
+        {
+            var page = NewPage("Type");
+            GeoUI.Text(page, "DITES-NOUS VOTRE NIVEAU", GeoUI.TechFont, 40f, 756f, 195f, 1200f, 70f).fontStyle = FontStyles.Bold;
+            GeoUI.GradientButton(page, "DÉBUTANT", 756f, 409f, 348f, 108f, 30f, () => ChooseType(false));
+            GeoUI.GradientButton(page, "INTERMÉDIAIRE", 756f, 590f, 493f, 105f, 30f, () => ChooseType(true));
+            GeoUI.TextButton(page, "RETOUR", GeoUI.TitleFont, 22f, 756f, 731f, 200f, 50f, () => Back(Page.Login));
+            return page;
+        }
+
+        void ChooseType(bool intermediate)
+        {
+            m_Intermediate = intermediate;
+            Go(Page.Levels);
+        }
+
+        // ---------- Choix du niveau ----------
+
+        RectTransform BuildLevels()
+        {
+            var page = NewPage("Niveaux");
+            GeoUI.Text(page, "Veuillez choisir un niveau !", GeoUI.TechFont, 34f, 756f, 110f, 1200f, 60f).fontStyle = FontStyles.Bold;
+            GeoUI.GradientTitle(page, "GEOLAB", 60f, 257f, 536f, 420f, 90f);
+            float[] rows = { 263f, 448f, 632f, 817f };
+            for (int i = 0; i < 4; i++)
+            {
+                int level = i + 1;
+                GeoUI.Connector(page, 927f, rows[i], i < 2 ? -1 : 1);
+                GeoUI.GradientButton(page, "NIVEAU " + level, 1154f, rows[i], 454f, 98f, 34f, () => OpenLevel(level));
+            }
+            GeoUI.TextButton(page, "RETOUR", GeoUI.TitleFont, 22f, 229f, 892f, 200f, 50f, () => Back(Page.Type));
+            return page;
+        }
+
+        void OpenLevel(int level)
+        {
+            m_Level = level;
+            var page = m_Pages[Page.Level];
+            foreach (Transform child in page) Destroy(child.gameObject);
+
+            GeoUI.Text(page, "Veuillez choisir un thème !", GeoUI.TechFont, 34f, 756f, 110f, 1200f, 60f).fontStyle = FontStyles.Bold;
+            GeoUI.GradientTitle(page, "NIVEAU" + level, 66f, 278f, 516f, 460f, 100f);
+            var type = GeoUI.Text(page, m_Intermediate ? "INTERMÉDIAIRE" : "DÉBUTANT", GeoUI.TechFont, 24f, 278f, 586f, 460f, 40f);
+            type.color = new Color(1f, 1f, 1f, 0.7f);
+
+            var topics = GeoContent.Levels[level];
+            float[] rows = topics.Length == 3 ? new[] { 261f, 530f, 778f } : new[] { 390f, 680f };
+            for (int i = 0; i < topics.Length; i++)
+            {
+                var topic = topics[i];
+                int bend = topics.Length == 3 ? i - 1 : i == 0 ? -1 : 1;
+                GeoUI.Connector(page, 927f, rows[i], bend);
+                GeoUI.GradientButton(page, Spaced(topic.Name), 1155f, rows[i], 456f, 98f, 34f, () => OpenTopic(topic));
+            }
+            GeoUI.TextButton(page, "RETOUR", GeoUI.TitleFont, 22f, 229f, 890f, 200f, 50f, () => Back(Page.Levels));
+            Go(Page.Level);
+        }
+
+        /// <summary>« SYMETRIES » devient « SYMÉTRIES » sur le bouton.</summary>
+        static string Spaced(string name) => name == "SYMETRIES" ? "SYMÉTRIES" : name;
+
+        void OpenTopic(Topic topic)
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            Show(Page.Study);
+            m_Study.Open(m_Level, topic, m_Intermediate);
+        }
+
+        /// <summary>Appelé par le panneau d'étude : on revient au choix du thème.</summary>
+        public void CloseStudy()
+        {
+            m_Viewer.Clear();
+            m_Study.Close();
+            Back(Page.Level);
+        }
+    }
+
+    /// <summary>Fait respirer doucement un texte d'aide.</summary>
+    public class Pulse : MonoBehaviour
+    {
+        TMP_Text m_Text;
+        void Awake() => m_Text = GetComponent<TMP_Text>();
+        void Update() => m_Text.alpha = 0.35f + 0.35f * (1f + Mathf.Sin(Time.time * 3f)) / 2f;
+    }
+}

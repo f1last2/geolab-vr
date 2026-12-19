@@ -1,0 +1,15 @@
+# Journal des versions
+
+## Version 1.0, 19 décembre 2026
+
+Première version, réalisée à partir de la maquette Figma.
+
+- Les 9 écrans de la maquette, reproduits aux coordonnées de Figma
+- Profils débutant et intermédiaire
+- 4 niveaux, 10 thèmes, 35 figures en 3D construites par le code
+- Panneau d'étude avec leçon et propriété « À retenir »
+- Saisie des figures à la manette, rotation à la souris
+- Salle 3D : sol quadrillé, formes flottantes, brouillard
+- Mode ordinateur automatique sans casque
+- Menu GeoLab dans Unity : réglages Quest, scène, export de l'APK
+- Textes de la maquette traduits en français et corrigés
