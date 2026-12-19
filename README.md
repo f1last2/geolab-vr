@@ -100,4 +100,4 @@ Sans casque, l'application démarre en mode ordinateur.
 
 ## Auteur
 
-Siruise Boilat, étudiant en L3 Informatique, parcours Produits et Services Multimédia, Université Marie et Louis Pasteur. Design UX/UI (Figma) et développement Unity, réalisé avec l'aide de l'IA (Claude) pour une partie du code.
+Siruise Boilat, étudiant en L3 Informatique, parcours Produits et Services Multimédia, Université Marie et Louis Pasteur. Design UX/UI (Figma) et développement Unity
