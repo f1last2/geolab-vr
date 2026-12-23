@@ -79,6 +79,15 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui 
 | Regarder autour | Tourner la tête | Clic droit maintenu | Glisser le doigt hors du panneau |
 | Tirer sur une bulle (défi) | Viser la bulle, puis gâchette avant | Clic sur la bulle, ou touches 1 à 4 | Toucher la bulle |
 
+## Télécharger
+
+| Fichier | Pour |
+|---|---|
+| [GeoLab-Android-v1.3.apk](telechargements/GeoLab-Android-v1.3.apk) | Téléphone Android 12 ou plus (64 bits) : application « GeoLab Mobile » |
+| [GeoLab-Quest-v1.3.apk](telechargements/GeoLab-Quest-v1.3.apk) | Casque Meta Quest |
+
+Sur la page du fichier, cliquer sur **Download raw file** (icône de téléchargement).
+
 ## Installer
 
 ### Sur Meta Quest
