@@ -25,7 +25,7 @@ namespace GeoLab
         public static readonly Color LinkBlue = Hex("#14227A");
 
         static TMP_FontAsset s_Title, s_Tech, s_Body;
-        static Sprite s_Button, s_Field, s_White, s_Rounded, s_Splash, s_Panel;
+        static Sprite s_Button, s_Field, s_White, s_Rounded, s_Splash, s_Panel, s_Bubble, s_Ring, s_Disc;
 
         /// <summary>Police des grands titres (GEOLAB, NIVEAU 1).</summary>
         public static TMP_FontAsset TitleFont => s_Title != null ? s_Title : s_Title = Load("Audiowide");
@@ -63,6 +63,16 @@ namespace GeoLab
         /// <summary>Cadre des panneaux : dégradé bleu, violet, rose.</summary>
         public static Sprite PanelFrame => s_Panel != null ? s_Panel : s_Panel = RoundedSprite(128, 128, 18f, 3f, uv =>
             uv.x < 0.5f ? Color.Lerp(Blue, Purple, uv.x * 2f) : Color.Lerp(Purple, Pink, uv.x * 2f - 1f));
+
+        /// <summary>Disque plein avec le dégradé des boutons (bulles du défi).</summary>
+        public static Sprite BubbleSprite => s_Bubble != null ? s_Bubble : s_Bubble = RoundedSprite(256, 256, 128f, 0f, uv =>
+            Color.Lerp(Color.Lerp(ButtonLeft, ButtonMiddle, uv.x), Color.Lerp(ButtonMiddle, ButtonRight, uv.x), 1f - uv.y));
+
+        /// <summary>Anneau fin, coloré ensuite par l'Image.</summary>
+        public static Sprite RingSprite => s_Ring != null ? s_Ring : s_Ring = RoundedSprite(256, 256, 128f, 5f, _ => Color.white);
+
+        /// <summary>Disque blanc plein, coloré ensuite par l'Image.</summary>
+        public static Sprite DiscSprite => s_Disc != null ? s_Disc : s_Disc = RoundedSprite(128, 128, 64f, 0f, _ => Color.white);
 
         public static Sprite RoundedFill => s_Rounded != null ? s_Rounded : s_Rounded = RoundedSprite(64, 64, 8f, 0f, _ => Color.white);
 

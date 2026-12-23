@@ -1,5 +1,15 @@
 # Journal des versions
 
+## Version 1.2, 23 décembre 2026
+
+- **Défi de fin de niveau**, sous forme de jeu : 6 questions par niveau (24 en tout), de la plus facile à la plus difficile
+- Réponses en **bulles 3D** flottantes : on tire dessus au laser, on clique ou on les touche
+- Points, **bonus de vitesse**, **combos**, étoiles, records, étincelles, confettis et sons
+- **100 %** au défi débloque le niveau suivant ; sinon « Reprends le niveau » avec les notions à revoir
+- Niveaux verrouillés et progression enregistrée sur l'appareil, pour chaque profil
+- Touches 1 à 4 et Entrée pour jouer au clavier sur ordinateur
+- Téléphone : module d'entrée plus fiable pour le toucher
+
 ## Version 1.1, 19 décembre 2026
 
 - Version téléphone Android : « GeoLab Mobile », sans casque, au doigt

@@ -15,6 +15,10 @@ flowchart TD
     P --> V[FigureViewer<br/>socle et saisie]
     V --> F[ShapeFactory<br/>figures 3D]
     P --> C[(GeoContent<br/>programme)]
+    A --> Q[QuizPanel<br/>défi du niveau]
+    Q --> B[AnswerBubble<br/>bulles-réponses]
+    Q --> V
+    Q --> QZ[(GeoQuiz<br/>questions et progression)]
 ```
 
 La scène ne contient que le joueur VR, le système d'événements et un objet `GeoLab`. Tout le reste (écrans, panneau, figures, décor) est **construit par le code au lancement**. Ainsi, une modification se fait à un seul endroit, dans le code, et pas dans la scène.
@@ -40,9 +44,12 @@ Assets/
 |---|---|
 | `GeoApp.cs` | Construit les 9 écrans et gère la navigation entre eux |
 | `GeoUI.cs` | Couleurs, polices, placement en coordonnées Figma, boutons, champs, traits |
-| `Effects.cs` | Dégradé de texte, survol des boutons, étiquettes tournées vers le joueur, sons générés |
+| `Effects.cs` | Dégradé de texte, survol des boutons, étiquettes tournées vers le joueur, sons générés, étincelles, confettis, points qui s'envolent (`Fx`) |
 | `GeoContent.cs` | Le programme : niveaux, thèmes, figures et leurs textes |
 | `StudyPanel.cs` | Panneau d'étude : nom, leçon, « À retenir », boutons |
+| `QuizPanel.cs` | Défi de fin de niveau : question, score, bonus, combo, résultat et étoiles |
+| `AnswerBubble.cs` | Bulle-réponse flottante, qui éclate ou tremble selon la réponse |
+| `GeoQuiz.cs` | Les 24 questions, et la progression (`GeoProgress`, enregistrée avec PlayerPrefs) |
 | `FigureViewer.cs` | Socle, apparition, rotation, saisie à la manette ou à la souris |
 | `ShapeFactory.cs` | Construction des 35 figures en 3D |
 | `Scenery.cs` | Salle : fond, brouillard, sol quadrillé, formes flottantes |
@@ -51,12 +58,35 @@ Assets/
 
 ## Déroulement
 
-1. `DesktopRig` attend une demi-seconde qu'OpenXR démarre, puis regarde si un casque est actif. Sans casque, il place la caméra à 1,60 m et cache les manettes. Sur téléphone, il resserre le champ de vision pour que le panneau remplisse l'écran et remplace le module d'entrée par celui de l'Input System, qui gère le toucher.
+1. `DesktopRig` attend une demi-seconde qu'OpenXR démarre, puis regarde si un casque est actif. Sans casque, il place la caméra à 1,60 m et cache les manettes. Sur téléphone, il resserre le champ de vision pour que le panneau remplisse l'écran et règle le module d'entrée pour qu'il lise le toucher de l'écran.
 2. `Scenery` construit la salle.
 3. `GeoApp` crée le grand panneau et ses 9 pages, puis affiche le démarrage.
 4. Chaque bouton appelle `Go(page)` : une seule page est visible à la fois.
 5. Au choix d'un thème, `GeoApp` cache le grand panneau et `StudyPanel` s'ouvre à gauche du joueur.
 6. `StudyPanel` demande la figure à `FigureViewer`, qui la fait construire par `ShapeFactory` et la pose sur le socle.
+
+## Le défi
+
+```mermaid
+sequenceDiagram
+    participant J as Joueur
+    participant Q as QuizPanel
+    participant B as Bulles
+    participant P as GeoProgress
+    Q->>B: 4 réponses mélangées
+    J->>B: tire sur une bulle
+    B->>Q: Choose(bulle)
+    Q->>Q: points + bonus vitesse + combo
+    Q->>B: verte (éclate) ou rouge (tremble)
+    Note over Q: 6 questions
+    Q->>P: Record(niveau, score, points)
+    P-->>Q: nouveau record ?
+    Q->>J: étoiles, confettis, niveau suivant ou « reprends le niveau »
+```
+
+Chaque bulle est un petit panneau d'interface (Canvas en 3D) : le laser du casque, la souris et le doigt la touchent sans code supplémentaire.
+
+Les clés enregistrées sont `GeoLab.Debutant.Reussi1`, `GeoLab.Debutant.Meilleur1`, `GeoLab.Debutant.Record1`, etc. (et `Intermediaire` pour l'autre profil).
 
 ## Construction d'une figure
 
@@ -88,7 +118,7 @@ Les maillages (plaques, cônes, pyramides) sont calculés par `Meshes`, qui orie
 | Saisie des figures | `XRGrabInteractable` sur le support de la figure |
 | Retour sur le socle | Animation dans `FigureViewer.MoveHome` |
 | Souris | `GraphicRaycaster` pour les boutons, rayon sur la boîte de collision pour la rotation |
-| Toucher (téléphone) | `InputSystemUIInputModule` pour les boutons ; `Pointer.current` pour tourner la figure ; glisser hors des panneaux pour regarder autour |
+| Toucher (téléphone) | `XRUIInputModule` réglé sur l'ancien système d'entrée, toucher activé ; `Pointer.current` pour tourner la figure ; glisser hors des panneaux pour regarder autour |
 
 ### Les trois modes
 

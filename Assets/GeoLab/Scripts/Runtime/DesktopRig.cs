@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.XR;
 
 namespace GeoLab
@@ -70,14 +69,19 @@ namespace GeoLab
             }
         }
 
-        /// <summary>Sur téléphone, le module d'entrée de l'Input System gère le toucher de l'écran.</summary>
+        /// <summary>
+        /// Sur téléphone, on garde le module d'entrée de la VR (XRUIInputModule) et on lui fait lire
+        /// le toucher de l'écran avec l'ancien système d'entrée, plus simple et fiable pour des tapes rapides.
+        /// </summary>
         static void UseTouchInput()
         {
             var system = EventSystem.current != null ? EventSystem.current : FindAnyObjectByType<EventSystem>();
             if (system == null) return;
-            foreach (var module in system.GetComponents<BaseInputModule>()) module.enabled = false;
-            var touch = system.gameObject.AddComponent<InputSystemUIInputModule>();
-            touch.AssignDefaultActions();
+            var module = system.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule>();
+            if (module == null) return;
+            module.activeInputMode = UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule.ActiveInputMode.InputManagerBindings;
+            module.enableTouchInput = true;
+            module.enableMouseInput = true;
         }
 
         static bool PhoneTestInEditor()

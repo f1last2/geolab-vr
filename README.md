@@ -4,19 +4,31 @@ Application de **réalité virtuelle** pour apprendre les bases de la géométri
 
 On choisit son profil (débutant ou intermédiaire), un niveau de 1 à 4, puis un thème. Les figures apparaissent en 3D sur un socle lumineux : on les attrape avec la manette pour les faire tourner, et un panneau explique chaque figure.
 
+Chaque niveau se termine par un **défi** sous forme de jeu : les réponses flottent en bulles autour de la figure et on tire sur la bonne. Points, bonus de vitesse, combos, étoiles et records : il faut **100 %** pour débloquer le niveau suivant.
+
 | Choix du niveau | Étude d'une figure |
 |:---:|:---:|
 | ![Écran de choix du niveau](docs/images/niveaux.jpg) | ![Symétrie axiale en 3D](docs/images/symetrie.jpg) |
 | **Connexion** | **Solide en 3D** |
 | ![Écran de connexion](docs/images/connexion.jpg) | ![Pyramide en 3D](docs/images/pyramide.jpg) |
 
-*Captures faites dans l'éditeur Unity, en mode ordinateur (sans casque).*
+### Le défi de fin de niveau
+
+| Une question : on tire sur la bonne bulle | Mission réussie : le niveau suivant s'ouvre |
+|:---:|:---:|
+| ![Question du défi avec les bulles-réponses](docs/images/defi-question.jpg) | ![Résultat réussi avec étoiles et record](docs/images/defi-reussi.jpg) |
+| **Erreur : la bonne bulle s'allume en vert** | **Moins de 100 % : on reprend le niveau** |
+| ![Mauvaise réponse](docs/images/defi-erreur.jpg) | ![Mission à refaire](docs/images/defi-rate.jpg) |
+
+*Captures faites dans l'éditeur Unity, sans casque (mode ordinateur ou mode téléphone).*
 
 ## Fonctionnalités
 
 - Les **9 écrans** de la maquette Figma, aux mêmes positions et avec les mêmes dégradés
 - **35 figures** en 3D réparties en 4 niveaux et 10 thèmes : lignes, polygones, figures, mesures, solides, symétries
 - Deux profils : **débutant** (explication simple) et **intermédiaire** (propriété ou formule en plus)
+- **Un défi par niveau** : 6 questions de la plus facile à la plus difficile, réponses en bulles 3D, points, combos, étoiles et records
+- **Niveaux verrouillés** : 100 % au défi débloque le niveau suivant ; la progression est enregistrée sur l'appareil
 - Figures **attrapables** à la manette, qui reviennent sur leur socle quand on les lâche
 - **Mode ordinateur** automatique quand aucun casque n'est branché : on joue à la souris
 - **Version téléphone Android** : on touche les boutons et on fait tourner les figures avec le doigt
@@ -34,6 +46,10 @@ flowchart LR
     E --> F[Thèmes du niveau]
     F --> G[Figures en 3D]
     G -->|Retour aux thèmes| F
+    F --> H[Défi du niveau]
+    H -->|100 %| I[Niveau suivant débloqué]
+    H -->|moins de 100 %| F
+    I --> E
 ```
 
 | Niveau | Thèmes |
@@ -43,7 +59,7 @@ flowchart LR
 | 3 | Solides, mesures (aires et angles) |
 | 4 | Mesures (volumes), symétries |
 
-Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md).
+Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui des 24 questions des défis dans [docs/DEFIS.md](docs/DEFIS.md).
 
 ## Commandes
 
@@ -52,6 +68,7 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md).
 | Appuyer sur un bouton | Viser avec le laser, puis gâchette avant | Clic gauche | Toucher le bouton |
 | Tourner une figure | Viser la figure, puis gâchette arrière (grip) | Clic gauche maintenu sur la figure | Glisser le doigt sur la figure |
 | Regarder autour | Tourner la tête | Clic droit maintenu | Glisser le doigt hors du panneau |
+| Répondre au défi | Viser la bonne bulle, puis gâchette avant | Clic sur la bulle, ou touches 1 à 4 | Toucher la bulle |
 
 ## Installer
 
@@ -95,6 +112,7 @@ Sans casque, l'application démarre en mode ordinateur. Pour voir le jeu comme s
 | Document | Contenu |
 |---|---|
 | [Contenu pédagogique](docs/CONTENU.md) | Les 35 figures, niveau par niveau, avec leurs textes |
+| [Les défis](docs/DEFIS.md) | Règles du jeu (points, combos, étoiles) et les 24 questions |
 | [Du Figma à Unity](docs/DESIGN.md) | Comment la maquette a été reproduite, et ce qui a changé |
 | [Architecture](docs/ARCHITECTURE.md) | Scripts, déroulement, construction des figures |
 | [Guide du développeur](docs/GUIDE-DEVELOPPEUR.md) | Tester, ajouter une figure, exporter, problèmes connus |

@@ -26,6 +26,8 @@ Après un clonage, les étapes 1 et 2 sont déjà faites : leurs résultats sont
 - [ ] Les 9 écrans s'enchaînent, et chaque « Retour » ramène au bon écran
 - [ ] Les deux profils affichent le bon texte (« À retenir » seulement en intermédiaire)
 - [ ] Chaque figure se construit sans erreur dans la console
+- [ ] Le défi : bonne réponse (étincelles, points), mauvaise réponse (rouge), résultat 100 % (niveau suivant débloqué) et moins de 100 % (« reprends le niveau »)
+- [ ] Les niveaux verrouillés restent fermés et la progression est gardée après redémarrage
 - [ ] La figure tourne à la souris et revient avec « Replacer »
 - [ ] Dans le casque : laser, saisie avec la gâchette arrière, lisibilité des textes
 
@@ -56,6 +58,24 @@ case "octogone": b.Polygon(Regular(8, 2f, 90f), "ABCDEFGH", intermediate); break
 3. Appuyer sur **Play** et ouvrir le thème pour vérifier.
 
 Les coordonnées sont en unités de 12 cm, centrées sur la figure. Les lettres des sommets suivent l'ordre des points.
+
+## Ajouter ou modifier une question de défi
+
+Dans `GeoQuiz.cs`, chaque question tient en une ligne : difficulté (1 facile, 2 moyen, 3 difficile), figure affichée, notion à revoir, énoncé, 4 réponses (**la bonne en premier**) et explication.
+
+```csharp
+new Question(2, "hexagone", "L'hexagone",
+    "Combien de sommets a cet hexagone ?",
+    new[] { "6", "5", "7", "8" },
+    "Un hexagone a 6 côtés, donc aussi 6 sommets."),
+```
+
+- Garder les questions **de la plus facile à la plus difficile**.
+- Choisir des pièges qui correspondent à de vraies erreurs (oublier l'unité, confondre aire et périmètre…).
+- Vérifier que la figure n'affiche pas déjà la réponse (certaines figures portent des étiquettes de mesures).
+- Écrire des réponses courtes : elles doivent tenir dans une bulle.
+
+Pour tester un niveau verrouillé sans le débloquer, utiliser « Effacer ma progression » sur l'écran des niveaux, ou supprimer les clés `GeoLab.*` des PlayerPrefs (**Edit > Clear All PlayerPrefs**).
 
 ## Modifier un écran
 
@@ -97,5 +117,6 @@ Tous les réglages Quest sont remis à la fin, même si l'export échoue. `Logs/
 | L'export ne démarre pas | Mettre Unity au premier plan, puis relancer la commande |
 | Le texte est trop fin à petite taille | Utiliser Orbitron en gras plutôt que Montserrat |
 | L'APK demande le suivi des yeux | Vient du profil des manettes Touch Pro ; GeoLab ne s'en sert pas |
+| En test automatique, un clic juste après une capture d'écran n'est pas reçu | Venait de l'outil de test, pas du jeu : cliquer une fois dans le vide avant, ou utiliser les touches 1 à 4 |
 | Sur téléphone, le panneau est coupé | Régler `phoneFieldOfView` et `phonePitch` dans `DesktopRig.cs` |
 | Un composant devient « Missing script » | Unity veut un fichier par composant de scène, au nom de la classe |

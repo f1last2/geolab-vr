@@ -106,6 +106,11 @@ namespace GeoLab
             GeoAudio.Play(GeoAudio.Show, 0.5f);
         }
 
+        float m_CelebrateUntil;
+
+        /// <summary>Bonne réponse au défi : la figure fait deux tours rapides.</summary>
+        public void Celebrate() => m_CelebrateUntil = Time.time + 0.8f;
+
         public void Clear()
         {
             if (m_Figure != null) Destroy(m_Figure);
@@ -158,6 +163,7 @@ namespace GeoLab
             if (!m_Holder.gameObject.activeSelf) return;
             if (GeoApp.Desktop) MouseRotate();
             if (m_Grab.isSelected || m_Dragging || m_Returning) return;
+            if (Time.time < m_CelebrateUntil) m_HomeRotation = Quaternion.AngleAxis(900f * Time.deltaTime, Vector3.up) * m_HomeRotation;
             if (AutoSpin) m_HomeRotation = Quaternion.AngleAxis(25f * Time.deltaTime, Vector3.up) * m_HomeRotation;
             m_Holder.rotation = m_HomeRotation;
         }

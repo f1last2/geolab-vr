@@ -16,6 +16,9 @@ namespace GeoLab
     {
         enum Page { Splash, Login, SignUp, Type, Levels, Level, Study }
 
+        /// <summary>Où aller en quittant le défi.</summary>
+        public enum QuizExit { Level, Levels, NextLevel }
+
         [Header("Placement dans la pièce (mètres)")]
         public Vector3 panelPosition = new Vector3(0f, 1.45f, 1.9f);
         public float panelScale = 0.0013f;
@@ -26,6 +29,10 @@ namespace GeoLab
         Sprite m_MenuBackground, m_SplashBackground;
         FigureViewer m_Viewer;
         StudyPanel m_Study;
+        QuizPanel m_Quiz;
+        readonly Button[] m_LevelButtons = new Button[GeoProgress.LevelCount];
+        readonly TextMeshProUGUI[] m_LevelStatus = new TextMeshProUGUI[GeoProgress.LevelCount];
+        float m_ResetArmedUntil;
         TextMeshProUGUI m_Toast;
         float m_ToastUntil;
 
@@ -64,6 +71,8 @@ namespace GeoLab
             m_Viewer = new GameObject("Visionneuse de figures").AddComponent<FigureViewer>();
             m_Study = new GameObject("Panneau d'étude").AddComponent<StudyPanel>();
             m_Study.Build(this, m_Viewer);
+            m_Quiz = new GameObject("Défi").AddComponent<QuizPanel>();
+            m_Quiz.Build(this, m_Viewer);
 
             Show(Page.Splash);
             StartCoroutine(LeaveSplash());
@@ -106,6 +115,7 @@ namespace GeoLab
             m_Main.gameObject.SetActive(page != Page.Study);
             m_Background.sprite = page == Page.Splash ? m_SplashBackground : m_MenuBackground;
             m_Toast.text = "";
+            if (page == Page.Levels) RefreshLevels();
         }
 
         void Go(Page page)
@@ -219,14 +229,68 @@ namespace GeoLab
             {
                 int level = i + 1;
                 GeoUI.Connector(page, 927f, rows[i], i < 2 ? -1 : 1);
-                GeoUI.GradientButton(page, "NIVEAU " + level, 1154f, rows[i], 454f, 98f, 34f, () => OpenLevel(level));
+                m_LevelButtons[i] = GeoUI.GradientButton(page, "NIVEAU " + level, 1154f, rows[i], 454f, 98f, 34f, () => OpenLevel(level));
+                m_LevelButtons[i].gameObject.AddComponent<CanvasGroup>();
+                m_LevelStatus[i] = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 1154f, rows[i] + 72f, 600f, 32f);
             }
             GeoUI.TextButton(page, "RETOUR", GeoUI.TitleFont, 22f, 229f, 892f, 200f, 50f, () => Back(Page.Type));
+            var reset = GeoUI.TextButton(page, "Effacer ma progression", GeoUI.BodyFont, 16f, 1380f, 36f, 240f, 34f, ResetProgress);
+            reset.GetComponentInChildren<TextMeshProUGUI>().color = new Color(1f, 1f, 1f, 0.45f);
             return page;
+        }
+
+        /// <summary>Niveaux verrouillés en transparence, défis réussis signalés sous chaque bouton.</summary>
+        void RefreshLevels()
+        {
+            for (int i = 0; i < GeoProgress.LevelCount; i++)
+            {
+                int level = i + 1;
+                bool open = GeoProgress.IsUnlocked(level, m_Intermediate);
+                m_LevelButtons[i].GetComponent<CanvasGroup>().alpha = open ? 1f : 0.3f;
+                var status = m_LevelStatus[i];
+                if (!open)
+                {
+                    status.text = $"Verrouillé : réussis le défi du niveau {level - 1} à 100 %";
+                    status.color = new Color(1f, 1f, 1f, 0.45f);
+                }
+                else if (GeoProgress.IsPassed(level, m_Intermediate))
+                {
+                    status.text = $"Défi réussi  ·  record : {GeoProgress.BestPoints(level, m_Intermediate)} points";
+                    status.color = QuizColors.Good;
+                }
+                else
+                {
+                    int best = GeoProgress.BestScore(level, m_Intermediate);
+                    status.text = best < 0 ? "Nouveau !" : $"Défi en cours  ·  meilleur score : {best} / {GeoQuiz.Levels[level].Length}";
+                    status.color = QuizColors.Gold;
+                }
+            }
+        }
+
+        /// <summary>Il faut toucher deux fois pour tout effacer.</summary>
+        void ResetProgress()
+        {
+            if (Time.time > m_ResetArmedUntil)
+            {
+                m_ResetArmedUntil = Time.time + 3f;
+                Toast("Touche encore une fois pour effacer toute ta progression.");
+                return;
+            }
+            m_ResetArmedUntil = 0f;
+            GeoProgress.Reset(m_Intermediate);
+            GeoAudio.Play(GeoAudio.Back);
+            RefreshLevels();
+            Toast("Progression effacée : seul le niveau 1 est ouvert.");
         }
 
         void OpenLevel(int level)
         {
+            if (!GeoProgress.IsUnlocked(level, m_Intermediate))
+            {
+                GeoAudio.Play(GeoAudio.Error, 0.4f);
+                Toast($"Niveau {level} verrouillé : réussis d'abord le défi du niveau {level - 1} avec 100 % de bonnes réponses.");
+                return;
+            }
             m_Level = level;
             var page = m_Pages[Page.Level];
             foreach (Transform child in page) Destroy(child.gameObject);
@@ -235,6 +299,26 @@ namespace GeoLab
             GeoUI.GradientTitle(page, "NIVEAU" + level, 66f, 278f, 516f, 460f, 100f);
             var type = GeoUI.Text(page, m_Intermediate ? "INTERMÉDIAIRE" : "DÉBUTANT", GeoUI.TechFont, 24f, 278f, 586f, 460f, 40f);
             type.color = new Color(1f, 1f, 1f, 0.7f);
+
+            // Le défi de fin de niveau : un jeu de 6 questions.
+            var challenge = GeoUI.WhiteButton(page, "LANCER LE DÉFI", 278f, 690f, 380f, 80f, OpenQuiz);
+            challenge.GetComponent<Image>().color = QuizColors.Gold;
+            var challengeLabel = challenge.GetComponentInChildren<TextMeshProUGUI>();
+            challengeLabel.color = GeoUI.Hex("#1A0B2E");
+            challengeLabel.fontSize = 26f;
+            int count = GeoQuiz.Levels[level].Length;
+            string next = level < GeoProgress.LevelCount ? $"débloque le niveau {level + 1}" : "termine GeoLab";
+            var status = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 278f, 762f, 480f, 50f);
+            if (GeoProgress.IsPassed(level, m_Intermediate))
+            {
+                status.text = $"Défi réussi !  Record : {GeoProgress.BestPoints(level, m_Intermediate)} points";
+                status.color = QuizColors.Good;
+            }
+            else
+            {
+                status.text = $"{count} questions  ·  100 % {next}";
+                status.color = QuizColors.Gold;
+            }
 
             var topics = GeoContent.Levels[level];
             float[] rows = topics.Length == 3 ? new[] { 261f, 530f, 778f } : new[] { 390f, 680f };
@@ -258,6 +342,25 @@ namespace GeoLab
             Show(Page.Study);
             StudyOpen = true;
             m_Study.Open(m_Level, topic, m_Intermediate);
+        }
+
+        void OpenQuiz()
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            Show(Page.Study);
+            StudyOpen = true;
+            m_Quiz.Open(m_Level, m_Intermediate);
+        }
+
+        /// <summary>Appelé par le défi : retour au niveau, au choix des niveaux, ou niveau suivant.</summary>
+        public void CloseQuiz(QuizExit exit)
+        {
+            m_Viewer.Clear();
+            StudyOpen = false;
+            m_Quiz.Close();
+            if (exit == QuizExit.Levels) Back(Page.Levels);
+            else if (exit == QuizExit.NextLevel && m_Level < GeoProgress.LevelCount) OpenLevel(m_Level + 1);
+            else OpenLevel(m_Level);
         }
 
         /// <summary>Appelé par le panneau d'étude : on revient au choix du thème.</summary>
