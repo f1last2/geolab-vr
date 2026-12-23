@@ -247,7 +247,7 @@ namespace GeoLab
             var image = button.GetComponent<Image>();
             var label = button.GetComponentInChildren<TMP_Text>(true);
             return image != null && (image.sprite == ButtonSprite || image.sprite == ButtonFill) && label != null
-                && label.font == TechFont && label.color == Color.white;
+                && label.font == TechFont && (label.color == Color.white || label.color == QuizColors.Bad);
         }
 
         /// <summary>Texte cliquable sans fond (« RETOUR », « Mot de passe oublié ? »).</summary>
@@ -273,7 +273,12 @@ namespace GeoLab
         /// Champ du formulaire : contour fin, icône et texte d'aide.
         /// Les champs sont décoratifs : un clic les met juste en surbrillance.
         /// </summary>
-        public static Image Field(Transform parent, string placeholder, bool lockIcon, float x, float y, float width, float height)
+        public enum FieldIcon { User, Lock, Mail }
+
+        public static Image Field(Transform parent, string placeholder, bool lockIcon, float x, float y, float width, float height) =>
+            Field(parent, placeholder, lockIcon ? FieldIcon.Lock : FieldIcon.User, x, y, width, height);
+
+        public static Image Field(Transform parent, string placeholder, FieldIcon icon, float x, float y, float width, float height)
         {
             var frame = Image(parent, "Champ " + placeholder, x, y, width, height, FieldSprite, FieldLine);
             frame.raycastTarget = true;
@@ -284,17 +289,24 @@ namespace GeoLab
             colors.pressedColor = Pink;
             colors.selectedColor = Blue;
             button.colors = colors;
-            Icon(frame.transform, lockIcon, 34f, height / 2f);
+            Icon(frame.transform, icon, 34f, height / 2f);
             var label = Text(frame.transform, placeholder, BodyFont, 17f, 100f + (width - 100f) / 2f - 10f, height / 2f, width - 120f, height, TextAlignmentOptions.Left);
             label.color = new Color(1f, 1f, 1f, 0.8f);
             return frame;
         }
 
         /// <summary>Petite icône « personne » ou « cadenas » dessinée avec des traits.</summary>
-        static void Icon(Transform parent, bool lockIcon, float x, float y)
+        static void Icon(Transform parent, FieldIcon icon, float x, float y)
         {
             var color = new Color(1f, 1f, 1f, 0.85f);
-            if (lockIcon)
+            if (icon == FieldIcon.Mail)
+            {
+                // Enveloppe : un rectangle et un rabat en V.
+                Image(parent, "Enveloppe", x, y, 26f, 18f, FieldSprite, color);
+                Segment(parent, new Vector2(x - 12f, y - 8f), new Vector2(x, y + 1f), 1.6f, color);
+                Segment(parent, new Vector2(x + 12f, y - 8f), new Vector2(x, y + 1f), 1.6f, color);
+            }
+            else if (icon == FieldIcon.Lock)
             {
                 Image(parent, "Cadenas", x, y + 5f, 22f, 16f, FieldSprite, color);
                 Image(parent, "Anse", x, y - 6f, 14f, 16f, FieldSprite, color);
@@ -304,6 +316,50 @@ namespace GeoLab
                 Image(parent, "Tête", x, y - 6f, 12f, 12f, FieldSprite, color);
                 Image(parent, "Épaules", x, y + 8f, 22f, 12f, FieldSprite, color);
             }
+        }
+
+        static Sprite s_Lock;
+
+        /// <summary>Cadenas blanc dessiné par le code (niveaux verrouillés).</summary>
+        public static Sprite LockSprite
+        {
+            get
+            {
+                if (s_Lock != null) return s_Lock;
+                const int size = 64;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                for (int py = 0; py < size; py++)
+                for (int px = 0; px < size; px++)
+                {
+                    int inside = 0;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float x = px + 0.25f + 0.5f * (k % 2), y = py + 0.25f + 0.5f * (k / 2);
+                        bool body = x > 12f && x < 52f && y > 4f && y < 34f;
+                        float dx = x - 32f, dy = y - 34f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                        bool shackle = (y >= 30f && r < 17f && r > 11f) || (y < 34f && y > 30f && Mathf.Abs(Mathf.Abs(dx) - 14f) < 3f);
+                        bool hole = Mathf.Sqrt(dx * dx + (y - 21f) * (y - 21f)) < 4f || (Mathf.Abs(dx) < 1.6f && y > 10f && y < 21f);
+                        if ((body && !hole) || (shackle && !body)) inside++;
+                    }
+                    texture.SetPixel(px, py, new Color(1f, 1f, 1f, inside / 4f));
+                }
+                texture.Apply();
+                return s_Lock = Sprite.Create(texture, new Rect(0, 0, size, size), Vector2.one * 0.5f);
+            }
+        }
+
+        /// <summary>Pastille sombre derrière un texte posé sur le décor : il reste lisible.</summary>
+        public static Image Backdrop(Transform parent, TMP_Text text, float padding = 14f)
+        {
+            text.ForceMeshUpdate();
+            var rect = text.rectTransform;
+            float width = Mathf.Min(text.preferredWidth, rect.sizeDelta.x) + padding * 2f;
+            var image = Image(parent, "Fond du texte", 0f, 0f, width, rect.sizeDelta.y + 6f, RoundedFill, new Color(0f, 0f, 0f, 0.72f));
+            var back = image.rectTransform;
+            back.anchorMin = rect.anchorMin; back.anchorMax = rect.anchorMax; back.pivot = rect.pivot;
+            back.anchoredPosition = rect.anchoredPosition;
+            image.transform.SetSiblingIndex(text.transform.GetSiblingIndex());
+            return image;
         }
 
         /// <summary>Trait fin entre deux points (coordonnées Figma).</summary>

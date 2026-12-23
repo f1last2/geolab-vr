@@ -19,8 +19,29 @@ namespace GeoLab
         /// <summary>Appelé quand un réglage change (la musique s'arrête ou repart, par exemple).</summary>
         public static event System.Action Changed;
 
-        public static bool Sound { get => Get("Sons", true); set => Set("Sons", value); }
-        public static bool Music { get => Get("Musique", true); set => Set("Musique", value); }
+        static int Level(string name) => Mathf.Clamp(PlayerPrefs.GetInt("GeoLab.Reglage." + name, 3), 0, 3);
+
+        static void SetLevel(string name, int value)
+        {
+            PlayerPrefs.SetInt("GeoLab.Reglage." + name, (value % 4 + 4) % 4);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Volume des sons : 0 coupé, 1 faible, 2 moyen, 3 fort.</summary>
+        public static int SoundLevel { get => Level("Sons"); set => SetLevel("Sons", value); }
+        /// <summary>Volume de la musique : 0 coupée, 1 faible, 2 moyenne, 3 forte.</summary>
+        public static int MusicLevel { get => Level("Musique"); set => SetLevel("Musique", value); }
+
+        public static bool Sound { get => SoundLevel > 0; set => SoundLevel = value ? 3 : 0; }
+        public static bool Music { get => MusicLevel > 0; set => MusicLevel = value ? 3 : 0; }
+
+        /// <summary>Volume relatif d'un niveau (0 à 1).</summary>
+        public static float Volume(int level) => level <= 0 ? 0f : level == 1 ? 0.35f : level == 2 ? 0.65f : 1f;
+        public static string LevelName(int level) => level <= 0 ? "COUPÉ" : level == 1 ? "FAIBLE" : level == 2 ? "MOYEN" : "FORT";
+
+        /// <summary>Textes des leçons et des questions en plus grand.</summary>
+        public static bool LargeText { get => Get("GrandTexte", false); set => Set("GrandTexte", value); }
         public static bool Vibration { get => Get("Vibrations", true); set => Set("Vibrations", value); }
         /// <summary>Lecture à voix haute automatique des leçons et des questions.</summary>
         public static bool Voice { get => Get("Voix", false); set => Set("Voix", value); }
@@ -44,7 +65,7 @@ namespace GeoLab
 
         public static void ResetDefaults()
         {
-            foreach (var name in new[] { "Sons", "Musique", "Vibrations", "Voix", "Assis", "Vitesse" })
+            foreach (var name in new[] { "Sons", "Musique", "Vibrations", "Voix", "Assis", "Vitesse", "GrandTexte" })
                 PlayerPrefs.DeleteKey("GeoLab.Reglage." + name);
             PlayerPrefs.Save();
             Changed?.Invoke();
@@ -66,7 +87,7 @@ namespace GeoLab
             new Badge { Id = "premier", Name = "PREMIER DÉFI", Description = "Réussir un défi à 100 %", Color = GeoUI.Hex("#2ECC71") },
             new Badge { Id = "etoiles", Name = "3 ÉTOILES", Description = "Gagner 3 étoiles à un défi", Color = GeoUI.Hex("#FFC83D") },
             new Badge { Id = "sansindice", Name = "SANS INDICE", Description = "Réussir un défi sans aucun indice", Color = GeoUI.Hex("#3FA9F5") },
-            new Badge { Id = "mille", Name = "1000 POINTS", Description = "Marquer 1000 points en un seul défi", Color = GeoUI.Hex("#FF0A8C") },
+            new Badge { Id = "mille", Name = "MILLE POINTS", Description = "Marquer 1000 points en un seul défi", Color = GeoUI.Hex("#FF0A8C") },
             new Badge { Id = "explorateur", Name = "EXPLORATEUR", Description = "Étudier un thème dans chacun des 4 niveaux", Color = GeoUI.Hex("#8E44C9") },
             new Badge { Id = "sportif", Name = "SPORTIF", Description = "Faire 5 entraînements", Color = GeoUI.Hex("#FF8A1F") },
             new Badge { Id = "plieur", Name = "PLIEUR", Description = "Déplier le patron d'un solide", Color = GeoUI.Hex("#1ABC9C") },
@@ -153,6 +174,7 @@ namespace GeoLab
                 if (s_Source != null) s_Source.Stop();
                 return;
             }
+            if (s_Source != null) s_Source.volume = Volume * GeoSettings.Volume(GeoSettings.MusicLevel);
             if (s_Source == null)
             {
                 var go = new GameObject("Musique de fond");
@@ -161,7 +183,7 @@ namespace GeoLab
                 s_Source.clip = Compose();
                 s_Source.loop = true;
                 s_Source.spatialBlend = 0f;
-                s_Source.volume = Volume;
+                s_Source.volume = Volume * GeoSettings.Volume(GeoSettings.MusicLevel);
             }
             if (!s_Source.isPlaying) s_Source.Play();
         }

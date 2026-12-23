@@ -38,7 +38,9 @@ Il faut au moins **2 questions de chaque difficulté** par niveau et par profil.
 | `answers` | 4 réponses, **la bonne en premier**, 26 caractères au plus (elles doivent tenir dans une bulle) |
 | `explanation` | Montrée après la réponse, juste ou fausse |
 
-Figures possibles : `segment`, `droite`, `demidroite`, `paralleles`, `perpendiculaires`, `secantes`, `triangle`, `carre`, `rectangle`, `pentagone`, `hexagone`, `cercle`, `equilateral`, `trianglerectangle`, `losange`, `parallelogramme`, `trapeze`, `perimetre`, `cercle_mesures`, `cube`, `pave`, `sphere`, `pyramide`, `prisme`, `cylindre`, `cone`, `aire_rectangle`, `aire_triangle`, `angle`, `volume_cube`, `volume_pave`, `volume_cylindre`, `sym_axiale`, `sym_centrale`, `axes_carre`.
+Figures possibles : `segment`, `droite`, `demidroite`, `paralleles`, `perpendiculaires`, `secantes`, `triangle`, `carre`, `rectangle`, `pentagone`, `hexagone`, `cercle`, `equilateral`, `trianglerectangle`, `losange`, `parallelogramme`, `trapeze`, `perimetre`, `cercle_mesures`, `cube`, `pave`, `sphere`, `pyramide`, `prisme`, `cylindre`, `cone`, `aire_rectangle`, `aire_triangle`, `angle`, `angle_obtus`, `angle_plat`, `volume_cube`, `volume_pave`, `volume_cylindre`, `sym_axiale`, `sym_centrale`, `axes_carre`.
+
+Pendant un défi, la figure du socle n'affiche jamais de mesure (cm, degrés, carreaux, petits cubes) : c'est l'énoncé qui donne les nombres. Les noms des sommets (A, B, C…) restent visibles.
 
 Après une modification, lancer **GeoLab > Tests > Test automatique complet** : sa première vérification contrôle tout le fichier (4 réponses différentes, longueur, difficultés, figures qui existent) et liste les erreurs dans `Logs/AutoTest/rapport.txt`. Si le fichier est illisible, le jeu utilise des questions de secours.
 
@@ -53,20 +55,20 @@ Après une modification, lancer **GeoLab > Tests > Test automatique complet** : 
 | Facile | Le carré | Combien d'angles droits a un carré ? | **4** | 2 · 0 · 3 |
 | Facile | Le segment | Une ligne qui relie deux points et s'arrête à chaque bout s'appelle… | **Un segment** | Une droite · Une demi-droite · Un cercle |
 | Moyen | Les droites parallèles | Ces deux droites gardent toujours le même écart et ne se croisent jamais. Elles sont… | **parallèles** | sécantes · perpendiculaires · confondues |
-| Moyen | L'hexagone | Combien de sommets a cet hexagone ? | **6** | 5 · 7 · 8 |
-| Moyen | Le pentagone | Combien de côtés a ce pentagone ? | **5** | 6 · 4 · 8 |
+| Moyen | L'hexagone | Combien de sommets a ce polygone ? | **6** | 5 · 7 · 8 |
+| Moyen | Le pentagone | Combien de côtés a ce polygone ? | **5** | 6 · 4 · 8 |
 | Moyen | Les droites sécantes | Deux droites qui se croisent en un seul point sont… | **sécantes** | parallèles · confondues · égales |
 | Difficile | Les droites perpendiculaires | Deux droites perpendiculaires se croisent en formant un angle de combien de degrés ? | **90°** | 45° · 60° · 180° |
 | Difficile | Le cercle | Le rayon de ce cercle mesure 3 cm. Combien mesure son diamètre ? | **6 cm** | 3 cm · 9 cm · 1,5 cm |
 | Difficile | Le triangle équilatéral | Les 3 côtés de ce triangle équilatéral mesurent 4 cm. Quelle est la longueur de son tour ? | **12 cm** | 8 cm · 16 cm · 7 cm |
-| Difficile | L'hexagone | Chaque côté de cet hexagone mesure 2 cm. Quelle est la longueur de son tour ? | **12 cm** | 6 cm · 8 cm · 10 cm |
+| Difficile | L'hexagone | Ce polygone a 6 côtés de 2 cm chacun. Quelle est la longueur de son tour ? | **12 cm** | 6 cm · 8 cm · 10 cm |
 
 ### Niveau 1 (TIR FORAIN), intermédiaire : 9 questions
 
 | Difficulté | Figure | Question | Bonne réponse | Pièges |
 |---|---|---|---|---|
 | Facile | Le triangle | Combien vaut la somme des angles d'un triangle ? | **180°** | 360° · 90° · 270° |
-| Facile | Le segment | Comment note-t-on le segment d'extrémités A et B ? | **[AB]** | (AB) · [AB) · AB° |
+| Facile | Le segment | Comment note-t-on le segment d'extrémités A et B ? | **[AB]** | (AB) · [AB) · AB |
 | Facile | La droite | Par deux points différents, combien de droites peut-on tracer ? | **Une seule** | Deux · Une infinité · Aucune |
 | Moyen | Le triangle | Un triangle a deux angles de 50° et 60°. Combien mesure le troisième ? | **70°** | 80° · 90° · 110° |
 | Moyen | Le pentagone | Combien vaut la somme des angles d'un pentagone ? | **540°** | 360° · 720° · 450° |

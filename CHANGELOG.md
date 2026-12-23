@@ -1,5 +1,37 @@
 # Journal des versions
 
+## Version 1.5, 24 décembre 2026
+
+Corrections issues d'une partie complète jouée comme un testeur, écran par écran.
+
+**Problèmes graves**
+- Les figures du défi **ne donnent plus la réponse** : plus de mesures, de petits cubes ou de carreaux affichés pendant un défi, et chaque figure correspond aux nombres de l'énoncé (rectangle, cube, pavé, angles obtus et plat ajoutés)
+- Les questions disent « ce polygone » au lieu de nommer la figure à reconnaître
+- **Les lettres I, l et le tiret ne disparaissent plus** : la police Montserrat était une police « variable » dont la version par défaut est la plus fine ; elle est remplacée par une version normale
+- « Quitter le défi » demande **confirmation** (deuxième toucher dans les 3 secondes) et n'est plus collé au bouton Indice
+
+**Étude des figures**
+- La figure revient droite à chaque changement ; « Replacer » remet aussi la rotation
+- Les figures planes se balancent doucement au lieu de tourner (on les lit toujours de face) ; les grandes figures sont réduites pour ne plus passer derrière le panneau
+- Pastilles de progression, « Précédente » grisé sur la première figure et « Suivante » sur la dernière
+- Encadré « Comment faire » (débutant) ou « À retenir » (intermédiaire), et une phrase qui explique le patron quand il est déplié ; patrons plus grands
+
+**Défi et résultat**
+- Après la première erreur, le jeu dit que les 100 % ne sont plus possibles
+- Bulles bien rondes sur téléphone, météores plus gros et lisibles, chiffres plus nets, bonus de vitesse sur 30 secondes
+- Le coût de l'indice est rappelé ; le bouton reste en place, grisé « Indice utilisé »
+- Réglages du son et de la musique dans la pause
+- Défi raté : « Relancer le défi », « Revoir la leçon » (ouvre directement la figure ratée, montrée sur le socle) et « Retour au niveau » ; plus de « nouveau record » sur un défi raté
+
+**Menus**
+- Écran d'accueil adapté (toucher, clic ou gâchette), icône d'enveloppe pour l'e-mail, messages plus lisibles et plus longs
+- Tutoriel en 4 étapes illustrées, avec « Précédent »
+- Choix du profil expliqué ; profil affiché sur la page des niveaux ; cadenas sur les niveaux verrouillés ; « Changer de profil »
+- Réglages : volume des sons et de la musique sur 4 niveaux, option **grand texte**, et « Effacer ma progression » avec confirmation
+- Un dessin différent pour chaque trophée ; titre « NIVEAU 1 » bien espacé ; tutoiement partout
+
+**Tests** : téléphone 390 vérifications, casque simulé 389, ordinateur 68, aucun échec.
+
 ## Version 1.4, 23 décembre 2026
 
 - **Banque de 84 questions** dans `Assets/GeoLab/Resources/GeoLab/questions.json` : à chaque défi, 2 questions faciles, 2 moyennes et 2 difficiles sont tirées au hasard, en évitant celles de la partie précédente

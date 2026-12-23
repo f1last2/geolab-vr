@@ -49,10 +49,12 @@ Chaque niveau se termine par un **mini-jeu** : on joue, et chaque tir répond à
 - Deux profils : **débutant** (explication simple) et **intermédiaire** (propriété ou formule en plus)
 - **Un mini-jeu par niveau** (tir forain, pluie de bulles, carrousel, météores) : 6 questions de la plus facile à la plus difficile, réponses en bulles qui bougent, tir avec projectile, points, combos, étoiles et records
 - **Banque de 84 questions** tirées au hasard à chaque partie (2 faciles, 2 moyennes, 2 difficiles), avec des **questions plus dures pour le profil intermédiaire** ; un professeur peut les modifier dans un simple fichier texte ([questions.json](docs/QUESTIONS.md))
-- **Indice** (deux mauvaises réponses disparaissent, contre 50 points), **pause**, et **mode entraînement** sans enjeu
+- **Indice** (deux mauvaises réponses disparaissent, contre 50 points), **pause** avec réglage du son, et **mode entraînement** sans enjeu
+- Pendant un défi, la figure ne montre **aucune mesure** : c'est l'énoncé qui donne les nombres
+- Défi raté : « Relancer le défi » ou « Revoir la leçon », qui ouvre directement la figure ratée
 - **Patrons des solides** : cube, pavé, pyramide et prisme se déplient à plat et se replient en animation
 - **Mes trophées** : étoiles par niveau et 8 trophées à gagner
-- **Tutoriel** au premier lancement et page **Réglages** : sons, musique, vitesse des cibles, vibrations, lecture à voix haute ; dans le casque, mode assis et « recentrer la vue »
+- **Tutoriel** illustré en 4 étapes au premier lancement et page **Réglages** : volume des sons et de la musique, vitesse des cibles, grand texte, vibrations, lecture à voix haute, effacer sa progression ; dans le casque, mode assis et « recentrer la vue »
 - **Musique de fond**, **vibrations** (manettes, téléphone) et **lecture à voix haute** des leçons et des questions (voix Android)
 - **Niveaux verrouillés** : 100 % au défi débloque le niveau suivant ; la progression est enregistrée sur l'appareil
 - Figures **attrapables** à la manette, qui reviennent sur leur socle quand on les lâche

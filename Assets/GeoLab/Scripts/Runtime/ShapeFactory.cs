@@ -23,13 +23,18 @@ namespace GeoLab
         static Material GlowMaterial => s_Glow != null ? s_Glow : s_Glow = Resources.Load<Material>("GeoLab/Materiaux/Lumiere");
 
         /// <summary>Crée la figure demandée. Son centre est à l'origine de l'objet retourné.</summary>
-        public static GameObject Build(string id, bool intermediate)
+        /// <summary>Solides (vrais objets en volume) : les autres figures sont planes.</summary>
+        public static bool IsSolid(string id) => id == "cube" || id == "pave" || id == "sphere" || id == "pyramide" || id == "prisme"
+            || id == "cylindre" || id == "cone" || id == "volume_cube" || id == "volume_pave" || id == "volume_cylindre";
+
+        /// <param name="quiz">Pendant un défi : pas d'étiquette de mesure ni de résultat (elles donneraient la réponse).</param>
+        public static GameObject Build(string id, bool intermediate, bool quiz = false)
         {
             var root = new GameObject("Figure " + id).transform;
             var parts = new GameObject("Échelle").transform;
             parts.SetParent(root, false);
             parts.localScale = Vector3.one * Unit;
-            var b = new Builder(parts, intermediate);
+            var b = new Builder(parts, intermediate) { Quiz = quiz };
 
             switch (id)
             {
@@ -102,6 +107,14 @@ namespace GeoLab
                 case "angle":
                     b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, Polar(60f, 3f), false, true, HelperColor);
                     b.Arc(Vector3.zero, 0.9f, 0f, 60f); b.Point(Vector3.zero, "O"); b.Label("60°", Polar(30f, 1.35f), 0.35f, Color.white);
+                    break;
+                case "angle_obtus":
+                    b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, Polar(120f, 3f), false, true, HelperColor);
+                    b.Arc(Vector3.zero, 0.9f, 0f, 120f); b.Point(Vector3.zero, "O"); b.Label("120°", Polar(60f, 1.35f), 0.35f, Color.white);
+                    break;
+                case "angle_plat":
+                    b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, V(-3, 0), false, true, HelperColor);
+                    b.Arc(Vector3.zero, 0.9f, 0f, 180f); b.Point(Vector3.zero, "O"); b.Label("180°", V(0, 1.3f), 0.35f, Color.white);
                     break;
                 case "volume_cube": b.UnitCubes(3, 3, 3); break;
                 case "volume_pave": b.UnitCubes(4, 2, 2); break;
@@ -178,6 +191,8 @@ namespace GeoLab
         {
             readonly Transform m_Parent;
             readonly bool m_Intermediate;
+            /// <summary>Mode défi : les étiquettes de mesure ou de résultat ne sont pas affichées.</summary>
+            public bool Quiz;
 
             public Builder(Transform parent, bool intermediate)
             {
@@ -265,6 +280,7 @@ namespace GeoLab
 
             public void Label(string text, Vector3 at, float size, Color color)
             {
+                if (Quiz && RevealsAnswer(text)) return;
                 var label = new GameObject("Étiquette " + text).AddComponent<TextMeshPro>();
                 label.transform.SetParent(m_Parent, false);
                 label.transform.localPosition = at;
@@ -421,6 +437,10 @@ namespace GeoLab
             }
 
             /// <summary>Petits cubes de 1 cm³ empilés : on compte le volume.</summary>
+            /// <summary>Étiquette qui contient une mesure, un calcul ou une formule.</summary>
+            static bool RevealsAnswer(string text) =>
+                text.Contains("=") || text.Contains("cm") || text.Contains("°") || text.Contains("×") || text.Contains("carreaux") || text.Contains("cubes");
+
             public void UnitCubes(int x, int y, int z)
             {
                 var offset = new Vector3(x - 1, y - 1, z - 1) * 0.5f;

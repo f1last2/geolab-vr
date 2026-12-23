@@ -378,7 +378,8 @@ namespace GeoLab
             if (score > BestScore(level, intermediate)) PlayerPrefs.SetInt(Key(intermediate, "Meilleur" + level), score);
             if (score == total) PlayerPrefs.SetInt(Key(intermediate, "Reussi" + level), 1);
             if (stars > BestStars(level, intermediate)) PlayerPrefs.SetInt(Key(intermediate, "Etoiles" + level), stars);
-            bool record = points > BestPoints(level, intermediate);
+            // Le record de points ne compte que les défis réussis à 100 %.
+            bool record = score == total && points > BestPoints(level, intermediate);
             if (record) PlayerPrefs.SetInt(Key(intermediate, "Record" + level), points);
             PlayerPrefs.Save();
             return record;

@@ -67,7 +67,6 @@ namespace GeoLab
             if (!m_Short)
             {
                 yield return TestReset();
-                Check(Active("Niveaux") && !GeoApp.TutorialVisible, "Le tutoriel ne revient pas au deuxième passage");
                 yield return TestSettings();
             }
             yield return Shot("niveaux-verrouilles");
@@ -91,8 +90,16 @@ namespace GeoLab
             yield return PlayChallenge(2, new[] { false, true, true, true, true, true }, "niveau2-rate");
             var first = new List<string>(m_LastQuestions);
             Check(!GeoProgress.IsUnlocked(3, false), "Une erreur au défi 2 laisse le niveau 3 verrouillé");
-            yield return ClickResult("REPRENDRE LE NIVEAU");
-            Check(Active("Niveau choisi"), "« Reprendre le niveau » ramène au niveau 2");
+            Check(m_Quiz.PrimaryText == "RELANCER LE DÉFI", $"Défi raté : le bouton principal propose « RELANCER LE DÉFI » (il dit « {m_Quiz.PrimaryText} »)");
+            Check(!m_Quiz.RecordText.Contains("NOUVEAU"), "Défi raté : pas de « nouveau record »");
+            string missed = m_Quiz.FirstMissedFigure;
+            Check(m_Viewer.Figure != null && m_Viewer.Figure.name.EndsWith(missed), $"Défi raté : la figure ratée ({missed}) reste sur le socle");
+            yield return Shot("niveau2-rate-resultat-figure");
+            yield return Click("Bouton REVOIR LA LEÇON");
+            Check(m_Study.Visible && m_Study.CurrentFigure == missed, $"« Revoir la leçon » ouvre la leçon de la figure ratée ({m_Study.CurrentFigure})");
+            yield return Shot("revoir-la-lecon");
+            yield return Click("Bouton RETOUR AUX THÈMES");
+            Check(Active("Niveau choisi"), "Après la leçon, retour à la page du niveau");
             yield return PlayChallenge(2, AllRight, "niveau2");
             int changed = 0;
             foreach (var text in m_LastQuestions) if (!first.Contains(text)) changed++;
@@ -101,7 +108,7 @@ namespace GeoLab
             Check(GeoTrophies.Has("sansindice"), "Trophée « Sans indice » gagné au défi 2");
             yield return ClickResult("NIVEAU SUIVANT");
 
-            yield return PlayChallenge(3, AllRight, "niveau3");
+            yield return PlayChallenge(3, AllRight, "niveau3", quitTestAt: 0);
             Check(GeoProgress.IsUnlocked(4, false), "Réussir le défi 3 débloque le niveau 4");
             yield return ClickResult("NIVEAU SUIVANT");
 
@@ -120,7 +127,7 @@ namespace GeoLab
                 "L'entraînement ne change ni le record, ni les étoiles, ni la progression");
             Check(GeoTrophies.PracticeCount == 1, "L'entraînement est compté (trophée « Sportif » à 5)");
             Check(m_Quiz.PrimaryText == "REJOUER", "Le résultat de l'entraînement propose « REJOUER »");
-            yield return Click("Bouton RETOUR AUX NIVEAUX");
+            yield return Click("Bouton RETOUR AU NIVEAU");
             Check(Active("Niveau choisi"), "« Retour au niveau » après l'entraînement");
 
             yield return TestStudy();
@@ -143,7 +150,7 @@ namespace GeoLab
 
             // Profil intermédiaire : progression séparée, questions plus dures, cibles plus rapides.
             yield return Click("Bouton RETOUR");
-            yield return Click("Bouton RETOUR");
+            yield return Click("Bouton CHANGER DE PROFIL");
             Check(Active("Type"), "Retour au choix du profil");
             yield return Click("Bouton INTERMÉDIAIRE");
             Check(!GeoProgress.IsUnlocked(2, true), "Le profil intermédiaire a sa propre progression (niveau 2 fermé)");
@@ -181,20 +188,45 @@ namespace GeoLab
                         Destroy(figure);
                     }
             Check(missing.Count == 0, $"Chaque question a une figure 3D ({seen.Count} figures){(missing.Count > 0 ? " ; manquantes : " + string.Join(", ", missing) : "")}");
+            // Pendant un défi, aucune figure n'affiche de mesure ou de résultat.
+            var revealing = new List<string>();
+            foreach (var id in seen)
+            {
+                var figure = ShapeFactory.Build(id, false, true);
+                foreach (var label in figure.GetComponentsInChildren<TMP_Text>(true))
+                    if (label.text.Contains("=") || label.text.Contains("cm") || label.text.Contains("°") || label.text.Contains("cubes") || label.text.Contains("carreaux"))
+                        revealing.Add($"{id} (« {label.text} »)");
+                Destroy(figure);
+            }
+            Check(revealing.Count == 0, $"En défi, aucune figure n'affiche la réponse{(revealing.Count > 0 ? " ; à corriger : " + string.Join(", ", revealing) : "")}");
+            // Police Montserrat : les lettres fines (I, l, tiret) ont une vraie épaisseur.
+            var body = GeoUI.BodyFont;
+            float thin = Mathf.Min(GlyphWidth(body, 'I'), GlyphWidth(body, 'l'));
+            Check(thin > 4f, $"Police des textes : les lettres fines sont assez épaisses pour s'afficher (I et l : {thin:0.0} px dans l'atlas)");
             var draw = GeoQuiz.Draw(1, false);
             var d = System.Array.ConvertAll(draw, q => q.Difficulty);
             Check(draw.Length == 6 && string.Join(",", d) == "1,1,2,2,3,3", $"Un tirage donne 2 questions faciles, 2 moyennes, 2 difficiles ({string.Join(",", d)})");
             GeoQuiz.ForgetHistory();
         }
 
+        static float GlyphWidth(TMP_FontAsset font, char c) =>
+            font.characterLookupTable.TryGetValue(c, out var character) ? character.glyph.metrics.width : 0f;
+
         IEnumerator TestTutorial()
         {
-            Check(GeoApp.TutorialVisible && Active("Tutoriel"), "Premier lancement : le tutoriel s'affiche");
+            Check(GeoApp.TutorialVisible && Active("Tutoriel") && GeoApp.TutorialStep == 0, "Premier lancement : le tutoriel s'affiche");
             yield return Shot("tutoriel-1");
+            yield return Click("Bouton SUIVANT");
+            Check(GeoApp.TutorialStep == 1 && FindButton("Bouton PRÉCÉDENT") != null && FindButton("Bouton PASSER") == null, "Tutoriel : « Passer » devient « Précédent » après la première étape");
+            yield return Click("Bouton PRÉCÉDENT");
+            Check(GeoApp.TutorialStep == 0, "« Précédent » revient à l'étape d'avant");
             yield return Click("Bouton SUIVANT");
             yield return Shot("tutoriel-2");
             yield return Click("Bouton SUIVANT");
             yield return Shot("tutoriel-3");
+            yield return Click("Bouton SUIVANT");
+            Check(GeoApp.TutorialStep == 3, "Le tutoriel a 4 étapes");
+            yield return Shot("tutoriel-4");
             yield return Click("Bouton SUIVANT");
             Check(Active("Niveaux") && GeoProgress.TutorialSeen && !GeoApp.TutorialVisible, "« C'est parti ! » ferme le tutoriel et ouvre le choix des niveaux");
         }
@@ -212,13 +244,17 @@ namespace GeoLab
             Check(GeoSettings.Speed == 1, "Vitesse des cibles : retour à NORMALE");
             Check(GeoMusic.Playing, "La musique de fond joue");
             yield return Click("Réglage Musique");
-            Check(!GeoSettings.Music && !GeoMusic.Playing, "« Musique : NON » arrête la musique");
+            Check(!GeoSettings.Music && !GeoMusic.Playing, "« Volume de la musique : COUPÉ » arrête la musique");
             yield return Click("Réglage Musique");
-            Check(GeoSettings.Music && GeoMusic.Playing, "« Musique : OUI » la relance");
+            Check(GeoSettings.Music && GeoMusic.Playing, "La musique repart au volume « FAIBLE »");
             yield return Click("Réglage Sons");
-            Check(!GeoSettings.Sound, "« Sons : NON » coupe les sons");
+            Check(!GeoSettings.Sound, "« Volume des sons : COUPÉ » coupe les sons");
             yield return Click("Réglage Sons");
-            Check(GeoSettings.Sound, "« Sons : OUI » les remet");
+            Check(GeoSettings.Sound && GeoSettings.SoundLevel == 1, "Le volume des sons repart à « FAIBLE », puis MOYEN, puis FORT");
+            yield return Click("Réglage Texte");
+            Check(GeoSettings.LargeText, "« Grand texte : OUI »");
+            yield return Click("Réglage Texte");
+            Check(!GeoSettings.LargeText, "« Grand texte : NON »");
             yield return Click("Réglage Voix");
             Check(GeoSettings.Voice, "« Lecture à voix haute : OUI »");
             yield return Click("Réglage Voix");
@@ -262,6 +298,12 @@ namespace GeoLab
             yield return Click("Bouton ÉCOUTER");
             Check(GeoVoice.LastSpoken.Contains("segment"), $"« Écouter » lit la leçon (« {Short(GeoVoice.LastSpoken)} »)");
             Check(!m_Study.NetButtonVisible, "Pas de bouton « Déplier » pour une figure plane");
+            Check(!m_Study.PreviousEnabled && m_Study.NextEnabled, "Première figure : « Précédente » est grisé, « Suivante » est actif");
+            for (int k = 0; k < 3; k++) yield return Click("Bouton SUIVANTE");
+            yield return new WaitForSeconds(1f);
+            Check(m_Study.CurrentFigure == "paralleles" && m_Viewer.Planar, "Les droites parallèles : figure plane, qui se balance au lieu de tourner");
+            CheckOnScreen(m_Viewer.Figure, "Les droites parallèles (grande figure, réduite)");
+            yield return Shot("etude-paralleles");
             yield return Click("Bouton RETOUR AUX THÈMES");
             Check(Active("Niveau choisi"), "Le panneau d'étude revient aux thèmes");
 
@@ -299,7 +341,7 @@ namespace GeoLab
             yield return new WaitForSeconds(2.4f);
             var net = m_Viewer.Net;
             Check(net != null && net.Fold < 0.01f && net.FaceCount == faces, $"Patron du {id} déplié à plat : {(net != null ? net.FaceCount : 0)} faces (attendu {faces})");
-            Check(m_Study.NetButtonText.StartsWith("REPLIER"), "Le bouton devient « Replier le solide »");
+            Check(m_Study.NetButtonText.StartsWith("REPLIER") && m_Study.LessonText.StartsWith("Le patron"), "Le bouton devient « Replier le solide » et la leçon décrit le patron");
             if (net != null) CheckOnScreen(net.gameObject, $"Patron du {id}");
             yield return Shot($"patron-{id}");
             if (id == "cube") Check(GeoTrophies.Has("plieur"), "Trophée « Plieur » gagné");
@@ -341,19 +383,23 @@ namespace GeoLab
         IEnumerator TestReset()
         {
             GeoProgress.Record(1, false, 6, 6, 500);
-            yield return Click("Bouton RETOUR");
+            yield return Click("Bouton CHANGER DE PROFIL");
+            Check(Active("Type"), "« Changer de profil » ramène au choix du profil");
             yield return Click("Bouton DÉBUTANT");
+            Check(Active("Niveaux") && !GeoApp.TutorialVisible, "Le tutoriel ne revient pas au deuxième passage");
             Check(GeoProgress.IsUnlocked(2, false), "Préparation : le niveau 2 est ouvert avant l'effacement");
-            yield return Click("Lien Effacer ma progression");
-            var label = FindButton("Lien Effacer ma progression").GetComponentInChildren<TMP_Text>();
-            Check(label.text.Contains("confirmer"), "Premier toucher sur « Effacer » : demande de confirmation");
+            yield return Click("Bouton RÉGLAGES");
+            yield return Click("Bouton EFFACER");
+            var label = FindButton("Bouton EFFACER").GetComponentInChildren<TMP_Text>();
+            Check(label.text.Contains("CONFIRMER") && GeoProgress.IsUnlocked(2, false), "Réglages, premier toucher sur « Effacer » : demande de confirmation, rien n'est effacé");
             yield return Shot("effacer-confirmation");
-            yield return Click("Lien Effacer ma progression");
+            yield return Click("Bouton EFFACER");
             Check(!GeoProgress.IsUnlocked(2, false) && GeoApp.LastToast.Contains("effacée"), "Deuxième toucher : progression effacée");
+            yield return Click("Bouton RETOUR");
         }
 
         IEnumerator PlayChallenge(int level, bool[] plan, string tag, bool intermediate = false, bool practice = false,
-            int listenAt = -1, int pauseAt = -1, int hintAt = -1)
+            int listenAt = -1, int pauseAt = -1, int hintAt = -1, int quitTestAt = -1)
         {
             yield return Click(practice ? "Bouton ENTRAÎNEMENT" : "Bouton LANCER LE DÉFI");
             yield return new WaitForSeconds(0.4f);
@@ -402,6 +448,14 @@ namespace GeoLab
                     for (int i = 0; i < 4; i++) if (!m_Quiz.Bubble(i).gameObject.activeSelf) shown = false;
                     Check(!m_Quiz.Paused && shown, "« Reprendre » : les bulles reviennent et le jeu repart");
                 }
+                if (q == quitTestAt)
+                {
+                    yield return Click("Bouton QUITTER LE DÉFI");
+                    Check(m_Quiz.QuestionVisible && m_Quiz.QuitArmed && m_Quiz.QuitText.Contains("ENCORE"), "« Quitter le défi » en pleine partie : un premier toucher demande confirmation, la partie continue");
+                    yield return Shot($"{tag}-quitter-confirmation");
+                    yield return new WaitForSeconds(3.3f);
+                    Check(!m_Quiz.QuitArmed && m_Quiz.QuitText == "QUITTER LE DÉFI", "Sans deuxième toucher, la demande s'annule toute seule");
+                }
                 if (q == hintAt)
                 {
                     yield return Click("Bouton INDICE");
@@ -425,6 +479,8 @@ namespace GeoLab
                 Check(m_Quiz.AnsweredCount == q + 1 && m_Quiz.CorrectCount == expected,
                     $"{what}, question {q + 1} : réponse {(plan[q] ? "juste" : "fausse")} bien comptée");
                 if (q == 0) Check(GeoHaptics.Count > pulses, "Une vibration accompagne le tir et la réponse");
+                if (!plan[q] && !practice && q < plan.Length - 1 && System.Array.IndexOf(plan, false) == q)
+                    Check(m_Quiz.FeedbackText.Contains("plus possibles"), "Première erreur : le jeu annonce que les 100 % ne sont plus possibles");
                 if (q == hintAt) Check(m_Quiz.LastGain > 0 && m_Quiz.LastGain <= 200, $"Avec l'indice, la bonne réponse rapporte 50 points de moins ({m_Quiz.LastGain} points)");
                 if (q == 0 || !plan[q] || q == 5) yield return Shot($"{tag}-q{q + 1}-{(plan[q] ? "juste" : "faux")}");
                 yield return Click("Bouton QUESTION SUIVANTE");

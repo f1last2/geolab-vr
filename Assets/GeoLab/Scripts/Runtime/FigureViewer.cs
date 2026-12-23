@@ -20,6 +20,18 @@ namespace GeoLab
         XRGrabInteractable m_Grab;
         BoxCollider m_Collider;
         Quaternion m_HomeRotation = Quaternion.Euler(10f, -20f, 0f);
+        /// <summary>Taille maximale d'une figure (mètres) : elle ne passe ni derrière le panneau ni dans les bulles du défi.</summary>
+        public float maxFigureSize = 0.5f;
+        bool m_Planar;
+        float m_Swing, m_CelebrateStart = -10f;
+        const float CelebrateTime = 0.8f;
+
+        /// <summary>Figure affichée (pour le test automatique).</summary>
+        public GameObject Figure => m_Figure;
+        public bool Planar => m_Planar;
+
+        /// <summary>Position de départ : de face pour une figure plane, un peu de biais pour un solide.</summary>
+        Quaternion DefaultRotation => m_Planar ? Quaternion.identity : Quaternion.Euler(12f, -25f, 0f);
         bool m_Dragging, m_Returning;
         Vector3 m_LastMouse;
         Coroutine m_Return;
@@ -91,17 +103,26 @@ namespace GeoLab
         /// <summary>Patron affiché à la place du solide (null sinon).</summary>
         public NetFigure Net => m_Net;
 
-        public void Show(string id, bool intermediate)
+        /// <param name="quiz">Pendant un défi : sans les étiquettes qui donneraient la réponse.</param>
+        public void Show(string id, bool intermediate, bool quiz = false)
         {
             if (m_Figure != null) Destroy(m_Figure);
+            if (m_Return != null) StopCoroutine(m_Return);
+            m_Returning = false;
             m_Net = null;
             m_FacePlayer = false;
+            m_Planar = !ShapeFactory.IsSolid(id);
+            // Chaque nouvelle figure arrive de face, quelle que soit la façon dont on a tourné la précédente.
+            m_HomeRotation = DefaultRotation;
+            m_Swing = 0f;
             m_Socle.gameObject.SetActive(true);
             m_Holder.gameObject.SetActive(true);
-            m_Holder.SetPositionAndRotation(home, m_HomeRotation);
+            m_Holder.SetPositionAndRotation(home, Quaternion.identity);
 
-            m_Figure = ShapeFactory.Build(id, intermediate);
+            m_Figure = ShapeFactory.Build(id, intermediate, quiz);
             m_Figure.transform.SetParent(m_Holder, false);
+            FitSize(m_Figure);
+            m_Holder.rotation = m_HomeRotation;
 
             // La zone à attraper suit la taille de la figure.
             var bounds = new Bounds(m_Holder.position, Vector3.zero);
@@ -114,10 +135,22 @@ namespace GeoLab
             GeoAudio.Play(GeoAudio.Show, 0.5f);
         }
 
+        /// <summary>Réduit les grandes figures (droites, grands polygones) pour qu'elles tiennent dans leur zone.</summary>
+        void FitSize(GameObject figure)
+        {
+            var bounds = new Bounds(m_Holder.position, Vector3.zero);
+            foreach (var r in figure.GetComponentsInChildren<Renderer>())
+                if (r.GetComponent<TMPro.TMP_Text>() == null && r.GetComponent<TMPro.TMP_SubMesh>() == null) bounds.Encapsulate(r.bounds);
+            float size = Mathf.Max(bounds.size.x, bounds.size.y);
+            if (size <= maxFigureSize || figure.transform.childCount == 0) return;
+            figure.transform.GetChild(0).localScale *= maxFigureSize / size;
+        }
+
         /// <summary>Remplace le solide par son patron, encore replié (il ressemble au solide).</summary>
         public void ShowNet(string id)
         {
             if (m_Figure != null) Destroy(m_Figure);
+            m_Planar = false;
             m_Net = NetFigure.Build(id);
             m_Figure = m_Net.gameObject;
             m_Figure.transform.SetParent(m_Holder, false);
@@ -134,10 +167,9 @@ namespace GeoLab
             if (flat && !m_Grab.isSelected) ReturnHome();
         }
 
-        float m_CelebrateUntil;
 
         /// <summary>Bonne réponse au défi : la figure fait deux tours rapides.</summary>
-        public void Celebrate() => m_CelebrateUntil = Time.time + 0.8f;
+        public void Celebrate() => m_CelebrateStart = Time.time;
 
         public void Clear()
         {
@@ -148,9 +180,12 @@ namespace GeoLab
             m_Socle.gameObject.SetActive(false);
         }
 
+        /// <summary>« Replacer » : la figure revient sur son socle, vue de face.</summary>
         public void ResetPose()
         {
             if (m_Grab.isSelected) return;
+            m_HomeRotation = DefaultRotation;
+            m_Swing = 0f;
             ReturnHome();
         }
 
@@ -174,6 +209,7 @@ namespace GeoLab
                 yield return null;
             }
             m_Holder.SetPositionAndRotation(home, m_HomeRotation);
+            m_Swing = 0f;
             m_Returning = false;
         }
 
@@ -200,9 +236,18 @@ namespace GeoLab
                 m_Holder.rotation = m_HomeRotation;
                 return;
             }
-            if (Time.time < m_CelebrateUntil) m_HomeRotation = Quaternion.AngleAxis(900f * Time.deltaTime, Vector3.up) * m_HomeRotation;
-            if (AutoSpin) m_HomeRotation = Quaternion.AngleAxis(25f * Time.deltaTime, Vector3.up) * m_HomeRotation;
-            m_Holder.rotation = m_HomeRotation;
+            // Figure plane : elle se balance doucement (±28°) au lieu de tourner, pour ne jamais être vue par la tranche.
+            // Solide : il tourne sur lui-même.
+            if (AutoSpin)
+            {
+                if (m_Planar) m_Swing += Time.deltaTime;
+                else m_HomeRotation = Quaternion.AngleAxis(25f * Time.deltaTime, Vector3.up) * m_HomeRotation;
+            }
+            float swing = m_Planar ? Mathf.Sin(m_Swing * 0.7f) * 28f : 0f;
+            // Bonne réponse : deux tours rapides, qui finissent exactement à la position de départ.
+            float celebrate = Mathf.Clamp01((Time.time - m_CelebrateStart) / CelebrateTime);
+            float extra = celebrate < 1f ? Mathf.SmoothStep(0f, 720f, celebrate) : 0f;
+            m_Holder.rotation = Quaternion.AngleAxis(swing + extra, Vector3.up) * m_HomeRotation;
         }
 
         /// <summary>Sur écran : glisser la souris ou le doigt sur la figure la fait tourner.</summary>
@@ -215,6 +260,8 @@ namespace GeoLab
             {
                 var ray = Camera.main.ScreenPointToRay(position);
                 m_Dragging = m_Collider.Raycast(ray, out _, 10f);
+                // On reprend la figure là où elle est (balancement compris), sans à-coup.
+                if (m_Dragging) { m_HomeRotation = m_Holder.rotation; m_Swing = 0f; m_CelebrateStart = -10f; }
                 m_LastMouse = position;
             }
             if (pointer.press.wasReleasedThisFrame || !pointer.press.isPressed) m_Dragging = false;

@@ -12,7 +12,7 @@ namespace GeoLab
     {
         const float Unit = 0.12f;
         /// <summary>Taille maximale du patron à plat (mètres) : il doit tenir sur le socle et à l'écran.</summary>
-        const float FlatSize = 0.5f;
+        const float FlatSize = 0.6f;
         const float Duration = 1.8f;
 
         class Face
@@ -236,7 +236,7 @@ namespace GeoLab
             go.transform.SetParent(parent, false);
             go.transform.localPosition = (a + b) / 2f;
             go.transform.localRotation = Quaternion.FromToRotation(Vector3.up, b - a);
-            go.transform.localScale = new Vector3(0.09f, (b - a).magnitude / 2f, 0.09f);
+            go.transform.localScale = new Vector3(0.13f, (b - a).magnitude / 2f, 0.13f);
             Paint(go.GetComponent<Renderer>(), GlowMaterial, EdgeColor);
         }
 

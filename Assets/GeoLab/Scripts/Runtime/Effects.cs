@@ -87,7 +87,10 @@ namespace GeoLab
         {
             var camera = Camera.main;
             if (camera == null) return;
-            transform.rotation = Quaternion.LookRotation(transform.position - camera.transform.position, camera.transform.up);
+            // Écran plat : parallèle à l'écran, donc bien rond même sur les bords (pas de déformation de la perspective).
+            // Casque : tourné vers les yeux du joueur.
+            transform.rotation = GeoApp.Desktop ? camera.transform.rotation
+                : Quaternion.LookRotation(transform.position - camera.transform.position, camera.transform.up);
         }
     }
 
@@ -132,6 +135,7 @@ namespace GeoLab
         public static void Play(AudioClip clip, float volume = 0.6f)
         {
             if (!GeoSettings.Sound) return;
+            volume *= GeoSettings.Volume(GeoSettings.SoundLevel);
             if (s_Source == null)
             {
                 var go = new GameObject("Sons de l'interface");
@@ -259,7 +263,9 @@ namespace GeoLab
         public static void FloatingText(Vector3 position, string text, Color color, float size = 0.09f)
         {
             var label = new GameObject("Points " + text).AddComponent<TMPro.TextMeshPro>();
-            label.font = GeoUI.TitleFont;
+            // Chiffres en Montserrat : le zéro des polices techniques est barré (on dirait Ø).
+            label.font = GeoUI.BodyFont;
+            label.fontStyle = TMPro.FontStyles.Bold;
             label.text = text;
             label.fontSize = 10f;
             label.color = color;

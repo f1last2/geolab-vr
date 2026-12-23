@@ -27,7 +27,7 @@ public static class GeoLabSetup
 {
     const string Report = "Logs/geolab.txt";
     /// <summary>Version affichée de l'application (Android : versionName).</summary>
-    const string AppVersion = "1.4";
+    const string AppVersion = "1.5";
     const string ScenePath = "Assets/GeoLab/Scenes/GeoLab.unity";
     const string ResourceFolder = "Assets/GeoLab/Resources/GeoLab";
 
