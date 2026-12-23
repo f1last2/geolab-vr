@@ -53,23 +53,19 @@ namespace GeoLab
             m_Hint.color = new Color(1f, 1f, 1f, 0.6f);
 
             // Écouter la leçon, et déplier le patron des solides.
-            m_ListenButton = GeoUI.WhiteButton(root, "ÉCOUTER", 200f, 700f, 300f, 60f, Listen);
+            m_ListenButton = GeoUI.SecondaryButton(root, "ÉCOUTER", 200f, 702f, 300f, 66f, Listen);
             m_ListenLabel = m_ListenButton.GetComponentInChildren<TextMeshProUGUI>();
-            m_ListenLabel.fontSize = 20f;
             m_ListenButton.gameObject.SetActive(GeoVoice.Supported);
-            m_NetButton = GeoUI.GradientButton(root, "DÉPLIER LE PATRON", 560f, 700f, 300f, 60f, 17f, ToggleNet);
+            m_NetButton = GeoUI.GradientButton(root, "DÉPLIER LE PATRON", 560f, 702f, 300f, 66f, 0f, ToggleNet);
             m_NetLabel = m_NetButton.GetComponentInChildren<TextMeshProUGUI>();
-            m_NetLabel.characterSpacing = 2f;
 
-            GeoUI.GradientButton(root, "PRÉCÉDENTE", 200f, 790f, 300f, 76f, 22f, () => Move(-1));
-            GeoUI.GradientButton(root, "SUIVANTE", 560f, 790f, 300f, 76f, 22f, () => Move(1));
-            var spin = GeoUI.WhiteButton(root, "", 200f, 876f, 300f, 62f, ToggleSpin);
+            GeoUI.GradientButton(root, "PRÉCÉDENTE", 200f, 784f, 300f, 66f, 0f, () => Move(-1));
+            GeoUI.GradientButton(root, "SUIVANTE", 560f, 784f, 300f, 66f, 0f, () => Move(1));
+            var spin = GeoUI.SecondaryButton(root, "", 200f, 866f, 300f, 66f, ToggleSpin);
             spin.name = "Bouton ROTATION";
             m_SpinLabel = spin.GetComponentInChildren<TextMeshProUGUI>();
-            m_SpinLabel.fontSize = 20f;
-            var reset = GeoUI.WhiteButton(root, "REPLACER", 560f, 876f, 300f, 62f, () => { GeoAudio.Play(GeoAudio.Click); m_Viewer.ResetPose(); });
-            reset.GetComponentInChildren<TextMeshProUGUI>().fontSize = 20f;
-            GeoUI.TextButton(root, "RETOUR AUX THÈMES", GeoUI.TitleFont, 22f, Width / 2f, 950f, 400f, 50f, () => m_App.CloseStudy());
+            GeoUI.SecondaryButton(root, "REPLACER", 560f, 866f, 300f, 66f, () => { GeoAudio.Play(GeoAudio.Click); m_Viewer.ResetPose(); });
+            GeoUI.SecondaryButton(root, "RETOUR AUX THÈMES", Width / 2f, 945f, 400f, 58f, () => m_App.CloseStudy());
 
             m_Canvas.gameObject.SetActive(false);
             RefreshSpin();
@@ -144,7 +140,10 @@ namespace GeoLab
             m_MoreTitle.gameObject.SetActive(m_Intermediate);
             m_More.gameObject.SetActive(m_Intermediate);
             m_Viewer.Show(figure.Id, m_Intermediate);
-            m_NetButton.gameObject.SetActive(NetFigure.Supports(figure.Id));
+            bool solid = NetFigure.Supports(figure.Id);
+            m_NetButton.gameObject.SetActive(solid);
+            // Sans patron, « Écouter » se centre : la rangée reste équilibrée.
+            ((RectTransform)m_ListenButton.transform).anchoredPosition = new Vector2(solid ? 200f : Width / 2f, -702f);
             m_NetLabel.text = "DÉPLIER LE PATRON";
             m_ListenLabel.text = "ÉCOUTER";
             if (GeoSettings.Voice) GeoVoice.Speak(figure.Name + ". " + figure.Simple);

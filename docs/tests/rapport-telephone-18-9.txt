@@ -31,14 +31,13 @@ RÉUSSI  Retour des réglages au choix des niveaux
 RÉUSSI  Le niveau 2 est verrouillé au départ
 RÉUSSI  Toucher un niveau verrouillé affiche un message et ne l'ouvre pas
 RÉUSSI  Le niveau 1 s'ouvre
-RÉUSSI  Le texte du bouton doré « LANCER LE DÉFI » est foncé, donc lisible (0.08)
 RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
 RÉUSSI  Défi 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
-RÉUSSI  « Écouter » lit la question et ses réponses (« Cette ligne passe par deux points et continue sans fin des d… »)
+RÉUSSI  « Écouter » lit la question et ses réponses (« Une ligne qui relie deux points et s'arrête à chaque bout s'… »)
 RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
 RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Pause : les bulles sont cachées et le jeu est arrêté
@@ -126,7 +125,7 @@ RÉUSSI  Trophée « Champion » gagné après les 4 défis
 RÉUSSI  Le bouton du résultat dit « RETOUR AUX NIVEAUX » (il dit « RETOUR AUX NIVEAUX »)
 RÉUSSI  Retour au choix des niveaux
 RÉUSSI  Entraînement 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
-RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,1,2,3,3,3)
+RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,2,3)
 RÉUSSI  Entraînement 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
@@ -191,5 +190,6 @@ RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
 RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
 RÉUSSI  Intermédiaire : les questions viennent de la banque intermédiaire (plus dures)
+RÉUSSI  Boutons uniformes : 39 boutons différents vus, tous au style commun (dégradé ou contour)
 
 === TERMINÉ : 361 vérifications réussies, 0 échec(s), 78 captures ===

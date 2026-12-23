@@ -78,7 +78,6 @@ namespace GeoLab
             // Niveau 1 : tout juste, avec la voix, une pause et un indice.
             yield return Click("Bouton NIVEAU 1");
             Check(Active("Niveau choisi"), "Le niveau 1 s'ouvre");
-            CheckDarkLabel("Bouton LANCER LE DÉFI");
             yield return Shot("niveau1");
             yield return PlayChallenge(1, AllRight, "niveau1", listenAt: 0, pauseAt: 1, hintAt: 2);
             if (m_Short) { yield return Finish(); yield break; }
@@ -127,24 +126,24 @@ namespace GeoLab
             yield return TestStudy();
 
             // Trophées.
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR");
             yield return Click("Bouton MES TROPHÉES");
             Check(Active("Trophées"), "La page « Mes trophées » s'ouvre");
             Check(Active("Trophée gagné premier") && Active("Trophée gagné plieur") && Active("Trophée gagné explorateur") && Active("Trophée à gagner sportif"),
                 "Les trophées gagnés sont en couleur, les autres en gris");
             yield return Shot("trophees");
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR");
             Check(Active("Niveaux"), "Retour des trophées au choix des niveaux");
 
             // Quitter un défi pendant l'intro.
             yield return Click("Bouton NIVEAU 1");
             yield return Click("Bouton LANCER LE DÉFI");
-            yield return Click("Lien QUITTER LE DÉFI");
+            yield return Click("Bouton QUITTER LE DÉFI");
             Check(Active("Niveau choisi") && !m_Quiz.IntroVisible, "« Quitter le défi » ramène au niveau");
 
             // Profil intermédiaire : progression séparée, questions plus dures, cibles plus rapides.
-            yield return Click("Lien RETOUR");
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR");
+            yield return Click("Bouton RETOUR");
             Check(Active("Type"), "Retour au choix du profil");
             yield return Click("Bouton INTERMÉDIAIRE");
             Check(!GeoProgress.IsUnlocked(2, true), "Le profil intermédiaire a sa propre progression (niveau 2 fermé)");
@@ -250,7 +249,7 @@ namespace GeoLab
                 yield return Click("Réglage Assis");
                 Check(!GeoSettings.Seated, "« Mode assis : NON »");
             }
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR");
             Check(Active("Niveaux"), "Retour des réglages au choix des niveaux");
         }
 
@@ -263,10 +262,10 @@ namespace GeoLab
             yield return Click("Bouton ÉCOUTER");
             Check(GeoVoice.LastSpoken.Contains("segment"), $"« Écouter » lit la leçon (« {Short(GeoVoice.LastSpoken)} »)");
             Check(!m_Study.NetButtonVisible, "Pas de bouton « Déplier » pour une figure plane");
-            yield return Click("Lien RETOUR AUX THÈMES");
+            yield return Click("Bouton RETOUR AUX THÈMES");
             Check(Active("Niveau choisi"), "Le panneau d'étude revient aux thèmes");
 
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR");
             yield return Click("Bouton NIVEAU 2");
             yield return Click("Bouton SOLIDES");
             yield return new WaitForSeconds(0.8f);
@@ -274,8 +273,8 @@ namespace GeoLab
             yield return Click("Bouton SUIVANTE");
             yield return new WaitForSeconds(0.8f);
             yield return Unfold("pave", 6);
-            yield return Click("Lien RETOUR AUX THÈMES");
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR AUX THÈMES");
+            yield return Click("Bouton RETOUR");
             yield return Click("Bouton NIVEAU 3");
             yield return Click("Bouton SOLIDES");
             yield return new WaitForSeconds(0.8f);
@@ -283,14 +282,14 @@ namespace GeoLab
             yield return Click("Bouton SUIVANTE");
             yield return new WaitForSeconds(0.8f);
             yield return Unfold("prisme", 5);
-            yield return Click("Lien RETOUR AUX THÈMES");
-            yield return Click("Lien RETOUR");
+            yield return Click("Bouton RETOUR AUX THÈMES");
+            yield return Click("Bouton RETOUR");
             Check(!GeoTrophies.Has("explorateur"), "« Explorateur » pas encore gagné (niveau 4 pas étudié)");
             yield return Click("Bouton NIVEAU 4");
             yield return Click("Bouton MESURES");
             yield return new WaitForSeconds(0.5f);
             Check(GeoTrophies.Has("explorateur"), "Trophée « Explorateur » gagné après un thème dans chaque niveau");
-            yield return Click("Lien RETOUR AUX THÈMES");
+            yield return Click("Bouton RETOUR AUX THÈMES");
         }
 
         IEnumerator Unfold(string id, int faces)
@@ -342,7 +341,7 @@ namespace GeoLab
         IEnumerator TestReset()
         {
             GeoProgress.Record(1, false, 6, 6, 500);
-            yield return Click("Bouton RETOUR".Replace("Bouton", "Lien"));
+            yield return Click("Bouton RETOUR");
             yield return Click("Bouton DÉBUTANT");
             Check(GeoProgress.IsUnlocked(2, false), "Préparation : le niveau 2 est ouvert avant l'effacement");
             yield return Click("Lien Effacer ma progression");
@@ -384,14 +383,14 @@ namespace GeoLab
 
                 if (q == listenAt)
                 {
-                    yield return Click("Lien ÉCOUTER");
+                    yield return Click("Bouton ÉCOUTER");
                     string start = GeoVoice.Clean(m_Quiz.CurrentQuestion);
                     start = start.Substring(0, Mathf.Min(20, start.Length));
                     Check(GeoVoice.LastSpoken.StartsWith(start) && GeoVoice.LastSpoken.Contains("Les réponses"), $"« Écouter » lit la question et ses réponses (« {Short(GeoVoice.LastSpoken)} »)");
                 }
                 if (q == pauseAt)
                 {
-                    yield return Click("Lien PAUSE");
+                    yield return Click("Bouton PAUSE");
                     bool hidden = true;
                     for (int i = 0; i < 4; i++) if (m_Quiz.Bubble(i).gameObject.activeSelf) hidden = false;
                     float time = m_Quiz.GameTime;
@@ -645,8 +644,24 @@ namespace GeoLab
             File.WriteAllText(Path.Combine(Folder, "rapport.txt"), m_Log + $"\n(en cours : {m_Pass} réussis, {m_Fail} échecs)\n");
         }
 
+        readonly HashSet<string> m_OffStyle = new HashSet<string>();
+        readonly HashSet<string> m_StyledButtons = new HashSet<string>();
+
+        /// <summary>À chaque capture : tous les boutons visibles suivent le style commun (principal ou secondaire).</summary>
+        void CheckButtonStyles()
+        {
+            foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!button.gameObject.activeInHierarchy || button.GetComponentInParent<AnswerBubble>() != null) continue;
+                if (!button.name.StartsWith("Bouton") && !button.name.StartsWith("Réglage")) continue;
+                m_StyledButtons.Add(button.name);
+                if (!GeoUI.HasCommonStyle(button)) m_OffStyle.Add(button.name);
+            }
+        }
+
         IEnumerator Shot(string name)
         {
+            CheckButtonStyles();
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(Folder, $"{++m_Shot:00}-{name}.png"));
             yield return null;
@@ -654,6 +669,7 @@ namespace GeoLab
 
         IEnumerator Finish()
         {
+            Check(m_OffStyle.Count == 0, $"Boutons uniformes : {m_StyledButtons.Count} boutons différents vus, tous au style commun (dégradé ou contour){(m_OffStyle.Count > 0 ? " ; hors style : " + string.Join(", ", m_OffStyle) : "")}");
             m_Log.AppendLine($"\n=== TERMINÉ : {m_Pass} vérifications réussies, {m_Fail} échec(s), {m_Shot} captures ===");
             File.WriteAllText(Path.Combine(Folder, "rapport.txt"), m_Log.ToString());
             Debug.Log($"GeoLab test : terminé, {m_Pass} réussis, {m_Fail} échecs");

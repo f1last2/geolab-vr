@@ -94,6 +94,17 @@ Les 4 mini-jeux ne diffèrent que par `QuizPanel.MoveBubbles` (position des bull
 
 Les clés enregistrées sont `GeoLab.Debutant.Reussi1`, `GeoLab.Debutant.Meilleur1`, `GeoLab.Debutant.Record1`, `GeoLab.Debutant.Etoiles1`, etc. (et `Intermediaire` pour l'autre profil), plus `GeoLab.Trophee.*`, `GeoLab.Reglage.*`, `GeoLab.TutorielVu` et `GeoLab.Entrainements`.
 
+## Les boutons
+
+Tous les boutons sont créés par `GeoUI.MakeButton` : même forme (coins de 14 px), police Orbitron grasse en blanc, taille de texte donnée par la hauteur (`ButtonFontSize` : 32 / 26 / 22 / 19, réduite automatiquement si le texte est long). Deux niveaux :
+
+| Niveau | Fonction | Aspect | Exemples |
+|---|---|---|---|
+| Principal | `GradientButton` | Dégradé rose, violet, bleu canard | Se connecter, Niveau 1, Lancer le défi, Jouer, Question suivante |
+| Secondaire | `SecondaryButton` | Fond sombre, contour en dégradé | Retour, Entraînement, Indice, Pause, Quitter le défi, Réglages |
+
+`GeoUI.SetButtonStyle` passe un bouton de l'un à l'autre (OUI / NON dans les réglages). Les seuls liens texte restants sont ceux des formulaires (« Mot de passe oublié ? », « C'est ma première fois ! ») et « Effacer ma progression ».
+
 ## Le patron d'un solide
 
 `NetFigure` pose les faces à plat dans le plan de l'écran, puis accroche chaque face à sa voisine par une charnière (un objet placé sur l'arête commune). Pour replier, chaque charnière tourne d'un angle fixe : 90° pour le cube et le pavé, 120° entre les rectangles du prisme, 180° moins l'angle base-face (63,4°) pour la pyramide. Les faces sont imbriquées : quand le dessus du cube se replie, la face arrière qui y est accrochée suit. Pendant l'animation, la taille et le centre passent de ceux du solide à ceux du patron, pour que tout reste sur le socle.

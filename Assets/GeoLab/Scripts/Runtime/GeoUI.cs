@@ -174,46 +174,80 @@ namespace GeoLab
             return label;
         }
 
-        /// <summary>Bouton dégradé de la maquette. Grossit un peu quand le laser le vise.</summary>
-        public static Button GradientButton(Transform parent, string text, float x, float y, float width, float height, float fontSize, UnityAction action)
+        // ---------- Boutons : un seul style, en deux niveaux ----------
+        //
+        // Tous les boutons ont la même forme (coins de 14 px), la même police (Orbitron gras, texte blanc)
+        // et une taille de texte qui ne dépend que de leur hauteur :
+        // - principal : rempli du dégradé de la maquette (action principale de l'écran) ;
+        // - secondaire : fond sombre et contour du même dégradé (retour, options, autres choix).
+
+        public static readonly Color SecondaryFillColor = new Color(0.07f, 0.05f, 0.14f, 0.92f);
+
+        /// <summary>Fond plein des boutons secondaires (même forme que le dégradé).</summary>
+        public static Sprite ButtonFill => s_ButtonFill != null ? s_ButtonFill : s_ButtonFill = RoundedSprite(256, 64, 14f, 0f, _ => Color.white);
+
+        /// <summary>Contour en dégradé des boutons secondaires.</summary>
+        public static Sprite ButtonOutline => s_ButtonOutline != null ? s_ButtonOutline : s_ButtonOutline = RoundedSprite(256, 64, 14f, 2.5f, uv =>
+            uv.x < 0.5f ? Color.Lerp(ButtonLeft, ButtonMiddle, uv.x * 2f) : Color.Lerp(ButtonMiddle, Blue, (uv.x - 0.5f) * 2f));
+
+        static Sprite s_ButtonFill, s_ButtonOutline;
+
+        /// <summary>Taille de texte des boutons, selon leur hauteur : la même partout.</summary>
+        public static float ButtonFontSize(float height) => height >= 95f ? 32f : height >= 80f ? 26f : height >= 66f ? 22f : 19f;
+
+        /// <summary>Bouton principal : dégradé rose, violet, bleu canard. Grossit un peu quand on le vise.</summary>
+        public static Button GradientButton(Transform parent, string text, float x, float y, float width, float height, float fontSize, UnityAction action) =>
+            MakeButton(parent, text, x, y, width, height, true, action);
+
+        /// <summary>Bouton secondaire : fond sombre, contour en dégradé, même forme et même texte que le principal.</summary>
+        public static Button SecondaryButton(Transform parent, string text, float x, float y, float width, float height, UnityAction action) =>
+            MakeButton(parent, text, x, y, width, height, false, action);
+
+        static Button MakeButton(Transform parent, string text, float x, float y, float width, float height, bool primary, UnityAction action)
         {
             var image = Image(parent, "Bouton " + text, x, y, width, height, ButtonSprite, Color.white);
             image.raycastTarget = true;
+            var outline = Image(image.transform, "Contour", width / 2f, height / 2f, width, height, ButtonOutline, Color.white);
             var button = image.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.ColorTint;
             var colors = button.colors;
-            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f);
-            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f);
+            colors.highlightedColor = new Color(1.18f, 1.18f, 1.25f);
+            colors.pressedColor = new Color(0.8f, 0.8f, 0.85f);
             colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
             button.colors = colors;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
-            button.onClick.AddListener(action);
+            if (action != null) button.onClick.AddListener(action);
             image.gameObject.AddComponent<HoverGrow>();
-            var label = Text(image.transform, text, TechFont, fontSize, width / 2f, height / 2f, width, height);
+            var label = Text(image.transform, text, TechFont, ButtonFontSize(height), width / 2f, height / 2f, width - 24f, height);
             label.fontStyle = FontStyles.Bold;
-            label.characterSpacing = 6f;
+            label.characterSpacing = 4f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = ButtonFontSize(height);
+            label.fontSizeMin = 12f;
+            label.name = "Libellé";
+            SetButtonStyle(button, primary);
             return button;
         }
 
-        /// <summary>Bouton blanc plein (« SE CONNECTER »).</summary>
-        public static Button WhiteButton(Transform parent, string text, float x, float y, float width, float height, UnityAction action)
+        /// <summary>Passe un bouton en principal (dégradé) ou secondaire (contour), par exemple OUI / NON dans les réglages.</summary>
+        public static void SetButtonStyle(Button button, bool primary)
         {
-            var image = Image(parent, "Bouton " + text, x, y, width, height, RoundedFill, Color.white);
-            image.raycastTarget = true;
-            var button = image.gameObject.AddComponent<Button>();
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            var colors = button.colors;
-            colors.highlightedColor = new Color(0.85f, 0.88f, 1f);
-            colors.pressedColor = new Color(0.7f, 0.75f, 0.95f);
-            colors.selectedColor = Color.white;
-            button.colors = colors;
-            button.onClick.AddListener(action);
-            image.gameObject.AddComponent<HoverGrow>();
-            var label = Text(image.transform, text, TechFont, 24f, width / 2f, height / 2f, width, height);
-            label.color = LinkBlue;
-            label.fontStyle = FontStyles.Bold;
-            label.characterSpacing = 4f;
-            return button;
+            var image = button.GetComponent<Image>();
+            image.sprite = primary ? ButtonSprite : ButtonFill;
+            image.color = primary ? Color.white : SecondaryFillColor;
+            var outline = button.transform.Find("Contour");
+            if (outline != null) outline.gameObject.SetActive(!primary);
+        }
+
+        /// <summary>Vrai si le bouton suit le style commun (principal ou secondaire).</summary>
+        public static bool HasCommonStyle(Button button)
+        {
+            var image = button.GetComponent<Image>();
+            var label = button.GetComponentInChildren<TMP_Text>(true);
+            return image != null && (image.sprite == ButtonSprite || image.sprite == ButtonFill) && label != null
+                && label.font == TechFont && label.color == Color.white;
         }
 
         /// <summary>Texte cliquable sans fond (« RETOUR », « Mot de passe oublié ? »).</summary>

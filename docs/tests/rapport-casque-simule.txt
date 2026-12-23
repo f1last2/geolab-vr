@@ -1,4 +1,4 @@
-=== Test automatique GeoLab : mode casque (simulé), écran 1461 x 822 ===
+=== Test automatique GeoLab : mode casque (simulé), écran 1644 x 822 ===
 RÉUSSI  La banque de questions (questions.json) est valide
 RÉUSSI  Niveau 1 : 12 questions débutant et 9 intermédiaire
 RÉUSSI  Niveau 2 : 12 questions débutant et 9 intermédiaire
@@ -34,7 +34,6 @@ RÉUSSI  Retour des réglages au choix des niveaux
 RÉUSSI  Le niveau 2 est verrouillé au départ
 RÉUSSI  Toucher un niveau verrouillé affiche un message et ne l'ouvre pas
 RÉUSSI  Le niveau 1 s'ouvre
-RÉUSSI  Le texte du bouton doré « LANCER LE DÉFI » est foncé, donc lisible (0.08)
 RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
 RÉUSSI  Défi 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
@@ -86,7 +85,7 @@ RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 2 : résultat réussi (6/6, 1219 points)
+RÉUSSI  Défi 2 : résultat réussi (6/6, 1221 points)
 RÉUSSI  Deuxième partie du défi 2 : de nouvelles questions sont tirées (6 sur 6 changent)
 RÉUSSI  Réussir le défi 2 débloque le niveau 3
 RÉUSSI  Trophée « Sans indice » gagné au défi 2
@@ -124,7 +123,7 @@ RÉUSSI  Trophée « Champion » gagné après les 4 défis
 RÉUSSI  Le bouton du résultat dit « RETOUR AUX NIVEAUX » (il dit « RETOUR AUX NIVEAUX »)
 RÉUSSI  Retour au choix des niveaux
 RÉUSSI  Entraînement 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
-RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,2,3,3,3,3)
+RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,1,1,2,3,3)
 RÉUSSI  Entraînement 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans le champ de vision du casque
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : le laser atteint chaque bulle (rien ne la cache)
@@ -187,5 +186,6 @@ RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
 RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
 RÉUSSI  Intermédiaire : les questions viennent de la banque intermédiaire (plus dures)
+RÉUSSI  Boutons uniformes : 41 boutons différents vus, tous au style commun (dégradé ou contour)
 
 === TERMINÉ : 360 vérifications réussies, 0 échec(s), 79 captures ===

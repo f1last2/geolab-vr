@@ -111,8 +111,8 @@ namespace GeoLab
             m_IntroHow.color = new Color(1f, 1f, 1f, 0.75f);
             m_IntroHow.richText = true;
             m_Countdown = GeoUI.GradientTitle(page, "", 150f, Width / 2f, 730f, Width - 60f, 190f);
-            m_PlayButton = GeoUI.GradientButton(page, "JOUER", Width / 2f, 740f, 360f, 96f, 34f, StartCountdown);
-            GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 20f, Width / 2f, 950f, 400f, 44f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
+            m_PlayButton = GeoUI.GradientButton(page, "JOUER", Width / 2f, 740f, 360f, 96f, 0f, StartCountdown);
+            GeoUI.SecondaryButton(page, "QUITTER LE DÉFI", Width / 2f, 945f, 360f, 58f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
         }
 
         void BuildQuestion(Transform root)
@@ -148,16 +148,15 @@ namespace GeoLab
             m_Feedback.richText = true;
 
             // Indice : retire 2 mauvaises réponses, contre 50 points.
-            m_HintButton = GeoUI.WhiteButton(page, "INDICE", Width / 2f, 845f, 440f, 72f, UseHint);
-            m_HintButton.GetComponentInChildren<TextMeshProUGUI>().fontSize = 21f;
-            m_PauseButton = GeoUI.TextButton(page, "PAUSE", GeoUI.TitleFont, 22f, 95f, 108f, 150f, 52f, Pause);
-            m_ListenButton = GeoUI.TextButton(page, "ÉCOUTER", GeoUI.TitleFont, 20f, Width - 100f, 108f, 170f, 52f, ListenQuestion);
+            m_HintButton = GeoUI.SecondaryButton(page, "INDICE", Width / 2f, 845f, 440f, 76f, UseHint);
+            m_PauseButton = GeoUI.SecondaryButton(page, "PAUSE", 105f, 112f, 160f, 50f, Pause);
+            m_ListenButton = GeoUI.SecondaryButton(page, "ÉCOUTER", Width - 105f, 112f, 160f, 50f, ListenQuestion);
             m_ListenLabel = m_ListenButton.GetComponentInChildren<TextMeshProUGUI>();
             m_ListenButton.gameObject.SetActive(GeoVoice.Supported);
 
-            m_Next = GeoUI.GradientButton(page, "QUESTION SUIVANTE", Width / 2f, 845f, 440f, 80f, 22f, Next);
+            m_Next = GeoUI.GradientButton(page, "QUESTION SUIVANTE", Width / 2f, 845f, 440f, 76f, 0f, Next);
             m_NextLabel = m_Next.GetComponentInChildren<TextMeshProUGUI>();
-            GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 20f, Width / 2f, 950f, 400f, 44f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
+            GeoUI.SecondaryButton(page, "QUITTER LE DÉFI", Width / 2f, 945f, 360f, 58f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
         }
 
         void BuildResult(Transform root)
@@ -186,12 +185,11 @@ namespace GeoLab
             m_Review = GeoUI.Text(page, "", GeoUI.BodyFont, 21f, Width / 2f, 695f, Width - 90f, 80f);
             m_Review.color = new Color(1f, 1f, 1f, 0.75f);
 
-            var primary = GeoUI.GradientButton(page, "", Width / 2f, 800f, 480f, 84f, 22f, PrimaryAction);
+            var primary = GeoUI.GradientButton(page, "", Width / 2f, 805f, 460f, 76f, 0f, PrimaryAction);
             primary.name = "Bouton ACTION DU RÉSULTAT";
             m_PrimaryLabel = primary.GetComponentInChildren<TextMeshProUGUI>();
-            m_Secondary = GeoUI.WhiteButton(page, "RETOUR AUX NIVEAUX", Width / 2f, 905f, 420f, 70f, SecondaryAction);
+            m_Secondary = GeoUI.SecondaryButton(page, "RETOUR AUX NIVEAUX", Width / 2f, 900f, 460f, 76f, SecondaryAction);
             m_SecondaryLabel = m_Secondary.GetComponentInChildren<TextMeshProUGUI>();
-            m_SecondaryLabel.fontSize = 20f;
         }
 
         TextMeshProUGUI m_SecondaryLabel;
@@ -206,10 +204,9 @@ namespace GeoLab
             GeoUI.GradientTitle(page, "PAUSE", 80f, Width / 2f, 230f, Width - 60f, 110f);
             var info = GeoUI.Text(page, "Le temps est arrêté. Les bulles t'attendent !", GeoUI.BodyFont, 26f, Width / 2f, 330f, Width - 100f, 80f);
             info.color = new Color(1f, 1f, 1f, 0.75f);
-            GeoUI.GradientButton(page, "REPRENDRE", Width / 2f, 480f, 420f, 92f, 30f, Resume);
-            var restart = GeoUI.WhiteButton(page, "RECOMMENCER", Width / 2f, 610f, 420f, 76f, Restart);
-            restart.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
-            GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 22f, Width / 2f, 740f, 400f, 50f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
+            GeoUI.GradientButton(page, "REPRENDRE", Width / 2f, 480f, 420f, 96f, 0f, Resume);
+            GeoUI.SecondaryButton(page, "RECOMMENCER", Width / 2f, 600f, 420f, 76f, Restart);
+            GeoUI.SecondaryButton(page, "QUITTER LE DÉFI", Width / 2f, 700f, 420f, 76f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
             m_PauseGroup.gameObject.SetActive(false);
         }
 

@@ -16,6 +16,7 @@
 - **Lecture à voix haute** des leçons et des questions (voix du téléphone Android)
 - **Patrons des solides** : le cube, le pavé, la pyramide et le prisme se déplient à plat puis se replient, en animation
 - Test automatique étendu à toutes les nouveautés
+- **Boutons uniformes** : une seule forme, une seule police et une taille de texte fixée par la hauteur. Deux niveaux seulement : *principal* (dégradé de la maquette) pour l'action principale de l'écran, *secondaire* (fond sombre, contour en dégradé) pour le reste. Les anciens boutons blancs, le bouton doré et les liens « RETOUR » / « QUITTER » ont disparu ; dans les réglages, OUI s'affiche en principal et NON en secondaire. Le test automatique vérifie que chaque bouton suit ce style
 
 ## Version 1.3, 23 décembre 2026
 
