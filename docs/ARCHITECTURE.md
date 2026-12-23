@@ -47,9 +47,10 @@ Assets/
 | `Effects.cs` | Dégradé de texte, survol des boutons, étiquettes tournées vers le joueur, sons générés, étincelles, confettis, points qui s'envolent (`Fx`) |
 | `GeoContent.cs` | Le programme : niveaux, thèmes, figures et leurs textes |
 | `StudyPanel.cs` | Panneau d'étude : nom, leçon, « À retenir », boutons |
-| `QuizPanel.cs` | Défi de fin de niveau : question, score, bonus, combo, résultat et étoiles |
-| `AnswerBubble.cs` | Bulle-réponse flottante, qui éclate ou tremble selon la réponse |
-| `GeoQuiz.cs` | Les 24 questions, et la progression (`GeoProgress`, enregistrée avec PlayerPrefs) |
+| `QuizPanel.cs` | Défi de fin de niveau : intro, 3-2-1, les 4 mini-jeux (mouvement des bulles, décor), tir, score, résultat |
+| `AnswerBubble.cs` | Bulle-réponse : bouge selon le mini-jeu, éclate ou tremble selon la réponse |
+| `AutoTest.cs` | Test automatique (éditeur seulement) : joue tout le jeu, vérifie, prend des captures |
+| `GeoQuiz.cs` | Les 24 questions, le mini-jeu de chaque niveau (`GeoQuiz.Game`) et la progression (`GeoProgress`, PlayerPrefs) |
 | `FigureViewer.cs` | Socle, apparition, rotation, saisie à la manette ou à la souris |
 | `ShapeFactory.cs` | Construction des 35 figures en 3D |
 | `Scenery.cs` | Salle : fond, brouillard, sol quadrillé, formes flottantes |
@@ -86,6 +87,8 @@ sequenceDiagram
 
 Chaque bulle est un petit panneau d'interface (Canvas en 3D) : le laser du casque, la souris et le doigt la touchent sans code supplémentaire.
 
+Les 4 mini-jeux ne diffèrent que par `QuizPanel.MoveBubbles` (position des bulles selon le temps) et `BuildDecor` (rails, sol, anneau, couloirs). Le temps du jeu avance plus vite pour les questions difficiles et au profil intermédiaire, et s'arrête dès qu'on a tiré.
+
 Les clés enregistrées sont `GeoLab.Debutant.Reussi1`, `GeoLab.Debutant.Meilleur1`, `GeoLab.Debutant.Record1`, etc. (et `Intermediaire` pour l'autre profil).
 
 ## Construction d'une figure
@@ -118,7 +121,7 @@ Les maillages (plaques, cônes, pyramides) sont calculés par `Meshes`, qui orie
 | Saisie des figures | `XRGrabInteractable` sur le support de la figure |
 | Retour sur le socle | Animation dans `FigureViewer.MoveHome` |
 | Souris | `GraphicRaycaster` pour les boutons, rayon sur la boîte de collision pour la rotation |
-| Toucher (téléphone) | `XRUIInputModule` réglé sur l'ancien système d'entrée, toucher activé ; `Pointer.current` pour tourner la figure ; glisser hors des panneaux pour regarder autour |
+| Toucher et souris (sans casque) | `InputSystemUIInputModule` de l'Input System ; `Pointer.current` pour tourner la figure ; glisser hors des panneaux pour regarder autour (téléphone) |
 
 ### Les trois modes
 
@@ -131,7 +134,23 @@ flowchart TD
     D -->|Oui| F[Mode téléphone<br/>toucher, champ de vision resserré]
 ```
 
-Pendant l'étude d'une figure, la caméra du téléphone recule de 45 cm pour montrer le panneau et le socle en entier.
+### Écran plat : panneaux collés à l'écran
+
+Sans casque (téléphone et ordinateur), `GeoApp.MoveToScreen` transforme les panneaux flottants en **interface d'écran** (Canvas « Screen Space Overlay », à l'échelle de la hauteur de l'écran) :
+
+- l'écran principal (1512 × 982) est centré et occupe toute la hauteur ;
+- les panneaux d'étude et de défi (760 × 1000) sont collés à gauche, sur toute la hauteur ;
+- leur contenu garde exactement les mêmes positions qu'en VR (il est simplement déplacé dans un conteneur « Contenu »).
+
+Pendant l'étude et les défis, `DesktopRig.PhoneStudyPosition` calcule la place de la caméra selon la forme de l'écran (16:9, 18:9, 20:9…) pour que la figure et toute la zone de jeu tiennent dans la partie droite.
+
+### Système d'entrée
+
+Le projet n'utilise que l'**Input System** (Player Settings > Active Input Handling = Input System Package). Dans le casque, `XRUIInputModule` lit les lasers des manettes ; sans casque, il est remplacé au démarrage par `InputSystemUIInputModule`, qui gère la souris et le toucher.
+
+### Polices
+
+Les trois polices (Audiowide, Orbitron, Montserrat) sont des atlas **statiques** de 2048 × 2048 qui contiennent d'avance toutes les lettres françaises et les symboles du jeu (menu GeoLab > Régénérer les polices). Un atlas dynamique sur plusieurs pages faisait disparaître certaines lettres fines comme le « l ».
 
 Dans le casque, les `GraphicRaycaster` sont coupés : seuls les lasers des manettes cliquent.
 

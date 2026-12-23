@@ -1,5 +1,18 @@
 # Journal des versions
 
+## Version 1.3, 23 décembre 2026
+
+- **4 mini-jeux** pour les défis : tir forain, pluie de bulles, carrousel et pluie de météores
+- Intro avec la règle du jeu, bouton JOUER et compte à rebours 3, 2, 1, GO
+- Tir avec un **projectile** doré qui part du joueur ; bulles plus rapides pour les questions difficiles et au profil intermédiaire
+- Écran plat (téléphone et ordinateur) : panneaux **collés à l'écran**, en grand, et cadrage 3D calculé selon la forme de l'écran
+- Décor caché pendant l'étude et les défis (il se mêlait aux bulles)
+- Polices refaites en atlas statique : plus de lettres qui disparaissent
+- Projet passé au seul **Input System** (plus d'avertissement Android)
+- « Effacer ma progression » : confirmation visible pendant 5 secondes
+- Réponses plus courtes pour tenir dans les bulles
+- **Test automatique** complet (téléphone, ordinateur, casque simulé) avec rapport et captures
+
 ## Version 1.2, 23 décembre 2026
 
 - **Défi de fin de niveau**, sous forme de jeu : 6 questions par niveau (24 en tout), de la plus facile à la plus difficile

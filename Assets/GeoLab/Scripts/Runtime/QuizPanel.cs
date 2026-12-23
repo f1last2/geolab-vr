@@ -6,7 +6,10 @@ using UnityEngine.UI;
 namespace GeoLab
 {
     /// <summary>
-    /// Le défi de fin de niveau, sous forme de jeu :
+    /// Le défi de fin de niveau, sous forme de mini-jeu (un par niveau, voir GeoQuiz.Game) :
+    /// - intro avec la règle du jeu, puis compte à rebours 3, 2, 1, GO ;
+    /// - les bulles-réponses bougent (rails, pluie, manège, météores), plus vite pour les questions difficiles ;
+    /// - on tire : un projectile part du joueur et fait éclater la bulle visée ;
     /// - la question s'affiche sur le panneau de gauche, la figure en 3D sur le socle ;
     /// - les 4 réponses sont des bulles qui flottent à droite : on tire sur la bonne ;
     /// - points : 100 par bonne réponse, plus un bonus de vitesse et un combo ;
@@ -25,6 +28,19 @@ namespace GeoLab
             new Vector3(0.84f, 1.72f, 1.4f), new Vector3(1.19f, 1.72f, 1.4f),
             new Vector3(0.84f, 1.37f, 1.4f), new Vector3(1.19f, 1.37f, 1.4f),
         };
+
+        /// <summary>Centre de la zone de jeu, à droite de la figure (mètres).</summary>
+        static readonly Vector3 PlayCenter = new Vector3(1.15f, 1.52f, 1.45f);
+
+        Image m_Background;
+        RectTransform m_IntroGroup;
+        TextMeshProUGUI m_IntroName, m_IntroLevel, m_IntroRule, m_IntroHow, m_Countdown;
+        Button m_PlayButton;
+        MiniGame m_Game;
+        Transform m_Decor;
+        float m_GameTime, m_Speed = 1f;
+        bool m_Playing, m_Firing;
+        readonly float[] m_Offsets = new float[4];
 
         GeoApp m_App;
         FigureViewer m_Viewer;
@@ -54,10 +70,11 @@ namespace GeoLab
             m_Canvas.transform.SetParent(transform, true);
             var root = m_Canvas.transform;
 
-            GeoUI.Image(root, "Fond", Width / 2f, Height / 2f, Width, Height, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.97f));
+            m_Background = GeoUI.Image(root, "Fond", Width / 2f, Height / 2f, Width, Height, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.97f));
             GeoUI.Image(root, "Cadre", Width / 2f, Height / 2f, Width + 6f, Height + 6f, GeoUI.PanelFrame, Color.white);
             m_Title = GeoUI.GradientTitle(root, "", 34f, Width / 2f, 58f, Width - 60f, 56f);
 
+            BuildIntro(root);
             BuildQuestion(root);
             BuildResult(root);
 
@@ -68,6 +85,25 @@ namespace GeoLab
                 m_Bubbles[i].Hide();
             }
             m_Canvas.gameObject.SetActive(false);
+        }
+
+        void BuildIntro(Transform root)
+        {
+            m_IntroGroup = GeoUI.Stretch(root, "Intro du mini-jeu");
+            var page = m_IntroGroup;
+            var label = GeoUI.Text(page, "MINI-JEU", GeoUI.TechFont, 22f, Width / 2f, 130f, Width - 60f, 34f);
+            label.color = new Color(1f, 1f, 1f, 0.6f);
+            m_IntroName = GeoUI.GradientTitle(page, "", 50f, Width / 2f, 195f, Width - 40f, 70f);
+            m_IntroLevel = GeoUI.Text(page, "", GeoUI.BodyFont, 24f, Width / 2f, 252f, Width - 60f, 34f);
+            m_IntroLevel.color = QuizColors.Gold;
+            m_IntroRule = GeoUI.Text(page, "", GeoUI.BodyFont, 30f, Width / 2f, 380f, Width - 100f, 170f);
+            m_IntroRule.fontStyle = FontStyles.Bold;
+            m_IntroHow = GeoUI.Text(page, "", GeoUI.BodyFont, 23f, Width / 2f, 535f, Width - 100f, 110f);
+            m_IntroHow.color = new Color(1f, 1f, 1f, 0.75f);
+            m_IntroHow.richText = true;
+            m_Countdown = GeoUI.GradientTitle(page, "", 150f, Width / 2f, 730f, Width - 60f, 190f);
+            m_PlayButton = GeoUI.GradientButton(page, "JOUER", Width / 2f, 740f, 360f, 96f, 34f, StartCountdown);
+            GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 20f, Width / 2f, 950f, 400f, 44f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
         }
 
         void BuildQuestion(Transform root)
@@ -127,10 +163,29 @@ namespace GeoLab
             m_Review.color = new Color(1f, 1f, 1f, 0.75f);
 
             var primary = GeoUI.GradientButton(page, "", Width / 2f, 800f, 480f, 84f, 22f, PrimaryAction);
+            primary.name = "Bouton ACTION DU RÉSULTAT";
             m_PrimaryLabel = primary.GetComponentInChildren<TextMeshProUGUI>();
             m_Secondary = GeoUI.WhiteButton(page, "RETOUR AUX NIVEAUX", Width / 2f, 905f, 420f, 70f, () => m_App.CloseQuiz(GeoApp.QuizExit.Levels));
             m_Secondary.GetComponentInChildren<TextMeshProUGUI>().fontSize = 20f;
         }
+
+        // ---------- État, pour le test automatique ----------
+
+        public bool IntroVisible => m_Open && m_IntroGroup.gameObject.activeSelf;
+        public bool QuestionVisible => m_Open && m_QuestionGroup.gameObject.activeSelf;
+        public bool ResultVisible => m_Open && m_ResultGroup.gameObject.activeSelf;
+        public bool CanAnswer => m_Playing && !m_Answered && !m_Firing && Time.time > m_QuestionStart;
+        public bool Passed => m_Passed;
+        public int CorrectCount => m_Correct;
+        public int Points => m_Points;
+        public int AnsweredCount => m_Results.Count;
+        public string GameName => m_Game != null ? m_Game.Name : "";
+        public int CorrectBubble => System.Array.IndexOf(m_Order, 0);
+        public AnswerBubble Bubble(int index) => m_Bubbles[index];
+        public string ResultMessage => m_Message.text;
+        public string IntroLevelText => m_IntroLevel.text;
+        public string PrimaryText => m_PrimaryLabel.text;
+        public RectTransform PanelRect => m_Background.rectTransform;
 
         // ---------- Déroulement ----------
 
@@ -142,22 +197,68 @@ namespace GeoLab
             m_Index = m_Correct = m_Points = m_ShownPoints = m_Streak = m_SpeedTotal = 0;
             m_Results.Clear();
             m_Missed.Clear();
+            m_Game = GeoQuiz.Game(level);
+            // Au niveau intermédiaire, les cibles vont un peu plus vite.
+            m_Speed = intermediate ? 1.25f : 1f;
             m_Title.text = $"DÉFI  ·  NIVEAU {level}";
             m_PointsLabel.text = "0";
-            m_Hint.text = GeoApp.Touch ? "Touche la bonne bulle !"
-                : GeoApp.Desktop ? "Clique sur la bonne bulle (ou touches 1 à 4) !"
-                : "Vise la bonne bulle et appuie sur la gâchette !";
+            string how = GeoApp.Touch ? "Touche la bonne bulle avec le doigt."
+                : GeoApp.Desktop ? "Clique sur la bonne bulle, ou appuie sur sa touche (1 à 4)."
+                : "Vise la bonne bulle avec le laser et appuie sur la gâchette.";
+            m_Hint.text = how;
+            m_IntroName.text = m_Game.Name;
+            m_IntroLevel.text = $"Défi du niveau {level}  ·  {(intermediate ? "Intermédiaire : cibles plus rapides" : "Débutant")}";
+            m_IntroRule.text = m_Game.Rule;
+            m_IntroHow.text = $"{how}\n<color=#FFC83D>6 questions  ·  100 % de bonnes réponses pour gagner</color>";
+            m_Countdown.text = "";
+            m_PlayButton.gameObject.SetActive(true);
+            foreach (var bubble in m_Bubbles) { bubble.SetGlow(m_Game.Glow); bubble.Hide(); }
+            BuildDecor();
             BuildSteps();
             m_Canvas.gameObject.SetActive(true);
-            m_QuestionGroup.gameObject.SetActive(true);
+            m_IntroGroup.gameObject.SetActive(true);
+            m_QuestionGroup.gameObject.SetActive(false);
             m_ResultGroup.gameObject.SetActive(false);
+            m_Playing = m_Firing = false;
             m_Open = true;
+            // La première figure est déjà là pendant l'intro.
+            m_Viewer.Show(m_Questions[0].FigureId, false);
+        }
+
+        void StartCountdown()
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            m_PlayButton.gameObject.SetActive(false);
+            StartCoroutine(Countdown());
+        }
+
+        System.Collections.IEnumerator Countdown()
+        {
+            for (int n = 3; n >= 1; n--)
+            {
+                m_Countdown.text = n.ToString();
+                m_Countdown.gameObject.AddComponent<PopIn>();
+                GeoAudio.Play(GeoAudio.Hover, 0.9f);
+                yield return new WaitForSeconds(0.7f);
+                if (!m_Open) yield break;
+            }
+            m_Countdown.text = "GO !";
+            m_Countdown.gameObject.AddComponent<PopIn>();
+            GeoAudio.Play(GeoAudio.Combo, 0.6f);
+            yield return new WaitForSeconds(0.6f);
+            if (!m_Open) yield break;
+            m_IntroGroup.gameObject.SetActive(false);
+            m_QuestionGroup.gameObject.SetActive(true);
+            m_Playing = true;
             ShowQuestion();
         }
 
         public void Close()
         {
             m_Open = false;
+            m_Playing = false;
+            StopAllCoroutines();
+            if (m_Decor != null) Destroy(m_Decor.gameObject);
             m_Canvas.gameObject.SetActive(false);
             foreach (var bubble in m_Bubbles) bubble.Hide();
         }
@@ -173,6 +274,12 @@ namespace GeoLab
             }
             if (!m_Answered && m_QuestionGroup.gameObject.activeSelf)
                 m_TimerFill.localScale = new Vector3(SpeedFactor(), 1f, 1f);
+            if (m_Playing)
+            {
+                // Les bulles s'arrêtent dès qu'on a tiré, pour qu'on voie bien la réponse.
+                if (!m_Answered) m_GameTime += Time.deltaTime * m_Speed * DifficultySpeed();
+                MoveBubbles();
+            }
             KeyboardShortcuts();
         }
 
@@ -181,7 +288,12 @@ namespace GeoLab
         {
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard == null || !GeoApp.Desktop) return;
-            if (m_QuestionGroup.gameObject.activeSelf)
+            if (m_IntroGroup.gameObject.activeSelf)
+            {
+                if (m_PlayButton.gameObject.activeSelf && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
+                    StartCountdown();
+            }
+            else if (m_QuestionGroup.gameObject.activeSelf)
             {
                 if (!m_Answered)
                 {
@@ -194,6 +306,108 @@ namespace GeoLab
             }
             else if (m_ResultGroup.gameObject.activeSelf && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
                 PrimaryAction();
+        }
+
+        float DifficultySpeed()
+        {
+            if (m_Index >= m_Questions.Length) return 1f;
+            int difficulty = m_Questions[m_Index].Difficulty;
+            return difficulty <= 1 ? 0.75f : difficulty == 2 ? 1f : 1.35f;
+        }
+
+        // ---------- Les 4 mini-jeux ----------
+
+        void MoveBubbles()
+        {
+            float t = m_GameTime;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 position;
+                float scale = 1f;
+                switch (m_Game.Kind)
+                {
+                    case GameKind.Forain:
+                    {
+                        // Deux rails : les cibles d'un rail glissent ensemble, l'autre rail va dans l'autre sens.
+                        bool top = i < 2;
+                        float slide = Mathf.Sin(t * 1.1f + (top ? 0f : Mathf.PI)) * 0.13f;
+                        position = PlayCenter + new Vector3((i % 2 == 0 ? -0.18f : 0.18f) + slide, top ? 0.18f : -0.18f, 0f);
+                        break;
+                    }
+                    case GameKind.Pluie:
+                    {
+                        // 4 couloirs ; chaque bulle tombe puis repart d'en haut.
+                        const float top = 1.93f, range = 0.83f;
+                        float fall = Mathf.Repeat(t * 0.12f + m_Offsets[i], 1f);
+                        position = new Vector3(PlayCenter.x + (i - 1.5f) * 0.24f, top - fall * range, PlayCenter.z);
+                        scale = Mathf.Clamp01(Mathf.Min(fall, 1f - fall) / 0.08f);
+                        break;
+                    }
+                    case GameKind.Carrousel:
+                    {
+                        // Manège : les 4 bulles tournent autour du centre.
+                        float angle = t * 0.55f + i * Mathf.PI / 2f;
+                        position = PlayCenter + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * 0.27f;
+                        break;
+                    }
+                    default:
+                    {
+                        // Météores : ils arrivent du fond, passent près du joueur, puis repartent au fond.
+                        const float far = 2.9f, near = 1.3f;
+                        float travel = Mathf.Repeat(t * 0.16f + m_Offsets[i], 1f);
+                        var lane = new Vector3(i % 2 == 0 ? -0.21f : 0.21f, i < 2 ? 0.2f : -0.2f, 0f);
+                        float wobble = Mathf.Sin(t * 2f + i) * 0.03f;
+                        position = new Vector3(PlayCenter.x + lane.x + wobble, PlayCenter.y + lane.y, Mathf.Lerp(far, near, travel));
+                        scale = Mathf.Clamp01(Mathf.Min(travel, 1f - travel) / 0.06f);
+                        break;
+                    }
+                }
+                m_Bubbles[i].SetHome(position, scale);
+            }
+        }
+
+        /// <summary>Décor du mini-jeu : rails du stand de tir, sol de la pluie, anneau du manège.</summary>
+        void BuildDecor()
+        {
+            if (m_Decor != null) Destroy(m_Decor.gameObject);
+            m_Decor = new GameObject("Décor du mini-jeu").transform;
+            m_Decor.SetParent(transform, false);
+            var color = m_Game.Glow;
+            switch (m_Game.Kind)
+            {
+                case GameKind.Forain:
+                    Fx.Bar(m_Decor, PlayCenter + new Vector3(-0.4f, 0.06f, 0.05f), PlayCenter + new Vector3(0.44f, 0.06f, 0.05f), color);
+                    Fx.Bar(m_Decor, PlayCenter + new Vector3(-0.4f, -0.30f, 0.05f), PlayCenter + new Vector3(0.44f, -0.30f, 0.05f), color);
+                    break;
+                case GameKind.Pluie:
+                    Fx.Bar(m_Decor, new Vector3(PlayCenter.x - 0.45f, 1.05f, PlayCenter.z), new Vector3(PlayCenter.x + 0.45f, 1.05f, PlayCenter.z), color);
+                    break;
+                case GameKind.Carrousel:
+                    for (int k = 0; k < 32; k++)
+                    {
+                        float a = k * Mathf.PI * 2f / 32f, b = (k + 1) * Mathf.PI * 2f / 32f;
+                        Fx.Bar(m_Decor, PlayCenter + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0.04f) * 0.27f + new Vector3(0, 0, 0.04f),
+                            PlayCenter + new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0f) * 0.27f + new Vector3(0, 0, 0.04f), color, 0.006f);
+                    }
+                    break;
+                default:
+                    // Les couloirs des météores, qui partent vers le fond.
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var lane = new Vector3(i % 2 == 0 ? -0.21f : 0.21f, i < 2 ? 0.2f : -0.2f, 0f);
+                        Fx.Bar(m_Decor, new Vector3(PlayCenter.x + lane.x, PlayCenter.y + lane.y - 0.14f, 1.3f),
+                            new Vector3(PlayCenter.x + lane.x, PlayCenter.y + lane.y - 0.14f, 2.9f), new Color(color.r, color.g, color.b, 0.6f), 0.004f);
+                    }
+                    break;
+            }
+            for (int i = 0; i < 4; i++) m_Offsets[i] = (i * 0.27f + Random.Range(0f, 0.08f)) % 1f;
+            if (m_Game.Kind == GameKind.Meteores)
+            {
+                // Les deux météores d'une rangée avancent côte à côte : ils ne se cachent jamais l'un l'autre.
+                float start = Random.Range(0f, 0.2f);
+                m_Offsets[0] = m_Offsets[1] = start;
+                m_Offsets[2] = m_Offsets[3] = start + 0.5f;
+            }
         }
 
         float SpeedFactor() => Mathf.Clamp01(1f - (Time.time - m_QuestionStart) / BonusTime);
@@ -230,6 +444,9 @@ namespace GeoLab
                 int j = Random.Range(0, i + 1);
                 (m_Order[i], m_Order[j]) = (m_Order[j], m_Order[i]);
             }
+            m_GameTime = Random.Range(0f, 3f);
+            m_Firing = false;
+            MoveBubbles();
             for (int i = 0; i < 4; i++)
                 m_Bubbles[i].Show(question.Answers[m_Order[i]], 0.25f + i * 0.12f, GeoApp.Desktop && !GeoApp.Touch ? (i + 1).ToString() : "");
 
@@ -244,17 +461,43 @@ namespace GeoLab
             m_Viewer.Show(question.FigureId, false);
         }
 
+        /// <summary>On tire : un projectile part du joueur vers la bulle, puis la réponse est jugée à l'impact.</summary>
         void Choose(int index)
         {
-            if (m_Answered || !m_Open) return;
+            if (m_Answered || !m_Open || !m_Playing || m_Firing) return;
             m_Answered = true;
+            m_Firing = true;
+            foreach (var bubble in m_Bubbles) bubble.Interactable = false;
+            StartCoroutine(Fire(index));
+        }
+
+        System.Collections.IEnumerator Fire(int index)
+        {
+            var camera = Camera.main != null ? Camera.main.transform : transform;
+            var start = camera.position - camera.up * 0.22f + camera.forward * 0.25f;
+            var shot = Fx.Orb(start, QuizColors.Gold, 0.045f);
+            GeoAudio.Play(GeoAudio.Shoot, 0.6f);
+            float elapsed = 0f;
+            const float duration = 0.22f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                shot.position = Vector3.Lerp(start, m_Bubbles[index].Center, elapsed / duration);
+                yield return null;
+            }
+            Destroy(shot.gameObject);
+            m_Firing = false;
+            Resolve(index);
+        }
+
+        void Resolve(int index)
+        {
             var question = m_Questions[m_Index];
             bool correct = m_Order[index] == 0;
             m_Results.Add(correct);
 
             for (int i = 0; i < 4; i++)
             {
-                m_Bubbles[i].Interactable = false;
                 if (m_Order[i] == 0) m_Bubbles[i].MarkGood(correct && i == index);
                 else if (i == index) m_Bubbles[i].MarkWrong();
                 else m_Bubbles[i].Dim();
@@ -303,6 +546,7 @@ namespace GeoLab
 
         void Next()
         {
+            if (!m_Answered || m_Firing) return;
             GeoAudio.Play(GeoAudio.Click);
             m_Index++;
             if (m_Index < m_Questions.Length) ShowQuestion();
@@ -313,6 +557,8 @@ namespace GeoLab
         {
             int total = m_Questions.Length;
             m_Passed = m_Correct == total;
+            m_Playing = false;
+            if (m_Decor != null) Destroy(m_Decor.gameObject);
             bool record = GeoProgress.Record(m_Level, m_Intermediate, m_Correct, total, m_Points);
             m_Viewer.Clear();
             foreach (var bubble in m_Bubbles) bubble.Hide();
@@ -345,7 +591,7 @@ namespace GeoLab
                 m_Review.text = "";
                 m_PrimaryLabel.text = lastLevel ? "RETOUR AUX NIVEAUX" : "NIVEAU SUIVANT";
                 m_Secondary.gameObject.SetActive(!lastLevel);
-                Fx.Confetti(new Vector3(0.3f, 1.75f, 1.3f));
+                Fx.Confetti(PlayCenter + new Vector3(0f, 0.2f, 0f));
                 GeoAudio.Play(GeoAudio.Win, 0.7f);
             }
             else

@@ -11,6 +11,18 @@ namespace GeoLab
     public class Scenery : MonoBehaviour
     {
         public static readonly Color Night = GeoUI.Hex("#03050D");
+        readonly System.Collections.Generic.List<GameObject> m_Decor = new System.Collections.Generic.List<GameObject>();
+
+        /// <summary>
+        /// Pendant l'étude et les défis, les grandes formes du décor disparaissent :
+        /// elles ne doivent pas se mêler à la figure étudiée ni aux bulles-réponses.
+        /// </summary>
+        void Update()
+        {
+            bool show = !GeoApp.StudyOpen;
+            foreach (var shape in m_Decor)
+                if (shape.activeSelf != show) shape.SetActive(show);
+        }
 
         void Start()
         {
@@ -71,6 +83,7 @@ namespace GeoLab
             var turn = shape.AddComponent<Spin>();
             turn.speed = spin;
             turn.bob = 0.25f;
+            m_Decor.Add(shape);
         }
     }
 }

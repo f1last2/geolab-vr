@@ -97,6 +97,15 @@ public static class GeoLabSetup
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.bundleVersion = "1.0";
+        // Un seul système d'entrée : l'Input System (Android déconseille d'utiliser les deux).
+        var player = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+        var handler = player.FindProperty("activeInputHandler");
+        if (handler != null && handler.intValue != 1)
+        {
+            handler.intValue = 1;
+            player.ApplyModifiedProperties();
+            log.Add("Système d'entrée : Input System seul (redémarrer Unity)");
+        }
         EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
         log.Add("Réglages Android : IL2CPP, ARM64, Vulkan, Android 12 minimum");
     }
@@ -136,26 +145,56 @@ public static class GeoLabSetup
     }
 
     /// <summary>Crée une police TextMesh Pro pour chaque fichier .ttf du dossier GeoLab/Polices.</summary>
+    /// <summary>Toutes les lettres et tous les symboles dont GeoLab a besoin, rangés d'avance dans l'atlas.</summary>
+    const string Charset =
+        " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
+        "àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒÆ«»“”‘’…–—·×÷±²³°π√≈≤≥€";
+
     static void CreateFonts(List<string> log)
     {
         Directory.CreateDirectory(ResourceFolder + "/Polices");
         foreach (var path in Directory.GetFiles("Assets/GeoLab/Polices", "*.ttf"))
         {
             string name = Path.GetFileNameWithoutExtension(path).Split('-', '[')[0];
-            string target = $"{ResourceFolder}/Polices/{name}.asset";
-            if (File.Exists(target)) continue;
-            var font = AssetDatabase.LoadAssetAtPath<Font>(path.Replace('\\', '/'));
-            var asset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
-            asset.name = name;
-            AssetDatabase.CreateAsset(asset, target);
-            asset.atlasTextures[0].name = name + " Atlas";
-            AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
-            asset.material.name = name + " Material";
-            AssetDatabase.AddObjectToAsset(asset.material, asset);
-            if (TMP_Settings.defaultFontAsset != null) asset.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
-            EditorUtility.SetDirty(asset);
-            log.Add("Police créée : " + name);
+            if (File.Exists($"{ResourceFolder}/Polices/{name}.asset")) continue;
+            BuildFont(path, name, log);
         }
+    }
+
+    /// <summary>
+    /// Recrée les polices en atlas statique : une seule page de 2048 x 2048 qui contient d'avance tous les caractères.
+    /// (Avec un atlas dynamique sur plusieurs pages, des lettres fines comme « l » pouvaient disparaître.)
+    /// </summary>
+    [MenuItem("GeoLab/Régénérer les polices", priority = 10)]
+    static void RebuildFonts()
+    {
+        var log = new List<string>();
+        foreach (var path in Directory.GetFiles("Assets/GeoLab/Polices", "*.ttf"))
+        {
+            string name = Path.GetFileNameWithoutExtension(path).Split('-', '[')[0];
+            AssetDatabase.DeleteAsset($"{ResourceFolder}/Polices/{name}.asset");
+            BuildFont(path, name, log);
+        }
+        AssetDatabase.SaveAssets();
+        Write(log);
+    }
+
+    static void BuildFont(string path, string name, List<string> log)
+    {
+        string target = $"{ResourceFolder}/Polices/{name}.asset";
+        var font = AssetDatabase.LoadAssetAtPath<Font>(path.Replace('\\', '/'));
+        var asset = TMP_FontAsset.CreateFontAsset(font, 64, 7, GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, false);
+        asset.name = name;
+        asset.TryAddCharacters(Charset, out string missing);
+        asset.atlasPopulationMode = AtlasPopulationMode.Static;
+        AssetDatabase.CreateAsset(asset, target);
+        asset.atlasTextures[0].name = name + " Atlas";
+        AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+        asset.material.name = name + " Material";
+        AssetDatabase.AddObjectToAsset(asset.material, asset);
+        if (TMP_Settings.defaultFontAsset != null) asset.fallbackFontAssetTable = new List<TMP_FontAsset> { TMP_Settings.defaultFontAsset };
+        EditorUtility.SetDirty(asset);
+        log.Add($"Police {name} : {asset.characterTable.Count} caractères" + (string.IsNullOrEmpty(missing) ? "" : $", absents de la police : {missing}"));
     }
 
     // ---------- 2. Construire la scène ----------
@@ -186,7 +225,9 @@ public static class GeoLabSetup
             log.Add("ATTENTION : XR Origin introuvable, caméra simple ajoutée. Lance d'abord l'étape 1.");
         }
 
-        new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
+        var events = new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
+        // Le projet n'utilise que le nouveau système d'entrée.
+        events.GetComponent<XRUIInputModule>().activeInputMode = XRUIInputModule.ActiveInputMode.InputSystemActions;
         var app = new GameObject("GeoLab");
         app.AddComponent<DesktopRig>();
         app.AddComponent<Scenery>();
@@ -229,6 +270,53 @@ public static class GeoLabSetup
                 if (message.type == LogType.Error || message.type == LogType.Exception) text += $"[{step.name}] {message.content}\n";
             File.WriteAllText(Report, text);
         };
+    }
+
+    // ---------- Tests ----------
+
+    [MenuItem("GeoLab/Tests/Débloquer tous les niveaux", priority = 60)]
+    static void UnlockAll()
+    {
+        foreach (bool intermediate in new[] { false, true })
+            for (int level = 1; level < GeoProgress.LevelCount; level++)
+                GeoProgress.Record(level, intermediate, GeoQuiz.Levels[level].Length, GeoQuiz.Levels[level].Length, 0);
+        File.WriteAllText(Report, "Tests : niveaux 1 à 3 marqués réussis, tous les niveaux sont ouverts.");
+    }
+
+    /// <summary>Joue tout le jeu comme un élève sur téléphone : rapport et captures dans Logs/AutoTest.</summary>
+    [MenuItem("GeoLab/Tests/Test automatique complet (téléphone)", priority = 50)]
+    static void AutoTestPhone() => RunAutoTest(true);
+
+    /// <summary>Version courte en mode ordinateur : connexion, niveau 1 et son défi.</summary>
+    [MenuItem("GeoLab/Tests/Test automatique court (ordinateur)", priority = 51)]
+    static void AutoTestDesktop() => RunAutoTest(false);
+
+    /// <summary>Joue tout le jeu comme dans le casque : laser depuis la main droite, champ de vision du Quest.</summary>
+    [MenuItem("GeoLab/Tests/Test automatique complet (casque simulé)", priority = 52)]
+    static void AutoTestHeadset()
+    {
+        EditorPrefs.SetBool("GeoLab.TestCasque", true);
+        EditorPrefs.SetBool(PhoneTestKey, false);
+        EditorPrefs.SetBool(AutoTest.Flag, true);
+        File.WriteAllText(Report, "Test automatique lancé (casque simulé), voir Logs/AutoTest/rapport.txt");
+        EditorApplication.isPlaying = true;
+    }
+
+    static void RunAutoTest(bool phone)
+    {
+        EditorPrefs.SetBool("GeoLab.TestCasque", false);
+        EditorPrefs.SetBool(PhoneTestKey, phone);
+        EditorPrefs.SetBool(AutoTest.Flag, true);
+        File.WriteAllText(Report, "Test automatique lancé (" + (phone ? "téléphone" : "ordinateur") + "), voir Logs/AutoTest/rapport.txt");
+        EditorApplication.isPlaying = true;
+    }
+
+    [MenuItem("GeoLab/Tests/Effacer la progression", priority = 61)]
+    static void ResetAll()
+    {
+        GeoProgress.Reset(false);
+        GeoProgress.Reset(true);
+        File.WriteAllText(Report, "Tests : progression effacée pour les deux profils.");
     }
 
     // ---------- 4. Version téléphone ----------

@@ -12,17 +12,32 @@ namespace GeoLab
     /// </summary>
     public class AnswerBubble : MonoBehaviour
     {
-        const float Size = 260f, CanvasScale = 0.00105f;
+        const float Size = 240f, CanvasScale = 0.00105f;
 
         Image m_Glow, m_Disc, m_Ring;
         TextMeshProUGUI m_Label, m_Key;
         Button m_Button;
         Vector3 m_Home;
-        float m_Phase, m_AppearAt, m_Shake, m_Target = 1f, m_Current;
+        float m_Phase, m_AppearAt, m_Shake, m_Target = 1f, m_Current, m_MotionScale = 1f;
+        Color m_GlowColor = new Color(1f, 0.04f, 0.55f, 0.18f);
         bool m_Bursting;
 
         public bool Interactable { set => m_Button.interactable = value; }
+
+        /// <summary>Le mini-jeu déplace la bulle : nouvelle position, et taille réduite quand elle entre ou sort du jeu.</summary>
+        public void SetHome(Vector3 position, float scale = 1f)
+        {
+            m_Home = position;
+            m_MotionScale = scale;
+        }
+
+        /// <summary>Couleur du halo, différente pour chaque mini-jeu.</summary>
+        public void SetGlow(Color color) => m_GlowColor = new Color(color.r, color.g, color.b, 0.3f);
         public Vector3 Center => transform.position;
+        /// <summary>Le disque cliquable (utilisé par le test automatique).</summary>
+        public GameObject Target => m_Disc.gameObject;
+        /// <summary>Taille actuelle de la bulle (0 : invisible, 1 : normale).</summary>
+        public float VisibleScale => gameObject.activeSelf ? Mathf.Max(m_Current, 0f) * m_MotionScale : 0f;
 
         public static AnswerBubble Create(Transform parent, Vector3 position, UnityAction onClick)
         {
@@ -39,7 +54,7 @@ namespace GeoLab
         void Build(UnityAction onClick)
         {
             var root = transform;
-            m_Glow = Simple(GeoUI.Image(root, "Halo", Size / 2f, Size / 2f, Size + 30f, Size + 30f, GeoUI.DiscSprite, new Color(1f, 0.04f, 0.55f, 0.12f)));
+            m_Glow = Simple(GeoUI.Image(root, "Halo", Size / 2f, Size / 2f, Size + 30f, Size + 30f, GeoUI.DiscSprite, m_GlowColor));
             m_Disc = Simple(GeoUI.Image(root, "Bulle", Size / 2f, Size / 2f, Size - 20f, Size - 20f, GeoUI.BubbleSprite, Color.white));
             m_Disc.raycastTarget = true;
             m_Button = m_Disc.gameObject.AddComponent<Button>();
@@ -82,11 +97,12 @@ namespace GeoLab
             m_Disc.sprite = GeoUI.BubbleSprite;
             m_Disc.color = Color.white;
             m_Ring.color = new Color(1f, 1f, 1f, 0.85f);
-            m_Glow.color = new Color(1f, 0.04f, 0.55f, 0.12f);
+            m_Glow.color = m_GlowColor;
             m_Label.color = Color.white;
             m_AppearAt = Time.time + delay;
             m_Current = 0f;
             m_Target = 1f;
+            m_MotionScale = 1f;
             m_Shake = 0f;
             m_Bursting = false;
             m_Button.interactable = true;
@@ -158,7 +174,7 @@ namespace GeoLab
                 offset += Vector3.right * Mathf.Sin(Time.time * 60f) * 0.02f * (m_Shake / 0.5f);
             }
             transform.position = m_Home + offset;
-            transform.localScale = Vector3.one * CanvasScale * Mathf.Max(m_Current, 0f);
+            transform.localScale = Vector3.one * CanvasScale * Mathf.Max(m_Current, 0f) * m_MotionScale;
         }
     }
 }

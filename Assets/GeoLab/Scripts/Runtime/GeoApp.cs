@@ -33,6 +33,7 @@ namespace GeoLab
         readonly Button[] m_LevelButtons = new Button[GeoProgress.LevelCount];
         readonly TextMeshProUGUI[] m_LevelStatus = new TextMeshProUGUI[GeoProgress.LevelCount];
         float m_ResetArmedUntil;
+        TextMeshProUGUI m_ResetLabel;
         TextMeshProUGUI m_Toast;
         float m_ToastUntil;
 
@@ -78,8 +79,19 @@ namespace GeoLab
             StartCoroutine(LeaveSplash());
         }
 
+        void DisarmReset()
+        {
+            m_ResetLabel.text = "Effacer ma progression";
+            m_ResetLabel.color = new Color(1f, 1f, 1f, 0.5f);
+        }
+
         void Update()
         {
+            if (m_ResetArmedUntil > 0f && Time.time > m_ResetArmedUntil)
+            {
+                m_ResetArmedUntil = 0f;
+                DisarmReset();
+            }
             if (m_ToastUntil > 0f && Time.time > m_ToastUntil)
             {
                 m_ToastUntil = 0f;
@@ -101,6 +113,37 @@ namespace GeoLab
             rect.SetPositionAndRotation(position, rotation);
             rect.localScale = Vector3.one * scale;
             return canvas;
+        }
+
+        /// <summary>
+        /// Sur téléphone, un panneau flottant devient une interface collée à l'écran, à pleine hauteur :
+        /// les textes restent lisibles sur un petit écran. Son contenu garde les mêmes positions.
+        /// </summary>
+        public static void MoveToScreen(Canvas canvas, bool alignLeft)
+        {
+            if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay) return;
+            var root = (RectTransform)canvas.transform;
+            Vector2 size = root.sizeDelta;
+            var content = new GameObject("Contenu", typeof(RectTransform)).GetComponent<RectTransform>();
+            var children = new List<Transform>();
+            foreach (Transform child in root) children.Add(child);
+            content.SetParent(root, false);
+            content.sizeDelta = size;
+            foreach (var child in children) child.SetParent(content, false);
+
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            root.localScale = Vector3.one;
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = size;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 1f;
+            float x = alignLeft ? 0f : 0.5f;
+            content.anchorMin = content.anchorMax = new Vector2(x, 0.5f);
+            content.pivot = new Vector2(x, 0.5f);
+            content.anchoredPosition = Vector2.zero;
+            var tracked = canvas.GetComponent<TrackedDeviceGraphicRaycaster>();
+            if (tracked != null) tracked.enabled = false;
         }
 
         static Sprite LoadSprite(string name)
@@ -130,8 +173,12 @@ namespace GeoLab
             Show(page);
         }
 
+        /// <summary>Dernier message affiché en bas de l'écran (utilisé par le test automatique).</summary>
+        public static string LastToast { get; private set; } = "";
+
         void Toast(string text)
         {
+            LastToast = text;
             m_Toast.text = text;
             m_ToastUntil = Time.time + 3f;
         }
@@ -234,8 +281,9 @@ namespace GeoLab
                 m_LevelStatus[i] = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 1154f, rows[i] + 72f, 600f, 32f);
             }
             GeoUI.TextButton(page, "RETOUR", GeoUI.TitleFont, 22f, 229f, 892f, 200f, 50f, () => Back(Page.Type));
-            var reset = GeoUI.TextButton(page, "Effacer ma progression", GeoUI.BodyFont, 16f, 1380f, 36f, 240f, 34f, ResetProgress);
-            reset.GetComponentInChildren<TextMeshProUGUI>().color = new Color(1f, 1f, 1f, 0.45f);
+            var reset = GeoUI.TextButton(page, "Effacer ma progression", GeoUI.BodyFont, 18f, 1340f, 40f, 320f, 56f, ResetProgress);
+            m_ResetLabel = reset.GetComponentInChildren<TextMeshProUGUI>();
+            m_ResetLabel.color = new Color(1f, 1f, 1f, 0.5f);
             return page;
         }
 
@@ -272,11 +320,15 @@ namespace GeoLab
         {
             if (Time.time > m_ResetArmedUntil)
             {
-                m_ResetArmedUntil = Time.time + 3f;
+                m_ResetArmedUntil = Time.time + 5f;
+                GeoAudio.Play(GeoAudio.Click);
+                m_ResetLabel.text = "Touche encore pour confirmer";
+                m_ResetLabel.color = QuizColors.Bad;
                 Toast("Touche encore une fois pour effacer toute ta progression.");
                 return;
             }
             m_ResetArmedUntil = 0f;
+            DisarmReset();
             GeoProgress.Reset(m_Intermediate);
             GeoAudio.Play(GeoAudio.Back);
             RefreshLevels();

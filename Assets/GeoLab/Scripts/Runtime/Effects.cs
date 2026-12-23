@@ -111,7 +111,7 @@ namespace GeoLab
     public static class GeoAudio
     {
         static AudioSource s_Source;
-        static AudioClip s_Hover, s_Click, s_Back, s_Show, s_Success, s_Error, s_Win, s_Combo;
+        static AudioClip s_Hover, s_Click, s_Back, s_Show, s_Success, s_Error, s_Win, s_Combo, s_Shoot;
 
         public static AudioClip Hover => s_Hover != null ? s_Hover : s_Hover = Tone("survol", 0.04f, 1400f, 1600f);
         public static AudioClip Click => s_Click != null ? s_Click : s_Click = Tone("clic", 0.09f, 700f, 1100f);
@@ -124,6 +124,8 @@ namespace GeoLab
         public static AudioClip Error => s_Error != null ? s_Error : s_Error = Tone("erreur", 0.3f, 260f, 140f);
         /// <summary>Mission réussie : petit arpège joyeux.</summary>
         public static AudioClip Win => s_Win != null ? s_Win : s_Win = Notes("victoire", 0.12f, 523f, 659f, 784f, 1047f, 1319f);
+        /// <summary>Tir : son « piou » qui descend très vite.</summary>
+        public static AudioClip Shoot => s_Shoot != null ? s_Shoot : s_Shoot = Tone("tir", 0.16f, 1800f, 350f);
         /// <summary>Combo : trois notes rapides.</summary>
         public static AudioClip Combo => s_Combo != null ? s_Combo : s_Combo = Notes("combo", 0.06f, 1047f, 1319f, 1568f);
 
@@ -212,9 +214,44 @@ namespace GeoLab
             root.transform.position = center;
             for (int i = 0; i < count; i++)
             {
-                var velocity = new Vector3(Random.Range(-1.4f, 1.4f), Random.Range(0.6f, 1.8f), Random.Range(-0.5f, 0.5f));
-                root.Add(PrimitiveType.Cube, Party[i % Party.Length], Random.Range(0.025f, 0.045f), velocity, 2.2f, 2.6f);
+                var velocity = new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(0.4f, 1.3f), Random.Range(-0.4f, 0.4f));
+                root.Add(PrimitiveType.Cube, Party[i % Party.Length], Random.Range(0.025f, 0.045f), velocity, 1.2f, 3.2f);
             }
+        }
+
+        /// <summary>Petite boule lumineuse (le projectile du défi).</summary>
+        public static Transform Orb(Vector3 position, Color color, float size)
+        {
+            var orb = Piece(PrimitiveType.Sphere, color);
+            orb.position = position;
+            orb.localScale = Vector3.one * size;
+            orb.name = "Projectile";
+            return orb;
+        }
+
+        /// <summary>Barre lumineuse entre deux points (rails, sol, anneau du manège).</summary>
+        public static Transform Bar(Transform parent, Vector3 from, Vector3 to, Color color, float radius = 0.008f)
+        {
+            var bar = Piece(PrimitiveType.Cylinder, color);
+            bar.SetParent(parent, false);
+            bar.position = (from + to) / 2f;
+            bar.up = (to - from).normalized;
+            bar.localScale = new Vector3(radius * 2f, (to - from).magnitude / 2f, radius * 2f);
+            bar.name = "Barre";
+            return bar;
+        }
+
+        static Transform Piece(PrimitiveType type, Color color)
+        {
+            var piece = GameObject.CreatePrimitive(type);
+            Object.Destroy(piece.GetComponent<Collider>());
+            var renderer = piece.GetComponent<Renderer>();
+            renderer.sharedMaterial = Glow;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", color);
+            renderer.SetPropertyBlock(block);
+            return piece.transform;
         }
 
         /// <summary>Texte qui monte et s'efface, par exemple « +150 ».</summary>

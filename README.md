@@ -4,34 +4,43 @@ Application de **réalité virtuelle** pour apprendre les bases de la géométri
 
 On choisit son profil (débutant ou intermédiaire), un niveau de 1 à 4, puis un thème. Les figures apparaissent en 3D sur un socle lumineux : on les attrape avec la manette pour les faire tourner, et un panneau explique chaque figure.
 
-Chaque niveau se termine par un **défi** sous forme de jeu : les réponses flottent en bulles autour de la figure et on tire sur la bonne. Points, bonus de vitesse, combos, étoiles et records : il faut **100 %** pour débloquer le niveau suivant.
+Chaque niveau se termine par un **mini-jeu** : on joue, et chaque tir répond à une question de géométrie. Stand de tir, pluie de bulles, carrousel ou pluie de météores : les réponses bougent, on tire sur la bonne. Il faut **100 %** pour débloquer le niveau suivant.
 
-| Choix du niveau | Étude d'une figure |
+### Les 4 mini-jeux
+
+| Niveau 1 : Tir forain | Niveau 2 : Pluie de bulles |
 |:---:|:---:|
-| ![Écran de choix du niveau](docs/images/niveaux.jpg) | ![Symétrie axiale en 3D](docs/images/symetrie.jpg) |
-| **Connexion** | **Solide en 3D** |
-| ![Écran de connexion](docs/images/connexion.jpg) | ![Pyramide en 3D](docs/images/pyramide.jpg) |
+| ![Tir forain : les cibles glissent sur leurs rails](docs/images/jeu-forain-tir.jpg) | ![Pluie de bulles : les réponses tombent du ciel](docs/images/jeu-pluie.jpg) |
+| **Niveau 3 : Carrousel** | **Niveau 4 : Pluie de météores** |
+| ![Carrousel : les réponses tournent en manège](docs/images/jeu-carrousel.jpg) | ![Pluie de météores : les réponses foncent vers le joueur](docs/images/jeu-meteores.jpg) |
 
-### Le défi de fin de niveau
+### Une partie
 
-| Une question : on tire sur la bonne bulle | Mission réussie : le niveau suivant s'ouvre |
+| Intro et règle du jeu | Bonne réponse : la bulle explose, +146 points |
 |:---:|:---:|
-| ![Question du défi avec les bulles-réponses](docs/images/defi-question.jpg) | ![Résultat réussi avec étoiles et record](docs/images/defi-reussi.jpg) |
-| **Erreur : la bonne bulle s'allume en vert** | **Moins de 100 % : on reprend le niveau** |
-| ![Mauvaise réponse](docs/images/defi-erreur.jpg) | ![Mission à refaire](docs/images/defi-rate.jpg) |
+| ![Intro du mini-jeu](docs/images/defi-intro.jpg) | ![Impact sur la bonne bulle](docs/images/jeu-forain-impact.jpg) |
+| **Mission réussie : niveau suivant débloqué** | **Moins de 100 % : on reprend le niveau** |
+| ![Résultat réussi avec étoiles](docs/images/defi-reussi.jpg) | ![Mission à refaire](docs/images/defi-rate.jpg) |
 
-*Captures faites dans l'éditeur Unity, sans casque (mode ordinateur ou mode téléphone).*
+### Sur chaque écran
+
+| Téléphone | Casque (vue simulée) |
+|:---:|:---:|
+| ![Niveaux verrouillés sur téléphone](docs/images/niveaux-verrouilles.jpg) | ![Vue dans le casque](docs/images/vue-casque.jpg) |
+
+*Captures prises par le test automatique dans l'éditeur Unity (voir [le guide du développeur](docs/GUIDE-DEVELOPPEUR.md#test-automatique)).*
 
 ## Fonctionnalités
 
 - Les **9 écrans** de la maquette Figma, aux mêmes positions et avec les mêmes dégradés
 - **35 figures** en 3D réparties en 4 niveaux et 10 thèmes : lignes, polygones, figures, mesures, solides, symétries
 - Deux profils : **débutant** (explication simple) et **intermédiaire** (propriété ou formule en plus)
-- **Un défi par niveau** : 6 questions de la plus facile à la plus difficile, réponses en bulles 3D, points, combos, étoiles et records
+- **Un mini-jeu par niveau** (tir forain, pluie de bulles, carrousel, météores) : 6 questions de la plus facile à la plus difficile, réponses en bulles qui bougent, tir avec projectile, points, combos, étoiles et records
 - **Niveaux verrouillés** : 100 % au défi débloque le niveau suivant ; la progression est enregistrée sur l'appareil
 - Figures **attrapables** à la manette, qui reviennent sur leur socle quand on les lâche
-- **Mode ordinateur** automatique quand aucun casque n'est branché : on joue à la souris
-- **Version téléphone Android** : on touche les boutons et on fait tourner les figures avec le doigt
+- **Mode ordinateur** automatique quand aucun casque n'est branché : on joue à la souris (et aux touches 1 à 4 pendant les défis)
+- **Version téléphone Android** : on joue au doigt ; les panneaux s'affichent en grand sur le côté de l'écran pour rester lisibles
+- **Test automatique** dans Unity : il joue tout le jeu (téléphone, ordinateur, casque simulé), vérifie plus de 200 points et prend les captures
 - Toutes les figures sont **construites par le code** : aucun modèle 3D externe
 
 ## Le parcours
@@ -59,7 +68,7 @@ flowchart LR
 | 3 | Solides, mesures (aires et angles) |
 | 4 | Mesures (volumes), symétries |
 
-Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui des 24 questions des défis dans [docs/DEFIS.md](docs/DEFIS.md).
+Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui des mini-jeux et des 24 questions dans [docs/DEFIS.md](docs/DEFIS.md).
 
 ## Commandes
 
@@ -68,7 +77,7 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui 
 | Appuyer sur un bouton | Viser avec le laser, puis gâchette avant | Clic gauche | Toucher le bouton |
 | Tourner une figure | Viser la figure, puis gâchette arrière (grip) | Clic gauche maintenu sur la figure | Glisser le doigt sur la figure |
 | Regarder autour | Tourner la tête | Clic droit maintenu | Glisser le doigt hors du panneau |
-| Répondre au défi | Viser la bonne bulle, puis gâchette avant | Clic sur la bulle, ou touches 1 à 4 | Toucher la bulle |
+| Tirer sur une bulle (défi) | Viser la bulle, puis gâchette avant | Clic sur la bulle, ou touches 1 à 4 | Toucher la bulle |
 
 ## Installer
 
@@ -112,18 +121,27 @@ Sans casque, l'application démarre en mode ordinateur. Pour voir le jeu comme s
 | Document | Contenu |
 |---|---|
 | [Contenu pédagogique](docs/CONTENU.md) | Les 35 figures, niveau par niveau, avec leurs textes |
-| [Les défis](docs/DEFIS.md) | Règles du jeu (points, combos, étoiles) et les 24 questions |
+| [Les défis](docs/DEFIS.md) | Les 4 mini-jeux, les points, les étoiles et les 24 questions |
 | [Du Figma à Unity](docs/DESIGN.md) | Comment la maquette a été reproduite, et ce qui a changé |
 | [Architecture](docs/ARCHITECTURE.md) | Scripts, déroulement, construction des figures |
 | [Guide du développeur](docs/GUIDE-DEVELOPPEUR.md) | Tester, ajouter une figure, exporter, problèmes connus |
 | [Journal des versions](CHANGELOG.md) | Contenu de la version 1 |
 | [Crédits](CREDITS.md) | Polices et paquets utilisés |
 
-## Limites de la version 1
+## Ce qui a été testé, et ce qui reste à tester
 
-- Testée dans l'éditeur Unity, **pas encore dans un vrai casque ni sur un vrai téléphone** (le toucher a été simulé à la souris).
-- Les champs de connexion et d'inscription sont **décoratifs** : aucun compte n'est enregistré.
-- La taille des textes doit encore être vérifiée dans le casque.
+Le test automatique joue tout le jeu dans l'éditeur Unity et vérifie chaque écran, chaque bouton et chaque bulle :
+
+| Mode | Vérifications |
+|---|---|
+| Téléphone 18:9 | 207 réussies, 0 échec |
+| Téléphone 16:9 | 207 réussies, 0 échec |
+| Casque simulé (laser depuis la main droite) | 201 réussies, 0 échec |
+| Ordinateur | 38 réussies, 0 échec |
+
+Les rapports complets sont dans [docs/tests](docs/tests).
+
+Reste à faire sur du vrai matériel : jouer sur un **vrai téléphone** et dans un **vrai casque** (confort des gestes, sons, lisibilité dans le casque). Les champs de connexion et d'inscription restent **décoratifs** : aucun compte n'est enregistré.
 
 ## Auteur
 

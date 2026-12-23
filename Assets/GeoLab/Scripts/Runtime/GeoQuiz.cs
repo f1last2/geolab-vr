@@ -29,6 +29,16 @@ namespace GeoLab
         }
     }
 
+    /// <summary>Le mini-jeu d'un niveau : sa façon de faire bouger les bulles-réponses.</summary>
+    public enum GameKind { Forain, Pluie, Carrousel, Meteores }
+
+    public class MiniGame
+    {
+        public GameKind Kind;
+        public string Name, Rule;
+        public Color Glow;
+    }
+
     /// <summary>
     /// Les défis de fin de niveau : 6 questions par niveau, de la plus facile à la plus difficile.
     /// Il faut 100 % de bonnes réponses pour débloquer le niveau suivant.
@@ -76,7 +86,7 @@ namespace GeoLab
                     "La sphère est une boule parfaitement ronde."),
                 new Question(2, "losange", "Le losange",
                     "Quelle phrase est vraie pour un losange ?",
-                    new[] { "Ses 4 côtés ont la même longueur", "Il a 3 côtés", "Il n'a aucun côté parallèle", "Ses côtés ont tous des longueurs différentes" },
+                    new[] { "4 côtés de même longueur", "3 côtés seulement", "Aucun côté parallèle", "4 côtés tous différents" },
                     "Un losange a 4 côtés de même longueur."),
                 new Question(2, "trapeze", "Le trapèze",
                     "Qu'a toujours un trapèze ?",
@@ -103,7 +113,7 @@ namespace GeoLab
                     "Un cylindre a deux disques identiques pour bases, comme une canette."),
                 new Question(2, "angle", "L'angle",
                     "Cet angle mesure 60°. Comment est-il ?",
-                    new[] { "Aigu : plus petit qu'un angle droit", "Droit : il mesure 90°", "Obtus : plus grand qu'un angle droit", "Plat : il mesure 180°" },
+                    new[] { "Aigu (moins de 90°)", "Droit (90°)", "Obtus (plus de 90°)", "Plat (180°)" },
                     "60° est plus petit que 90° : c'est un angle aigu."),
                 new Question(2, "aire_rectangle", "L'aire du rectangle",
                     "Ce rectangle est couvert de 4 × 3 carreaux de 1 cm de côté. Quelle est son aire ?",
@@ -122,7 +132,7 @@ namespace GeoLab
             {
                 new Question(1, "sym_axiale", "La symétrie axiale",
                     "Dans une symétrie axiale, la figure se reflète comme…",
-                    new[] { "dans un miroir", "en tournant d'un quart de tour", "en devenant plus grande", "en devenant plus petite" },
+                    new[] { "dans un miroir", "en tournant", "en grandissant", "en rétrécissant" },
                     "L'axe joue le rôle d'un miroir : l'image a la même forme et la même taille."),
                 new Question(1, "axes_carre", "Les axes du carré",
                     "Combien d'axes de symétrie a un carré ?",
@@ -145,6 +155,19 @@ namespace GeoLab
                     new[] { "62,8 cm³", "31,4 cm³", "20 cm³", "125,6 cm³" },
                     "V = π × r² × h = 3,14 × 2 × 2 × 5 = 62,8 cm³. Attention : le rayon est au carré."),
             },
+        };
+
+        /// <summary>Un mini-jeu différent à chaque niveau.</summary>
+        public static MiniGame Game(int level) => level switch
+        {
+            1 => new MiniGame { Kind = GameKind.Forain, Name = "TIR FORAIN", Glow = GeoUI.Pink,
+                Rule = "Les cibles glissent sur leurs rails. Tire sur celle qui porte la bonne réponse !" },
+            2 => new MiniGame { Kind = GameKind.Pluie, Name = "PLUIE DE BULLES", Glow = GeoUI.Blue,
+                Rule = "Les bulles tombent du ciel. Attrape la bonne avant qu'elle touche le sol : sinon, elle repart d'en haut !" },
+            3 => new MiniGame { Kind = GameKind.Carrousel, Name = "CARROUSEL", Glow = GeoUI.Purple,
+                Rule = "Les bulles tournent comme un manège. Vise bien la bonne réponse pendant qu'elle passe !" },
+            _ => new MiniGame { Kind = GameKind.Meteores, Name = "PLUIE DE MÉTÉORES", Glow = GeoUI.Hex("#FF8A1F"),
+                Rule = "Des météores foncent vers toi. Détruis celui qui porte la bonne réponse avant qu'il passe !" },
         };
 
         public static string DifficultyName(int difficulty) => difficulty <= 1 ? "Facile" : difficulty == 2 ? "Moyen" : "Difficile";

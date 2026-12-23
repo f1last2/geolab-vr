@@ -1,0 +1,103 @@
+=== Test automatique GeoLab : mode téléphone, écran 1644 x 822 ===
+RÉUSSI  Le démarrage mène à la connexion
+RÉUSSI  Se connecter mène au choix du profil
+RÉUSSI  Débutant mène au choix du niveau
+RÉUSSI  Préparation : le niveau 2 est ouvert avant l'effacement
+RÉUSSI  Premier toucher sur « Effacer » : demande de confirmation
+RÉUSSI  Deuxième toucher : progression effacée
+RÉUSSI  Le niveau 2 est verrouillé au départ
+RÉUSSI  Toucher un niveau verrouillé affiche un message et ne l'ouvre pas
+RÉUSSI  Le niveau 1 s'ouvre
+RÉUSSI  Le texte du bouton doré « LANCER LE DÉFI » est foncé, donc lisible (0.08)
+RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
+RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Réussir le défi 1 débloque le niveau 2
+RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
+RÉUSSI  « Niveau suivant » ouvre le niveau 2
+RÉUSSI  Défi 2 : l'intro du mini-jeu « PLUIE DE BULLES » s'affiche
+RÉUSSI  Défi 2 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 2, question 1 : réponse fausse bien comptée
+RÉUSSI  Défi 2, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 2 : résultat raté (5/6, 973 points)
+RÉUSSI  Une erreur au défi 2 laisse le niveau 3 verrouillé
+RÉUSSI  Le bouton du résultat dit « REPRENDRE LE NIVEAU » (il dit « REPRENDRE LE NIVEAU »)
+RÉUSSI  « Reprendre le niveau » ramène au niveau 2
+RÉUSSI  Défi 2 : l'intro du mini-jeu « PLUIE DE BULLES » s'affiche
+RÉUSSI  Défi 2 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 2, question 1 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 2 : résultat réussi (6/6, 1220 points)
+RÉUSSI  Réussir le défi 2 débloque le niveau 3
+RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
+RÉUSSI  Défi 3 : l'intro du mini-jeu « CARROUSEL » s'affiche
+RÉUSSI  Défi 3 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 3, question 1 : réponse juste bien comptée
+RÉUSSI  Défi 3, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 3, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 3, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 3, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 3, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 3 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Réussir le défi 3 débloque le niveau 4
+RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
+RÉUSSI  Défi 4 : l'intro du mini-jeu « PLUIE DE MÉTÉORES » s'affiche
+RÉUSSI  Défi 4 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 4, question 1 : réponse juste bien comptée
+RÉUSSI  Défi 4, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 4, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 4, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 4, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 4, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 4 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Le défi 4 annonce la fin de GeoLab
+RÉUSSI  Le bouton du résultat dit « RETOUR AUX NIVEAUX » (il dit « RETOUR AUX NIVEAUX »)
+RÉUSSI  Retour au choix des niveaux
+RÉUSSI  Le panneau d'étude revient aux thèmes
+RÉUSSI  « Quitter le défi » ramène au niveau
+RÉUSSI  Retour au choix du profil
+RÉUSSI  Le profil intermédiaire a sa propre progression (niveau 2 fermé)
+RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
+RÉUSSI  Intermédiaire : l'intro annonce des cibles plus rapides
+RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 2 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 3 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 4 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
+RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
+RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
+
+=== TERMINÉ : 207 vérifications réussies, 0 échec(s), 57 captures ===

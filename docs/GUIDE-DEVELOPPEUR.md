@@ -6,10 +6,15 @@
 |---|---|
 | **1. Préparer la VR (Meta Quest)** | Importe le joueur VR, active OpenXR et le profil Meta Quest, règle Android, crée les matériaux et les polices |
 | **2. Construire la scène** | Recrée `GeoLab.unity` : joueur VR, système d'événements, objet GeoLab |
-| **Capture de la vue de jeu** | Enregistre une image dans `Logs/Captures` (pendant le jeu) |
+| **Régénérer les polices** | Recrée les 3 polices en atlas statique (toutes les lettres françaises) |
+| **Capture de la vue de jeu** | Enregistre une image dans `Logs/Captures` (pendant le jeu ; touche **F12** aussi) |
 | **Tester en mode téléphone** | Case à cocher : **Play** lance le jeu comme sur un téléphone |
 | **Exporter l'APK Meta Quest** | Crée `Builds/GeoLab.apk` |
 | **Exporter l'APK téléphone Android** | Crée `Builds/GeoLab-Android.apk`, sans réalité virtuelle |
+| **Tests > Test automatique complet (téléphone)** | Joue tout le jeu au format téléphone, rapport et captures dans `Logs/AutoTest` |
+| **Tests > Test automatique court (ordinateur)** | Connexion, niveau 1 et son défi, en mode ordinateur |
+| **Tests > Test automatique complet (casque simulé)** | Tout le jeu comme dans le casque : laser depuis la main droite, champ de vision du Quest |
+| **Tests > Débloquer tous les niveaux** / **Effacer la progression** | Pour tester un niveau précis |
 
 Chaque commande écrit son résultat dans `Logs/geolab.txt`.
 
@@ -29,12 +34,31 @@ Après un clonage, les étapes 1 et 2 sont déjà faites : leurs résultats sont
 - [ ] Le défi : bonne réponse (étincelles, points), mauvaise réponse (rouge), résultat 100 % (niveau suivant débloqué) et moins de 100 % (« reprends le niveau »)
 - [ ] Les niveaux verrouillés restent fermés et la progression est gardée après redémarrage
 - [ ] La figure tourne à la souris et revient avec « Replacer »
-- [ ] Dans le casque : laser, saisie avec la gâchette arrière, lisibilité des textes
+- [ ] Le test automatique : téléphone, ordinateur et casque simulé sans échec
+- [ ] Dans un vrai casque : laser, saisie avec la gâchette arrière, lisibilité des textes, sons
+
+## Test automatique
+
+Le test automatique (`AutoTest.cs`, éditeur seulement) joue à la place d'un élève, sans toucher à la souris :
+
+1. Choisir le format de la vue **Game** (par exemple **18:9 Landscape** pour un téléphone).
+2. Lancer **GeoLab > Tests > Test automatique complet (téléphone)**. Unity passe en Play, le jeu se joue tout seul (environ 3 minutes), puis Unity revient en mode édition.
+3. Lire le rapport `Logs/AutoTest/rapport.txt` et regarder les captures `Logs/AutoTest/*.png`.
+
+Ce qu'il fait et vérifie :
+
+- le parcours complet : démarrage, connexion, profil, effacement de la progression (avec confirmation), niveau verrouillé, étude d'une figure, « Quitter le défi », profil intermédiaire ;
+- les **4 mini-jeux** en entier : niveau 1 tout juste, niveau 2 avec une erreur puis « Reprendre le niveau », niveaux 3 et 4, puis le message de fin ;
+- **chaque clic est envoyé à l'endroit où le bouton est vraiment affiché**, après avoir vérifié que rien ne le cache ;
+- pendant le jeu, les bulles **restent dans l'écran**, **ne passent pas sur le panneau** et **ne se cachent pas entre elles** ;
+- en casque simulé : le **laser** depuis la main droite atteint chaque bouton et chaque bulle, et tout reste dans le **champ de vision**.
+
+Résultats de la version 1.3 : téléphone 18:9 et 16:9 : 207 / 207 ; casque simulé : 201 / 201 ; ordinateur : 38 / 38.
 
 ## Tester la version téléphone
 
 1. Cocher **GeoLab > Tester en mode téléphone**.
-2. Dans la vue **Game**, choisir le format **2160x1080 Landscape**.
+2. Dans la vue **Game**, choisir le format **18:9 Landscape** (un format d'écran, pas une résolution fixe : la souris reste précise).
 3. Appuyer sur **Play**. La console affiche « GeoLab : mode téléphone, écran tactile ».
 
 La souris remplace le doigt. Le glissement « hors du panneau » pour regarder autour ne se teste que sur un vrai téléphone.
@@ -113,10 +137,11 @@ Tous les réglages Quest sont remis à la fin, même si l'export échoue. `Logs/
 
 | Problème | Solution |
 |---|---|
-| Message « Active Input Handling is set to Both » à l'export | Répondre **Yes** : sans effet sur GeoLab |
+| Message « Active Input Handling is set to Both » à l'export | Corrigé en 1.3 : le projet n'utilise plus que l'Input System |
 | L'export ne démarre pas | Mettre Unity au premier plan, puis relancer la commande |
-| Le texte est trop fin à petite taille | Utiliser Orbitron en gras plutôt que Montserrat |
+| Une lettre fine (« l ») disparaît dans un texte | Corrigé en 1.3 : lancer **GeoLab > Régénérer les polices** si on change de police |
 | L'APK demande le suivi des yeux | Vient du profil des manettes Touch Pro ; GeoLab ne s'en sert pas |
-| En test automatique, un clic juste après une capture d'écran n'est pas reçu | Venait de l'outil de test, pas du jeu : cliquer une fois dans le vide avant, ou utiliser les touches 1 à 4 |
-| Sur téléphone, le panneau est coupé | Régler `phoneFieldOfView` et `phonePitch` dans `DesktopRig.cs` |
+| Des clics envoyés par un outil d'automatisation ne sont pas reçus dans l'éditeur | Un appui plus court qu'une image du jeu est ignoré par l'Input System : utiliser le test automatique (il passe par l'EventSystem) |
+| Avec une vue Game en résolution fixe (2160x1080), la souris clique à côté | Dans l'éditeur, choisir un format (18:9) plutôt qu'une résolution fixe |
+| Sur écran plat, la zone 3D est mal cadrée | Régler `ContentX`, `ContentY` et `phoneFieldOfView` dans `DesktopRig.cs` |
 | Un composant devient « Missing script » | Unity veut un fichier par composant de scène, au nom de la classe |
