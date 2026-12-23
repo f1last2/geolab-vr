@@ -15,8 +15,9 @@ namespace GeoLab
         GeoApp m_App;
         FigureViewer m_Viewer;
         Canvas m_Canvas;
-        TextMeshProUGUI m_Topic, m_Name, m_Counter, m_Lesson, m_MoreTitle, m_More, m_Hint, m_SpinLabel;
+        TextMeshProUGUI m_Topic, m_Name, m_Counter, m_Lesson, m_MoreTitle, m_More, m_Hint, m_SpinLabel, m_NetLabel, m_ListenLabel;
         Image m_MoreFrame;
+        Button m_NetButton, m_ListenButton;
 
         Topic m_Current;
         int m_Index, m_Level;
@@ -48,15 +49,27 @@ namespace GeoLab
             m_MoreTitle.fontStyle = FontStyles.Bold;
             m_More = GeoUI.Text(root, "", GeoUI.BodyFont, 27f, Width / 2f, 540f, Width - 120f, 100f, TextAlignmentOptions.TopLeft);
 
-            m_Hint = GeoUI.Text(root, "", GeoUI.BodyFont, 21f, Width / 2f, 655f, Width - 90f, 60f);
+            m_Hint = GeoUI.Text(root, "", GeoUI.BodyFont, 21f, Width / 2f, 632f, Width - 90f, 50f);
             m_Hint.color = new Color(1f, 1f, 1f, 0.6f);
 
-            GeoUI.GradientButton(root, "PRÉCÉDENTE", 200f, 750f, 300f, 84f, 22f, () => Move(-1));
-            GeoUI.GradientButton(root, "SUIVANTE", 560f, 750f, 300f, 84f, 22f, () => Move(1));
-            var spin = GeoUI.WhiteButton(root, "", 200f, 855f, 300f, 70f, ToggleSpin);
+            // Écouter la leçon, et déplier le patron des solides.
+            m_ListenButton = GeoUI.WhiteButton(root, "ÉCOUTER", 200f, 700f, 300f, 60f, Listen);
+            m_ListenLabel = m_ListenButton.GetComponentInChildren<TextMeshProUGUI>();
+            m_ListenLabel.fontSize = 20f;
+            m_ListenButton.gameObject.SetActive(GeoVoice.Supported);
+            m_NetButton = GeoUI.GradientButton(root, "DÉPLIER LE PATRON", 560f, 700f, 300f, 60f, 17f, ToggleNet);
+            m_NetLabel = m_NetButton.GetComponentInChildren<TextMeshProUGUI>();
+            m_NetLabel.characterSpacing = 2f;
+
+            GeoUI.GradientButton(root, "PRÉCÉDENTE", 200f, 790f, 300f, 76f, 22f, () => Move(-1));
+            GeoUI.GradientButton(root, "SUIVANTE", 560f, 790f, 300f, 76f, 22f, () => Move(1));
+            var spin = GeoUI.WhiteButton(root, "", 200f, 876f, 300f, 62f, ToggleSpin);
+            spin.name = "Bouton ROTATION";
             m_SpinLabel = spin.GetComponentInChildren<TextMeshProUGUI>();
-            GeoUI.WhiteButton(root, "REPLACER", 560f, 855f, 300f, 70f, () => { GeoAudio.Play(GeoAudio.Click); m_Viewer.ResetPose(); });
-            GeoUI.TextButton(root, "RETOUR AUX THÈMES", GeoUI.TitleFont, 22f, Width / 2f, 945f, 400f, 50f, () => m_App.CloseStudy());
+            m_SpinLabel.fontSize = 20f;
+            var reset = GeoUI.WhiteButton(root, "REPLACER", 560f, 876f, 300f, 62f, () => { GeoAudio.Play(GeoAudio.Click); m_Viewer.ResetPose(); });
+            reset.GetComponentInChildren<TextMeshProUGUI>().fontSize = 20f;
+            GeoUI.TextButton(root, "RETOUR AUX THÈMES", GeoUI.TitleFont, 22f, Width / 2f, 950f, 400f, 50f, () => m_App.CloseStudy());
 
             m_Canvas.gameObject.SetActive(false);
             RefreshSpin();
@@ -69,6 +82,7 @@ namespace GeoLab
             m_Intermediate = intermediate;
             m_Index = 0;
             m_Canvas.gameObject.SetActive(true);
+            GeoTrophies.Studied(level);
             m_Hint.text = GeoApp.Touch
                 ? "Glisse le doigt sur la figure pour la tourner."
                 : GeoApp.Desktop
@@ -77,7 +91,36 @@ namespace GeoLab
             ShowFigure();
         }
 
-        public void Close() => m_Canvas.gameObject.SetActive(false);
+        public void Close()
+        {
+            GeoVoice.Stop();
+            m_Canvas.gameObject.SetActive(false);
+        }
+
+        /// <summary>Pour le test automatique.</summary>
+        public bool NetButtonVisible => m_NetButton.gameObject.activeSelf;
+        public string NetButtonText => m_NetLabel.text;
+        public string CurrentFigure => m_Current != null ? m_Current.Figures[m_Index].Id : "";
+
+        void Listen()
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            var figure = m_Current.Figures[m_Index];
+            string text = figure.Name + ". " + figure.Simple + (m_Intermediate ? " À retenir : " + figure.More : "");
+            m_ListenLabel.text = GeoVoice.Speak(text) ? "ÉCOUTER" : "VOIX ABSENTE";
+        }
+
+        /// <summary>Déplie le solide en patron, ou le replie.</summary>
+        void ToggleNet()
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            var figure = m_Current.Figures[m_Index];
+            if (m_Viewer.Net == null) m_Viewer.ShowNet(figure.Id);
+            bool flat = !m_Viewer.Net.Flat;
+            m_Viewer.Unfold(flat);
+            if (flat) GeoTrophies.Unlock("plieur");
+            m_NetLabel.text = flat ? "REPLIER LE SOLIDE" : "DÉPLIER LE PATRON";
+        }
 
         void Move(int step)
         {
@@ -101,6 +144,10 @@ namespace GeoLab
             m_MoreTitle.gameObject.SetActive(m_Intermediate);
             m_More.gameObject.SetActive(m_Intermediate);
             m_Viewer.Show(figure.Id, m_Intermediate);
+            m_NetButton.gameObject.SetActive(NetFigure.Supports(figure.Id));
+            m_NetLabel.text = "DÉPLIER LE PATRON";
+            m_ListenLabel.text = "ÉCOUTER";
+            if (GeoSettings.Voice) GeoVoice.Speak(figure.Name + ". " + figure.Simple);
         }
 
         void ToggleSpin()

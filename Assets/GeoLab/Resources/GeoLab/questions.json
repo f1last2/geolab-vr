@@ -1,0 +1,1264 @@
+{
+ "questions": [
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "triangle",
+   "notion": "Le triangle",
+   "text": "Combien de côtés a ce polygone ?",
+   "answers": [
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "explanation": "C'est un triangle : 3 côtés et 3 sommets."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "droite",
+   "notion": "La droite",
+   "text": "Cette ligne passe par deux points et continue sans fin des deux côtés. Comment s'appelle-t-elle ?",
+   "answers": [
+    "Une droite",
+    "Un segment",
+    "Une demi-droite",
+    "Un cercle"
+   ],
+   "explanation": "Une droite n'a ni début ni fin. Le segment, lui, s'arrête à ses deux extrémités."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "carre",
+   "notion": "Le carré",
+   "text": "Combien d'angles droits a un carré ?",
+   "answers": [
+    "4",
+    "2",
+    "0",
+    "3"
+   ],
+   "explanation": "Les 4 angles d'un carré sont droits."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "segment",
+   "notion": "Le segment",
+   "text": "Une ligne qui relie deux points et s'arrête à chaque bout s'appelle…",
+   "answers": [
+    "Un segment",
+    "Une droite",
+    "Une demi-droite",
+    "Un cercle"
+   ],
+   "explanation": "Le segment a un début et une fin : ses deux extrémités."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "paralleles",
+   "notion": "Les droites parallèles",
+   "text": "Ces deux droites gardent toujours le même écart et ne se croisent jamais. Elles sont…",
+   "answers": [
+    "parallèles",
+    "sécantes",
+    "perpendiculaires",
+    "confondues"
+   ],
+   "explanation": "Deux droites qui ne se croisent jamais sont parallèles."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "hexagone",
+   "notion": "L'hexagone",
+   "text": "Combien de sommets a cet hexagone ?",
+   "answers": [
+    "6",
+    "5",
+    "7",
+    "8"
+   ],
+   "explanation": "Un hexagone a 6 côtés, donc aussi 6 sommets."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "pentagone",
+   "notion": "Le pentagone",
+   "text": "Combien de côtés a ce pentagone ?",
+   "answers": [
+    "5",
+    "6",
+    "4",
+    "8"
+   ],
+   "explanation": "« Penta » veut dire 5 : le pentagone a 5 côtés."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "secantes",
+   "notion": "Les droites sécantes",
+   "text": "Deux droites qui se croisent en un seul point sont…",
+   "answers": [
+    "sécantes",
+    "parallèles",
+    "confondues",
+    "égales"
+   ],
+   "explanation": "Deux droites sécantes ont un seul point commun : le point d'intersection."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "perpendiculaires",
+   "notion": "Les droites perpendiculaires",
+   "text": "Deux droites perpendiculaires se croisent en formant un angle de combien de degrés ?",
+   "answers": [
+    "90°",
+    "45°",
+    "60°",
+    "180°"
+   ],
+   "explanation": "Elles forment un angle droit, qui mesure 90°."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "cercle",
+   "notion": "Le cercle",
+   "text": "Le rayon de ce cercle mesure 3 cm. Combien mesure son diamètre ?",
+   "answers": [
+    "6 cm",
+    "3 cm",
+    "9 cm",
+    "1,5 cm"
+   ],
+   "explanation": "Le diamètre vaut 2 rayons : 2 × 3 = 6 cm."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "equilateral",
+   "notion": "Le triangle équilatéral",
+   "text": "Les 3 côtés de ce triangle équilatéral mesurent 4 cm. Quelle est la longueur de son tour ?",
+   "answers": [
+    "12 cm",
+    "8 cm",
+    "16 cm",
+    "7 cm"
+   ],
+   "explanation": "On additionne les 3 côtés : 4 + 4 + 4 = 12 cm."
+  },
+  {
+   "level": 1,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "hexagone",
+   "notion": "L'hexagone",
+   "text": "Chaque côté de cet hexagone mesure 2 cm. Quelle est la longueur de son tour ?",
+   "answers": [
+    "12 cm",
+    "6 cm",
+    "8 cm",
+    "10 cm"
+   ],
+   "explanation": "6 côtés de 2 cm : 6 × 2 = 12 cm."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "triangle",
+   "notion": "Le triangle",
+   "text": "Combien vaut la somme des angles d'un triangle ?",
+   "answers": [
+    "180°",
+    "360°",
+    "90°",
+    "270°"
+   ],
+   "explanation": "Dans tout triangle, la somme des 3 angles vaut 180°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "segment",
+   "notion": "Le segment",
+   "text": "Comment note-t-on le segment d'extrémités A et B ?",
+   "answers": [
+    "[AB]",
+    "(AB)",
+    "[AB)",
+    "AB°"
+   ],
+   "explanation": "Les crochets [AB] montrent que le segment s'arrête en A et en B."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "droite",
+   "notion": "La droite",
+   "text": "Par deux points différents, combien de droites peut-on tracer ?",
+   "answers": [
+    "Une seule",
+    "Deux",
+    "Une infinité",
+    "Aucune"
+   ],
+   "explanation": "Par deux points distincts passe une seule droite."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "triangle",
+   "notion": "Le triangle",
+   "text": "Un triangle a deux angles de 50° et 60°. Combien mesure le troisième ?",
+   "answers": [
+    "70°",
+    "80°",
+    "90°",
+    "110°"
+   ],
+   "explanation": "180 − 50 − 60 = 70°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "pentagone",
+   "notion": "Le pentagone",
+   "text": "Combien vaut la somme des angles d'un pentagone ?",
+   "answers": [
+    "540°",
+    "360°",
+    "720°",
+    "450°"
+   ],
+   "explanation": "On découpe le pentagone en 3 triangles : 3 × 180 = 540°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "equilateral",
+   "notion": "Le triangle équilatéral",
+   "text": "Combien mesure chaque angle d'un triangle équilatéral ?",
+   "answers": [
+    "60°",
+    "90°",
+    "45°",
+    "120°"
+   ],
+   "explanation": "Ses 3 angles sont égaux : 180 ÷ 3 = 60°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "trianglerectangle",
+   "notion": "Le triangle rectangle",
+   "text": "Un triangle rectangle a un angle de 35°. Combien mesure son troisième angle ?",
+   "answers": [
+    "55°",
+    "65°",
+    "145°",
+    "45°"
+   ],
+   "explanation": "180 − 90 − 35 = 55°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "hexagone",
+   "notion": "L'hexagone",
+   "text": "Combien mesure chaque angle d'un hexagone régulier ?",
+   "answers": [
+    "120°",
+    "60°",
+    "108°",
+    "135°"
+   ],
+   "explanation": "La somme vaut 720°, partagée en 6 angles égaux : 720 ÷ 6 = 120°."
+  },
+  {
+   "level": 1,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "cercle",
+   "notion": "Le cercle",
+   "text": "Un cercle a un rayon de 4 cm. Combien mesure son périmètre ? (π ≈ 3,14)",
+   "answers": [
+    "25,12 cm",
+    "12,56 cm",
+    "50,24 cm",
+    "8 cm"
+   ],
+   "explanation": "P = 2 × π × r = 2 × 3,14 × 4 = 25,12 cm."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "cube",
+   "notion": "Le cube",
+   "text": "Combien de faces a ce cube ?",
+   "answers": [
+    "6",
+    "4",
+    "8",
+    "12"
+   ],
+   "explanation": "Comme un dé, le cube a 6 faces carrées."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "sphere",
+   "notion": "La sphère",
+   "text": "Quel solide a la forme d'un ballon ?",
+   "answers": [
+    "La sphère",
+    "Le cube",
+    "Le pavé droit",
+    "Le cône"
+   ],
+   "explanation": "La sphère est une boule parfaitement ronde."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "pave",
+   "notion": "Le pavé droit",
+   "text": "Quel solide ressemble à une boîte à chaussures ?",
+   "answers": [
+    "Le pavé droit",
+    "La sphère",
+    "Le cône",
+    "Le cylindre"
+   ],
+   "explanation": "Le pavé droit a 6 faces rectangulaires."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "cercle_mesures",
+   "notion": "Rayon et diamètre",
+   "text": "Le trait qui traverse le cercle en passant par son centre s'appelle…",
+   "answers": [
+    "Le diamètre",
+    "Le rayon",
+    "Le centre",
+    "Le côté"
+   ],
+   "explanation": "Le diamètre traverse le cercle ; le rayon va seulement du centre au bord."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "losange",
+   "notion": "Le losange",
+   "text": "Quelle phrase est vraie pour un losange ?",
+   "answers": [
+    "4 côtés de même longueur",
+    "3 côtés seulement",
+    "Aucun côté parallèle",
+    "4 côtés tous différents"
+   ],
+   "explanation": "Un losange a 4 côtés de même longueur."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "trapeze",
+   "notion": "Le trapèze",
+   "text": "Qu'a toujours un trapèze ?",
+   "answers": [
+    "Deux côtés parallèles",
+    "4 angles droits",
+    "4 côtés de même longueur",
+    "5 côtés"
+   ],
+   "explanation": "Les deux côtés parallèles du trapèze s'appellent les bases."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "parallelogramme",
+   "notion": "Le parallélogramme",
+   "text": "Dans un parallélogramme, les côtés opposés sont…",
+   "answers": [
+    "parallèles",
+    "perpendiculaires",
+    "sécants",
+    "tous différents"
+   ],
+   "explanation": "Ses côtés opposés sont parallèles et de même longueur."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "cube",
+   "notion": "Le cube",
+   "text": "Combien de sommets a ce cube ?",
+   "answers": [
+    "8",
+    "6",
+    "12",
+    "4"
+   ],
+   "explanation": "4 sommets en haut et 4 en bas : 8 sommets."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "perimetre",
+   "notion": "Le périmètre",
+   "text": "Ce rectangle mesure 4 cm sur 2 cm. Quel est son périmètre ?",
+   "answers": [
+    "12 cm",
+    "8 cm",
+    "6 cm",
+    "16 cm"
+   ],
+   "explanation": "On fait le tour : 4 + 2 + 4 + 2 = 12 cm. (8 serait l'aire, en cm².)"
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "pave",
+   "notion": "Le pavé droit",
+   "text": "Combien d'arêtes a ce pavé droit ?",
+   "answers": [
+    "12",
+    "6",
+    "8",
+    "10"
+   ],
+   "explanation": "Un pavé droit a 6 faces, 12 arêtes et 8 sommets, comme le cube."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "cercle_mesures",
+   "notion": "Rayon et diamètre",
+   "text": "Le diamètre de ce cercle mesure 10 cm. Combien mesure son rayon ?",
+   "answers": [
+    "5 cm",
+    "10 cm",
+    "20 cm",
+    "3 cm"
+   ],
+   "explanation": "Le rayon est la moitié du diamètre : 10 ÷ 2 = 5 cm."
+  },
+  {
+   "level": 2,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "losange",
+   "notion": "Le losange",
+   "text": "Chaque côté de ce losange mesure 5 cm. Quel est son périmètre ?",
+   "answers": [
+    "20 cm",
+    "10 cm",
+    "25 cm",
+    "15 cm"
+   ],
+   "explanation": "4 côtés de 5 cm : 4 × 5 = 20 cm."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "cube",
+   "notion": "Le cube",
+   "text": "Combien d'arêtes a un cube ?",
+   "answers": [
+    "12",
+    "8",
+    "6",
+    "10"
+   ],
+   "explanation": "4 arêtes en haut, 4 en bas et 4 verticales : 12."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "losange",
+   "notion": "Le losange",
+   "text": "Comment se coupent les diagonales d'un losange ?",
+   "answers": [
+    "À angle droit",
+    "Jamais",
+    "À 60°",
+    "En 3 points"
+   ],
+   "explanation": "Les diagonales d'un losange sont perpendiculaires."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "sphere",
+   "notion": "La sphère",
+   "text": "Tous les points d'une sphère sont à la même distance…",
+   "answers": [
+    "du centre",
+    "du sol",
+    "d'un sommet",
+    "d'une arête"
+   ],
+   "explanation": "Cette distance est le rayon de la sphère."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "perimetre",
+   "notion": "Le périmètre",
+   "text": "Un rectangle a un périmètre de 20 cm et une longueur de 6 cm. Quelle est sa largeur ?",
+   "answers": [
+    "4 cm",
+    "14 cm",
+    "8 cm",
+    "2 cm"
+   ],
+   "explanation": "Longueur + largeur = 20 ÷ 2 = 10 cm, donc largeur = 10 − 6 = 4 cm."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "trapeze",
+   "notion": "Le trapèze",
+   "text": "Un trapèze a des bases de 6 cm et 4 cm, et une hauteur de 3 cm. Quelle est son aire ?",
+   "answers": [
+    "15 cm²",
+    "30 cm²",
+    "13 cm²",
+    "24 cm²"
+   ],
+   "explanation": "A = (6 + 4) × 3 ÷ 2 = 15 cm²."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "parallelogramme",
+   "notion": "Le parallélogramme",
+   "text": "Comment se coupent les diagonales d'un parallélogramme ?",
+   "answers": [
+    "En leur milieu",
+    "À angle droit",
+    "Jamais",
+    "Aux sommets"
+   ],
+   "explanation": "Les diagonales d'un parallélogramme se coupent en leur milieu."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "cercle_mesures",
+   "notion": "Rayon et diamètre",
+   "text": "Un cercle a un diamètre de 10 cm. Quel est son périmètre ? (π ≈ 3,14)",
+   "answers": [
+    "31,4 cm",
+    "62,8 cm",
+    "15,7 cm",
+    "78,5 cm"
+   ],
+   "explanation": "P = π × diamètre = 3,14 × 10 = 31,4 cm."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "pave",
+   "notion": "Le pavé droit",
+   "text": "Il faut couvrir de papier un pavé de 4 cm × 2 cm × 3 cm. Quelle surface de papier faut-il ?",
+   "answers": [
+    "52 cm²",
+    "26 cm²",
+    "24 cm²",
+    "48 cm²"
+   ],
+   "explanation": "Aire totale = 2 × (4×2 + 4×3 + 2×3) = 2 × 26 = 52 cm²."
+  },
+  {
+   "level": 2,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "cube",
+   "notion": "Le cube",
+   "text": "Un cube a une arête de 5 cm. Quelle est l'aire totale de ses 6 faces ?",
+   "answers": [
+    "150 cm²",
+    "125 cm²",
+    "25 cm²",
+    "100 cm²"
+   ],
+   "explanation": "Une face : 5 × 5 = 25 cm². Six faces : 6 × 25 = 150 cm²."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "cone",
+   "notion": "Le cône",
+   "text": "Quel solide ressemble à un cornet de glace ?",
+   "answers": [
+    "Le cône",
+    "Le cylindre",
+    "La pyramide",
+    "Le prisme"
+   ],
+   "explanation": "Le cône a une base en forme de disque et une pointe."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "cylindre",
+   "notion": "Le cylindre",
+   "text": "Combien de bases a ce cylindre ?",
+   "answers": [
+    "2",
+    "1",
+    "0",
+    "3"
+   ],
+   "explanation": "Un cylindre a deux disques identiques pour bases, comme une canette."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "angle",
+   "notion": "L'angle",
+   "text": "Avec quel outil mesure-t-on un angle ?",
+   "answers": [
+    "Un rapporteur",
+    "Une règle",
+    "Un compas",
+    "Une équerre"
+   ],
+   "explanation": "Le rapporteur mesure les angles en degrés."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "pyramide",
+   "notion": "La pyramide",
+   "text": "Les faces sur les côtés d'une pyramide ont la forme de…",
+   "answers": [
+    "triangles",
+    "carrés",
+    "cercles",
+    "rectangles"
+   ],
+   "explanation": "Les faces latérales sont des triangles qui se rejoignent au sommet."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "angle",
+   "notion": "L'angle",
+   "text": "Cet angle mesure 60°. Comment est-il ?",
+   "answers": [
+    "Aigu (moins de 90°)",
+    "Droit (90°)",
+    "Obtus (plus de 90°)",
+    "Plat (180°)"
+   ],
+   "explanation": "60° est plus petit que 90° : c'est un angle aigu."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "aire_rectangle",
+   "notion": "L'aire du rectangle",
+   "text": "Ce rectangle est couvert de 4 × 3 carreaux de 1 cm de côté. Quelle est son aire ?",
+   "answers": [
+    "12 cm²",
+    "12 cm",
+    "14 cm²",
+    "7 cm²"
+   ],
+   "explanation": "Aire = 4 × 3 = 12 cm². Une aire s'écrit en cm², pas en cm."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "prisme",
+   "notion": "Le prisme",
+   "text": "Combien de faces a ce prisme à base triangulaire ?",
+   "answers": [
+    "5",
+    "6",
+    "3",
+    "9"
+   ],
+   "explanation": "2 bases triangulaires + 3 rectangles = 5 faces."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "angle",
+   "notion": "L'angle",
+   "text": "Un angle de 120° est…",
+   "answers": [
+    "Obtus (plus de 90°)",
+    "Aigu (moins de 90°)",
+    "Droit (90°)",
+    "Plat (180°)"
+   ],
+   "explanation": "120° est plus grand que 90° et plus petit que 180° : il est obtus."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "pyramide",
+   "notion": "La pyramide",
+   "text": "Combien de faces a cette pyramide à base carrée ?",
+   "answers": [
+    "5",
+    "4",
+    "6",
+    "8"
+   ],
+   "explanation": "1 base carrée + 4 faces triangulaires = 5 faces."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "aire_triangle",
+   "notion": "L'aire du triangle",
+   "text": "Un triangle a une base de 6 cm et une hauteur de 4 cm. Quelle est son aire ?",
+   "answers": [
+    "12 cm²",
+    "24 cm²",
+    "10 cm²",
+    "20 cm²"
+   ],
+   "explanation": "Aire = base × hauteur ÷ 2 = 6 × 4 ÷ 2 = 12 cm²."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "aire_rectangle",
+   "notion": "L'aire du rectangle",
+   "text": "Un rectangle mesure 5 cm sur 2 cm. Quelle est son aire ?",
+   "answers": [
+    "10 cm²",
+    "7 cm²",
+    "14 cm²",
+    "10 cm"
+   ],
+   "explanation": "Aire = 5 × 2 = 10 cm²."
+  },
+  {
+   "level": 3,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "prisme",
+   "notion": "Le prisme",
+   "text": "Combien d'arêtes a ce prisme à base triangulaire ?",
+   "answers": [
+    "9",
+    "6",
+    "5",
+    "12"
+   ],
+   "explanation": "3 arêtes par base triangulaire, plus 3 arêtes qui les relient : 9."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "cylindre",
+   "notion": "Le cylindre",
+   "text": "Quelle est la formule du volume d'un cylindre ?",
+   "answers": [
+    "π × r² × h",
+    "2 × π × r",
+    "r × h",
+    "π × r × h"
+   ],
+   "explanation": "Aire de la base (π × r²) multipliée par la hauteur h."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "prisme",
+   "notion": "Le prisme",
+   "text": "Combien de sommets a un prisme à base triangulaire ?",
+   "answers": [
+    "6",
+    "5",
+    "9",
+    "3"
+   ],
+   "explanation": "3 sommets par base, et il y a 2 bases : 6 sommets."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "angle",
+   "notion": "L'angle",
+   "text": "Un angle de 180° est un angle…",
+   "answers": [
+    "plat",
+    "droit",
+    "aigu",
+    "obtus"
+   ],
+   "explanation": "Ses deux côtés forment une ligne droite : c'est un angle plat."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "pyramide",
+   "notion": "La pyramide",
+   "text": "Combien d'arêtes a une pyramide à base carrée ?",
+   "answers": [
+    "8",
+    "5",
+    "6",
+    "12"
+   ],
+   "explanation": "4 arêtes pour la base et 4 qui montent au sommet : 8."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "aire_triangle",
+   "notion": "L'aire du triangle",
+   "text": "Un triangle a une aire de 20 cm² et une base de 8 cm. Quelle est sa hauteur ?",
+   "answers": [
+    "5 cm",
+    "2,5 cm",
+    "12 cm",
+    "160 cm"
+   ],
+   "explanation": "Hauteur = aire × 2 ÷ base = 20 × 2 ÷ 8 = 5 cm."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "cone",
+   "notion": "Le cône",
+   "text": "Comparé au cylindre de même base et de même hauteur, le volume d'un cône est…",
+   "answers": [
+    "3 fois plus petit",
+    "2 fois plus petit",
+    "le même",
+    "3 fois plus grand"
+   ],
+   "explanation": "V(cône) = π × r² × h ÷ 3 : c'est le tiers du cylindre."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "aire_rectangle",
+   "notion": "L'aire du rectangle",
+   "text": "Un rectangle a une aire de 36 cm² et une largeur de 4 cm. Quelle est sa longueur ?",
+   "answers": [
+    "9 cm",
+    "32 cm",
+    "8 cm",
+    "12 cm"
+   ],
+   "explanation": "Longueur = aire ÷ largeur = 36 ÷ 4 = 9 cm."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "angle",
+   "notion": "L'angle",
+   "text": "Un triangle a deux angles de 45°. Comment est ce triangle ?",
+   "answers": [
+    "Rectangle",
+    "Équilatéral",
+    "Obtusangle",
+    "Impossible"
+   ],
+   "explanation": "Le troisième angle vaut 180 − 45 − 45 = 90° : il est rectangle (et isocèle)."
+  },
+  {
+   "level": 3,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "cone",
+   "notion": "Le cône",
+   "text": "Un cône a un rayon de 3 cm et une hauteur de 4 cm. Quel est son volume ? (π ≈ 3,14)",
+   "answers": [
+    "37,68 cm³",
+    "113,04 cm³",
+    "12,56 cm³",
+    "36 cm³"
+   ],
+   "explanation": "V = π × r² × h ÷ 3 = 3,14 × 9 × 4 ÷ 3 = 37,68 cm³."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "sym_axiale",
+   "notion": "La symétrie axiale",
+   "text": "Dans une symétrie axiale, la figure se reflète comme…",
+   "answers": [
+    "dans un miroir",
+    "en tournant",
+    "en grandissant",
+    "en rétrécissant"
+   ],
+   "explanation": "L'axe joue le rôle d'un miroir : l'image a la même forme et la même taille."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "axes_carre",
+   "notion": "Les axes du carré",
+   "text": "Combien d'axes de symétrie a un carré ?",
+   "answers": [
+    "4",
+    "2",
+    "1",
+    "8"
+   ],
+   "explanation": "2 médianes et 2 diagonales : 4 axes."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Le volume d'un solide mesure…",
+   "answers": [
+    "la place qu'il occupe",
+    "le tour d'une face",
+    "la longueur d'un côté",
+    "un angle"
+   ],
+   "explanation": "Le volume, c'est la place occupée dans l'espace, en cm³."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 1,
+   "figure": "sym_centrale",
+   "notion": "La symétrie centrale",
+   "text": "Dans une symétrie centrale, la figure fait…",
+   "answers": [
+    "un demi-tour",
+    "un quart de tour",
+    "un tour complet",
+    "un saut"
+   ],
+   "explanation": "La figure tourne d'un demi-tour autour du centre O."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Ce cube est fait de 3 × 3 × 3 petits cubes de 1 cm³. Quel est son volume ?",
+   "answers": [
+    "27 cm³",
+    "9 cm³",
+    "18 cm³",
+    "27 cm²"
+   ],
+   "explanation": "V = 3 × 3 × 3 = 27 cm³. Un volume s'écrit en cm³."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "volume_pave",
+   "notion": "Le volume du pavé",
+   "text": "Ce pavé mesure 4 cm de long, 2 cm de large et 2 cm de haut. Quel est son volume ?",
+   "answers": [
+    "16 cm³",
+    "8 cm³",
+    "32 cm³",
+    "10 cm³"
+   ],
+   "explanation": "V = L × l × h = 4 × 2 × 2 = 16 cm³."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "sym_axiale",
+   "notion": "La symétrie axiale",
+   "text": "Par une symétrie axiale, l'image d'une figure a…",
+   "answers": [
+    "la même taille",
+    "une taille double",
+    "une taille moitié",
+    "une autre forme"
+   ],
+   "explanation": "Une symétrie ne change ni la forme ni la taille."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 2,
+   "figure": "rectangle",
+   "notion": "Les axes de symétrie",
+   "text": "Combien d'axes de symétrie a ce rectangle (qui n'est pas un carré) ?",
+   "answers": [
+    "2",
+    "4",
+    "1",
+    "0"
+   ],
+   "explanation": "Seules ses 2 médianes sont des axes : ses diagonales n'en sont pas."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "sym_centrale",
+   "notion": "La symétrie centrale",
+   "text": "Le point A est à 3 cm du centre O. Son image A' par la symétrie de centre O est à quelle distance de A ?",
+   "answers": [
+    "6 cm",
+    "3 cm",
+    "1,5 cm",
+    "9 cm"
+   ],
+   "explanation": "O est le milieu de [AA'] : OA' = OA = 3 cm, donc AA' = 3 + 3 = 6 cm."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "volume_cylindre",
+   "notion": "Le volume du cylindre",
+   "text": "Un cylindre a un rayon de 2 cm et une hauteur de 5 cm. Quel est son volume ? (prends π = 3,14)",
+   "answers": [
+    "62,8 cm³",
+    "31,4 cm³",
+    "20 cm³",
+    "125,6 cm³"
+   ],
+   "explanation": "V = π × r² × h = 3,14 × 2 × 2 × 5 = 62,8 cm³. Attention : le rayon est au carré."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Un cube a des arêtes de 2 cm. Quel est son volume ?",
+   "answers": [
+    "8 cm³",
+    "6 cm³",
+    "4 cm³",
+    "12 cm³"
+   ],
+   "explanation": "V = 2 × 2 × 2 = 8 cm³."
+  },
+  {
+   "level": 4,
+   "profile": "debutant",
+   "difficulty": 3,
+   "figure": "volume_pave",
+   "notion": "Le volume du pavé",
+   "text": "Un pavé mesure 5 cm × 3 cm × 2 cm. Quel est son volume ?",
+   "answers": [
+    "30 cm³",
+    "10 cm³",
+    "15 cm³",
+    "31 cm³"
+   ],
+   "explanation": "V = 5 × 3 × 2 = 30 cm³."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "sym_axiale",
+   "notion": "La symétrie axiale",
+   "text": "Un point et son image par une symétrie axiale sont, par rapport à l'axe…",
+   "answers": [
+    "à la même distance",
+    "deux fois plus loin",
+    "deux fois moins loin",
+    "toujours collés"
+   ],
+   "explanation": "L'axe est la médiatrice du segment qui relie le point à son image."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Dans quelle unité peut-on écrire un volume ?",
+   "answers": [
+    "cm³",
+    "cm²",
+    "cm",
+    "degrés"
+   ],
+   "explanation": "cm³ pour un volume, cm² pour une aire, cm pour une longueur."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 1,
+   "figure": "sym_centrale",
+   "notion": "La symétrie centrale",
+   "text": "Par la symétrie de centre O, quel point du segment [AA'] est O ?",
+   "answers": [
+    "Le milieu",
+    "L'extrémité A",
+    "Le tiers",
+    "Aucun"
+   ],
+   "explanation": "O est toujours le milieu d'un point et de son image."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "volume_pave",
+   "notion": "Le volume du pavé",
+   "text": "Un pavé a un volume de 24 cm³, une longueur de 4 cm et une largeur de 3 cm. Quelle est sa hauteur ?",
+   "answers": [
+    "2 cm",
+    "8 cm",
+    "17 cm",
+    "6 cm"
+   ],
+   "explanation": "Hauteur = 24 ÷ (4 × 3) = 24 ÷ 12 = 2 cm."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "equilateral",
+   "notion": "Les axes de symétrie",
+   "text": "Combien d'axes de symétrie a un triangle équilatéral ?",
+   "answers": [
+    "3",
+    "1",
+    "6",
+    "0"
+   ],
+   "explanation": "Un axe passe par chaque sommet et le milieu du côté opposé : 3 axes."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 2,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Combien de cm³ y a-t-il dans 1 dm³ ?",
+   "answers": [
+    "1 000",
+    "100",
+    "10",
+    "10 000"
+   ],
+   "explanation": "1 dm = 10 cm, donc 1 dm³ = 10 × 10 × 10 = 1 000 cm³ (c'est 1 litre)."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "volume_cylindre",
+   "notion": "Le volume du cylindre",
+   "text": "Un cylindre a un rayon de 3 cm et une hauteur de 10 cm. Quel est son volume ? (π ≈ 3,14)",
+   "answers": [
+    "282,6 cm³",
+    "94,2 cm³",
+    "188,4 cm³",
+    "90 cm³"
+   ],
+   "explanation": "V = 3,14 × 3 × 3 × 10 = 282,6 cm³."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "volume_cube",
+   "notion": "Le volume du cube",
+   "text": "Le volume d'un cube est de 64 cm³. Combien mesure son arête ?",
+   "answers": [
+    "4 cm",
+    "8 cm",
+    "16 cm",
+    "21,3 cm"
+   ],
+   "explanation": "On cherche c tel que c × c × c = 64 : c = 4 cm."
+  },
+  {
+   "level": 4,
+   "profile": "intermediaire",
+   "difficulty": 3,
+   "figure": "sym_centrale",
+   "notion": "La symétrie centrale",
+   "text": "A est à 2,5 cm de O. A' est l'image de A par la symétrie de centre O. Combien mesure AA' ?",
+   "answers": [
+    "5 cm",
+    "2,5 cm",
+    "1,25 cm",
+    "7,5 cm"
+   ],
+   "explanation": "AA' = 2 × OA = 2 × 2,5 = 5 cm."
+  }
+ ]
+}

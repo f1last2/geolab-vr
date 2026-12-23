@@ -42,20 +42,23 @@ Assets/
 
 | Fichier | Rôle |
 |---|---|
-| `GeoApp.cs` | Construit les 9 écrans et gère la navigation entre eux |
+| `GeoApp.cs` | Construit les 9 écrans de la maquette, plus le tutoriel, les réglages et les trophées, et gère la navigation |
 | `GeoUI.cs` | Couleurs, polices, placement en coordonnées Figma, boutons, champs, traits |
 | `Effects.cs` | Dégradé de texte, survol des boutons, étiquettes tournées vers le joueur, sons générés, étincelles, confettis, points qui s'envolent (`Fx`) |
 | `GeoContent.cs` | Le programme : niveaux, thèmes, figures et leurs textes |
-| `StudyPanel.cs` | Panneau d'étude : nom, leçon, « À retenir », boutons |
-| `QuizPanel.cs` | Défi de fin de niveau : intro, 3-2-1, les 4 mini-jeux (mouvement des bulles, décor), tir, score, résultat |
+| `StudyPanel.cs` | Panneau d'étude : nom, leçon, « À retenir », écouter, déplier le patron, boutons |
+| `QuizPanel.cs` | Défi et entraînement : intro, 3-2-1, les 4 mini-jeux (mouvement des bulles, décor), tir, indice, pause, score, trophées, résultat |
 | `AnswerBubble.cs` | Bulle-réponse : bouge selon le mini-jeu, éclate ou tremble selon la réponse |
 | `AutoTest.cs` | Test automatique (éditeur seulement) : joue tout le jeu, vérifie, prend des captures |
-| `GeoQuiz.cs` | Les 24 questions, le mini-jeu de chaque niveau (`GeoQuiz.Game`) et la progression (`GeoProgress`, PlayerPrefs) |
+| `GeoQuiz.cs` | Lecture de la banque `questions.json`, tirage des 6 questions (`Draw`, `Practice`), vérification (`Validate`), mini-jeu de chaque niveau (`Game`) et progression (`GeoProgress` : réussite, record, étoiles, tutoriel vu) |
+| `GeoOptions.cs` | Réglages (`GeoSettings`), trophées (`GeoTrophies`), musique générée (`GeoMusic`), vibrations (`GeoHaptics`), voix Android (`GeoVoice`), recentrage et mode assis dans le casque (`GeoComfort`) |
+| `NetFigure.cs` | Patron d'un solide : chaque face tourne autour de sa charnière, de replié (solide) à plat |
 | `FigureViewer.cs` | Socle, apparition, rotation, saisie à la manette ou à la souris |
 | `ShapeFactory.cs` | Construction des 35 figures en 3D |
 | `Scenery.cs` | Salle : fond, brouillard, sol quadrillé, formes flottantes |
 | `DesktopRig.cs` | Détecte le casque ; sinon, caméra à hauteur d'yeux, commandes à la souris ou au doigt |
 | `Editor/GeoLabSetup.cs` | Menu GeoLab : réglages Quest, construction de la scène, export de l'APK |
+| `Editor/CompileLog.cs` | Écrit le résultat de chaque compilation dans `Logs/compilation.txt` |
 
 ## Déroulement
 
@@ -89,7 +92,11 @@ Chaque bulle est un petit panneau d'interface (Canvas en 3D) : le laser du casqu
 
 Les 4 mini-jeux ne diffèrent que par `QuizPanel.MoveBubbles` (position des bulles selon le temps) et `BuildDecor` (rails, sol, anneau, couloirs). Le temps du jeu avance plus vite pour les questions difficiles et au profil intermédiaire, et s'arrête dès qu'on a tiré.
 
-Les clés enregistrées sont `GeoLab.Debutant.Reussi1`, `GeoLab.Debutant.Meilleur1`, `GeoLab.Debutant.Record1`, etc. (et `Intermediaire` pour l'autre profil).
+Les clés enregistrées sont `GeoLab.Debutant.Reussi1`, `GeoLab.Debutant.Meilleur1`, `GeoLab.Debutant.Record1`, `GeoLab.Debutant.Etoiles1`, etc. (et `Intermediaire` pour l'autre profil), plus `GeoLab.Trophee.*`, `GeoLab.Reglage.*`, `GeoLab.TutorielVu` et `GeoLab.Entrainements`.
+
+## Le patron d'un solide
+
+`NetFigure` pose les faces à plat dans le plan de l'écran, puis accroche chaque face à sa voisine par une charnière (un objet placé sur l'arête commune). Pour replier, chaque charnière tourne d'un angle fixe : 90° pour le cube et le pavé, 120° entre les rectangles du prisme, 180° moins l'angle base-face (63,4°) pour la pyramide. Les faces sont imbriquées : quand le dessus du cube se replie, la face arrière qui y est accrochée suit. Pendant l'animation, la taille et le centre passent de ceux du solide à ceux du patron, pour que tout reste sur le socle.
 
 ## Construction d'une figure
 

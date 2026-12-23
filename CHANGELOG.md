@@ -1,5 +1,22 @@
 # Journal des versions
 
+## Version 1.4, 23 décembre 2026
+
+- **Banque de 84 questions** dans `Assets/GeoLab/Resources/GeoLab/questions.json` : à chaque défi, 2 questions faciles, 2 moyennes et 2 difficiles sont tirées au hasard, en évitant celles de la partie précédente
+- **Questions propres au profil intermédiaire** (36), plus dures : calculs d'angles, périmètre du cercle, aires, volumes, conversions
+- Un professeur peut **modifier les questions sans Unity** (voir [docs/QUESTIONS.md](docs/QUESTIONS.md))
+- **Indice** pendant le défi : deux mauvaises réponses disparaissent, contre 50 points
+- **Pause** pendant le défi (bouton, touche Échap ou retour du téléphone, et automatique si le téléphone passe en arrière-plan)
+- **Mode entraînement** : rejouer le mini-jeu d'un niveau avec des questions au hasard, sans rien enregistrer
+- **Mes trophées** : étoiles de chaque niveau pour les deux profils, et 8 trophées à gagner
+- **Tutoriel** en 3 étapes au premier lancement (et dans les réglages)
+- **Réglages** : sons, musique, vitesse des cibles, vibrations, lecture à voix haute ; dans le casque, mode assis et « recentrer la vue »
+- **Musique de fond** douce, fabriquée par le code
+- **Vibrations** : manettes du casque et vibreur du téléphone
+- **Lecture à voix haute** des leçons et des questions (voix du téléphone Android)
+- **Patrons des solides** : le cube, le pavé, la pyramide et le prisme se déplient à plat puis se replient, en animation
+- Test automatique étendu à toutes les nouveautés
+
 ## Version 1.3, 23 décembre 2026
 
 - **4 mini-jeux** pour les défis : tir forain, pluie de bulles, carrousel et pluie de météores

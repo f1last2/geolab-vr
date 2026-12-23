@@ -39,12 +39,172 @@ namespace GeoLab
         public Color Glow;
     }
 
+    /// <summary>Une question telle qu'elle est écrite dans Resources/GeoLab/questions.json.</summary>
+    [System.Serializable]
+    public class QuestionData
+    {
+        public int level, difficulty;
+        public string profile, figure, notion, text, explanation;
+        public string[] answers;
+    }
+
+    [System.Serializable]
+    class QuestionFile
+    {
+        public QuestionData[] questions;
+    }
+
     /// <summary>
-    /// Les défis de fin de niveau : 6 questions par niveau, de la plus facile à la plus difficile.
-    /// Il faut 100 % de bonnes réponses pour débloquer le niveau suivant.
+    /// Les défis de fin de niveau. Les questions viennent d'une banque (fichier questions.json, facile à
+    /// modifier par un professeur) : à chaque partie, on tire 2 questions faciles, 2 moyennes et 2 difficiles.
+    /// Le profil intermédiaire a ses propres questions, plus dures. Il faut 100 % pour débloquer le niveau suivant.
     /// </summary>
     public static class GeoQuiz
     {
+        public const int QuestionCount = 6;
+        public const string BankPath = "GeoLab/questions";
+
+        static List<QuestionData> s_Bank;
+        /// <summary>Questions de la partie précédente : on évite de les reposer tout de suite.</summary>
+        static readonly Dictionary<string, HashSet<string>> s_Last = new Dictionary<string, HashSet<string>>();
+
+        /// <summary>Vrai si le fichier questions.json a été lu (sinon, on joue avec les questions de secours).</summary>
+        public static bool BankLoaded { get; private set; }
+
+        static List<QuestionData> Bank
+        {
+            get
+            {
+                if (s_Bank != null) return s_Bank;
+                s_Bank = new List<QuestionData>();
+                var file = Resources.Load<TextAsset>(BankPath);
+                if (file != null)
+                {
+                    try
+                    {
+                        var data = JsonUtility.FromJson<QuestionFile>(file.text);
+                        if (data != null && data.questions != null) s_Bank.AddRange(data.questions);
+                    }
+                    catch (System.Exception e) { Debug.LogWarning("GeoLab : questions.json illisible : " + e.Message); }
+                }
+                BankLoaded = s_Bank.Count > 0;
+                if (!BankLoaded)
+                    foreach (var pair in Levels)
+                        foreach (var q in pair.Value)
+                            s_Bank.Add(new QuestionData { level = pair.Key, profile = "debutant", difficulty = q.Difficulty, figure = q.FigureId,
+                                notion = q.Notion, text = q.Text, answers = q.Answers, explanation = q.Explanation });
+                return s_Bank;
+            }
+        }
+
+        static bool IsIntermediate(QuestionData q) => q.profile != null && q.profile.StartsWith("inter");
+
+        static Question ToQuestion(QuestionData q) => new Question(q.difficulty, q.figure, q.notion, q.text, q.answers, q.explanation);
+
+        /// <summary>Toutes les questions d'un niveau pour un profil (le profil intermédiaire reprend celles du débutant s'il n'en a pas).</summary>
+        public static List<Question> Pool(int level, bool intermediate)
+        {
+            var list = new List<Question>();
+            foreach (var q in Bank)
+                if (q.level == level && IsIntermediate(q) == intermediate) list.Add(ToQuestion(q));
+            if (list.Count == 0 && intermediate) return Pool(level, false);
+            return list;
+        }
+
+        static void Shuffle<T>(List<T> list)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
+        }
+
+        /// <summary>
+        /// Les 6 questions d'un défi : 2 faciles, 2 moyennes, 2 difficiles, dans cet ordre.
+        /// On évite les questions de la partie précédente et deux fois la même figure.
+        /// </summary>
+        public static Question[] Draw(int level, bool intermediate)
+        {
+            string key = level + (intermediate ? "I" : "D");
+            s_Last.TryGetValue(key, out var last);
+            var pool = Pool(level, intermediate);
+            var chosen = new List<Question>();
+            var figures = new HashSet<string>();
+            for (int difficulty = 1; difficulty <= 3; difficulty++)
+            {
+                var candidates = pool.FindAll(q => q.Difficulty == difficulty);
+                Shuffle(candidates);
+                // Les questions nouvelles d'abord, puis celles dont la figure n'est pas encore prise.
+                candidates.Sort((a, b) => Score(a).CompareTo(Score(b)));
+                int Score(Question q) => (last != null && last.Contains(q.Text) ? 2 : 0) + (figures.Contains(q.FigureId) ? 1 : 0);
+                int taken = 0;
+                while (taken < 2 && candidates.Count > 0)
+                {
+                    candidates.Sort((a, b) => Score(a).CompareTo(Score(b)));
+                    var pick = candidates[0];
+                    candidates.RemoveAt(0);
+                    chosen.Add(pick);
+                    figures.Add(pick.FigureId);
+                    taken++;
+                }
+            }
+            // Banque trop petite : on complète avec n'importe quelle question.
+            foreach (var q in pool)
+                if (chosen.Count < QuestionCount && !chosen.Contains(q)) chosen.Add(q);
+            s_Last[key] = new HashSet<string>(chosen.ConvertAll(q => q.Text));
+            return chosen.ToArray();
+        }
+
+        /// <summary>Entraînement : 6 questions au hasard du niveau, de la plus facile à la plus difficile.</summary>
+        public static Question[] Practice(int level, bool intermediate)
+        {
+            var pool = Pool(level, intermediate);
+            Shuffle(pool);
+            var chosen = pool.GetRange(0, Mathf.Min(QuestionCount, pool.Count));
+            chosen.Sort((a, b) => a.Difficulty.CompareTo(b.Difficulty));
+            return chosen.ToArray();
+        }
+
+        /// <summary>Oublie les parties précédentes (test automatique).</summary>
+        public static void ForgetHistory() => s_Last.Clear();
+
+        /// <summary>Vérifie la banque de questions : renvoie la liste des problèmes trouvés (vide si tout va bien).</summary>
+        public static List<string> Validate()
+        {
+            var problems = new List<string>();
+            if (Bank.Count >= 0 && !BankLoaded) problems.Add("questions.json introuvable : questions de secours utilisées");
+            foreach (var q in Bank)
+            {
+                string where = $"niveau {q.level} ({q.profile}) « {q.text} »";
+                if (q.level < 1 || q.level > GeoProgress.LevelCount) problems.Add("niveau inconnu : " + where);
+                if (q.difficulty < 1 || q.difficulty > 3) problems.Add("difficulté hors de 1 à 3 : " + where);
+                if (string.IsNullOrWhiteSpace(q.text) || string.IsNullOrWhiteSpace(q.explanation) || string.IsNullOrWhiteSpace(q.notion)) problems.Add("texte manquant : " + where);
+                if (q.answers == null || q.answers.Length != 4) { problems.Add("il faut 4 réponses : " + where); continue; }
+                var distinct = new HashSet<string>();
+                foreach (var a in q.answers)
+                {
+                    if (string.IsNullOrWhiteSpace(a)) problems.Add("réponse vide : " + where);
+                    else if (a.Length > 26) problems.Add($"réponse trop longue pour une bulle (« {a} ») : " + where);
+                    distinct.Add(a);
+                }
+                if (distinct.Count != 4) problems.Add("deux réponses identiques : " + where);
+            }
+            for (int level = 1; level <= GeoProgress.LevelCount; level++)
+                foreach (bool intermediate in new[] { false, true })
+                {
+                    var pool = Pool(level, intermediate);
+                    for (int d = 1; d <= 3; d++)
+                        if (pool.FindAll(q => q.Difficulty == d).Count < 2)
+                            problems.Add($"niveau {level} {(intermediate ? "intermédiaire" : "débutant")} : moins de 2 questions de difficulté {d}");
+                }
+            return problems;
+        }
+
+        /// <summary>Nombre de questions d'un niveau et d'un profil dans la banque.</summary>
+        public static int PoolSize(int level, bool intermediate) => Pool(level, intermediate).Count;
+
+        /// <summary>Questions de secours, si le fichier questions.json manque.</summary>
         public static readonly Dictionary<int, Question[]> Levels = new Dictionary<int, Question[]>
         {
             [1] = new[]
@@ -194,15 +354,41 @@ namespace GeoLab
         /// <summary>Meilleur nombre de points au défi, 0 s'il n'a jamais été joué.</summary>
         public static int BestPoints(int level, bool intermediate) => PlayerPrefs.GetInt(Key(intermediate, "Record" + level), 0);
 
+        /// <summary>Meilleur nombre d'étoiles (0 à 3) au défi.</summary>
+        public static int BestStars(int level, bool intermediate) => PlayerPrefs.GetInt(Key(intermediate, "Etoiles" + level), 0);
+
+        /// <summary>Total des étoiles d'un profil (12 au maximum).</summary>
+        public static int TotalStars(bool intermediate)
+        {
+            int total = 0;
+            for (int level = 1; level <= LevelCount; level++) total += BestStars(level, intermediate);
+            return total;
+        }
+
+        /// <summary>Vrai si les 4 défis d'un profil sont réussis.</summary>
+        public static bool AllPassed(bool intermediate)
+        {
+            for (int level = 1; level <= LevelCount; level++) if (!IsPassed(level, intermediate)) return false;
+            return true;
+        }
+
         /// <summary>Enregistre une partie. Renvoie vrai si c'est un nouveau record de points.</summary>
-        public static bool Record(int level, bool intermediate, int score, int total, int points)
+        public static bool Record(int level, bool intermediate, int score, int total, int points, int stars = 0)
         {
             if (score > BestScore(level, intermediate)) PlayerPrefs.SetInt(Key(intermediate, "Meilleur" + level), score);
             if (score == total) PlayerPrefs.SetInt(Key(intermediate, "Reussi" + level), 1);
+            if (stars > BestStars(level, intermediate)) PlayerPrefs.SetInt(Key(intermediate, "Etoiles" + level), stars);
             bool record = points > BestPoints(level, intermediate);
             if (record) PlayerPrefs.SetInt(Key(intermediate, "Record" + level), points);
             PlayerPrefs.Save();
             return record;
+        }
+
+        /// <summary>Le tutoriel ne s'affiche tout seul qu'au premier lancement.</summary>
+        public static bool TutorialSeen
+        {
+            get => PlayerPrefs.GetInt("GeoLab.TutorielVu", 0) == 1;
+            set { PlayerPrefs.SetInt("GeoLab.TutorielVu", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
         public static void Reset(bool intermediate)
@@ -212,6 +398,7 @@ namespace GeoLab
                 PlayerPrefs.DeleteKey(Key(intermediate, "Reussi" + level));
                 PlayerPrefs.DeleteKey(Key(intermediate, "Meilleur" + level));
                 PlayerPrefs.DeleteKey(Key(intermediate, "Record" + level));
+                PlayerPrefs.DeleteKey(Key(intermediate, "Etoiles" + level));
             }
             PlayerPrefs.Save();
         }

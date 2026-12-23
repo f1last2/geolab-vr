@@ -1,22 +1,37 @@
-=== Test automatique GeoLab : mode ordinateur, écran 1644 x 822 ===
+=== Test automatique GeoLab : mode ordinateur, écran 1461 x 822 ===
+RÉUSSI  La banque de questions (questions.json) est valide
+RÉUSSI  Niveau 1 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 2 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 3 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 4 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Chaque question a une figure 3D (34 figures)
+RÉUSSI  Un tirage donne 2 questions faciles, 2 moyennes, 2 difficiles (1,1,2,2,3,3)
 RÉUSSI  Le démarrage mène à la connexion
 RÉUSSI  Se connecter mène au choix du profil
-RÉUSSI  Débutant mène au choix du niveau
+RÉUSSI  Premier lancement : le tutoriel s'affiche
+RÉUSSI  « C'est parti ! » ferme le tutoriel et ouvre le choix des niveaux
 RÉUSSI  Le niveau 2 est verrouillé au départ
 RÉUSSI  Toucher un niveau verrouillé affiche un message et ne l'ouvre pas
 RÉUSSI  Le niveau 1 s'ouvre
 RÉUSSI  Le texte du bouton doré « LANCER LE DÉFI » est foncé, donc lisible (0.08)
 RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
+RÉUSSI  Défi 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  « Écouter » lit la question et ses réponses (« Combien de côtés a ce polygone ? Les réponses : 3 ; 5 ; 6 ; … »)
 RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
+RÉUSSI  Pause : les bulles sont cachées et le jeu est arrêté
+RÉUSSI  « Reprendre » : les bulles reviennent et le jeu repart
 RÉUSSI  Défi 1, question 2 : réponse juste bien comptée
+RÉUSSI  Indice : deux mauvaises réponses s'effacent, la bonne reste, un seul indice par question
 RÉUSSI  Défi 1, question 3 : réponse juste bien comptée
+RÉUSSI  Avec l'indice, la bonne réponse rapporte 50 points de moins (143 points)
 RÉUSSI  Défi 1, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Défi 1 : résultat réussi (6/6, 1166 points)
 
-=== TERMINÉ : 38 vérifications réussies, 0 échec(s), 13 captures ===
+=== TERMINÉ : 60 vérifications réussies, 0 échec(s), 18 captures ===

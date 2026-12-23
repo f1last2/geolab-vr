@@ -1,7 +1,7 @@
 # Les défis de fin de niveau
 
 Chaque niveau se termine par un **mini-jeu** : on joue, et chaque tir répond à une question de géométrie.
-Il faut **6 / 6 (100 %)** pour débloquer le niveau suivant.
+Il faut **6 / 6 (100 %)** pour débloquer le niveau suivant. Les questions sont tirées au hasard dans une banque de 84 questions : 2 faciles, 2 moyennes et 2 difficiles.
 
 ![Le mini-jeu Carrousel, au niveau 3](images/jeu-carrousel.jpg)
 
@@ -9,7 +9,7 @@ Il faut **6 / 6 (100 %)** pour débloquer le niveau suivant.
 
 1. **Intro** : le nom du mini-jeu, sa règle et la façon de jouer (doigt, souris ou laser). Bouton **JOUER**.
 2. **3, 2, 1, GO !**
-3. **6 questions**, de la plus facile à la plus difficile. La figure de la question tourne sur le socle ; les 4 réponses sont des bulles qui bougent selon le mini-jeu.
+3. **6 questions** tirées au hasard, de la plus facile à la plus difficile. La figure de la question tourne sur le socle ; les 4 réponses sont des bulles qui bougent selon le mini-jeu.
 4. On **tire** sur une bulle : un projectile doré part du joueur. Bonne réponse : la bulle explose en étincelles, les points s'envolent, la figure fait deux tours. Mauvaise : la bulle devient rouge et tremble, la bonne s'allume en vert. Une explication s'affiche dans les deux cas.
 5. **Résultat** : étoiles, points, record. À 100 % : « Mission réussie », confettis, niveau suivant débloqué. Sinon : « Mission à refaire », notions à revoir, bouton « Reprendre le niveau ».
 
@@ -22,7 +22,7 @@ Il faut **6 / 6 (100 %)** pour débloquer le niveau suivant.
 | 3 | **CARROUSEL** | Les bulles tournent en manège autour d'un anneau lumineux. |
 | 4 | **PLUIE DE MÉTÉORES** | Les météores arrivent du fond par rangées de deux, passent près du joueur puis repartent. |
 
-Les bulles vont plus vite pour les questions **difficiles** (×1,35) que pour les faciles (×0,75), et encore un peu plus vite au profil **intermédiaire** (×1,25). Elles s'arrêtent dès qu'on a tiré, pour qu'on voie bien la réponse.
+Les bulles vont plus vite pour les questions **difficiles** (×1,35) que pour les faciles (×0,75), et encore un peu plus vite au profil **intermédiaire** (×1,25). Le réglage « Vitesse des cibles » multiplie encore par 0,7 (lente) ou 1,3 (rapide). Elles s'arrêtent dès qu'on a tiré, pour qu'on voie bien la réponse.
 
 ## Points et récompenses
 
@@ -37,50 +37,30 @@ Les bulles vont plus vite pour les questions **difficiles** (×1,35) que pour le
 
 Sur ordinateur, les touches **1 à 4** tirent sur une bulle (son numéro est écrit dessus) et **Entrée** passe à la suite.
 
+## Aide, pause et entraînement
+
+| Fonction | Règle |
+|---|---|
+| **Indice** | Une fois par question : deux mauvaises réponses s'effacent. La bonne réponse rapporte alors 50 points de moins. Touche **H** sur ordinateur |
+| **Pause** | Bouton PAUSE en haut à gauche, touche **Échap** ou bouton retour du téléphone. Les bulles et la question sont cachées et le chrono est arrêté. Menu : Reprendre, Recommencer (nouveau tirage), Quitter. Le défi se met aussi en pause si le téléphone passe en arrière-plan ou si on enlève le casque |
+| **Écouter** | Bouton en haut à droite : la question et les réponses sont lues à voix haute (téléphone Android) |
+| **Entraînement** | Sur la page du niveau : le même mini-jeu, 6 questions au hasard. Rien n'est enregistré (ni progression, ni record, ni étoiles) |
+
+## Trophées
+
+| Trophée | Comment le gagner |
+|---|---|
+| Premier défi | Réussir un défi à 100 % |
+| 3 étoiles | Gagner 3 étoiles à un défi |
+| Sans indice | Réussir un défi sans utiliser d'indice |
+| 1000 points | Marquer 1000 points en un seul défi |
+| Explorateur | Étudier un thème dans chacun des 4 niveaux |
+| Sportif | Faire 5 entraînements |
+| Plieur | Déplier le patron d'un solide |
+| Champion | Réussir les 4 défis d'un profil |
+
+La page **Mes trophées** montre aussi les étoiles de chaque niveau pour les deux profils. Les trophées restent même si on efface la progression.
+
 ## Les questions
 
-La bonne réponse est écrite en premier dans `GeoQuiz.cs` ; le jeu mélange les bulles à chaque partie.
-
-### Niveau 1 : TIR FORAIN
-
-| # | Difficulté | Figure | Question | Bonne réponse | Pièges |
-|---|---|---|---|---|---|
-| 1 | Facile | Le triangle | Combien de côtés a ce polygone ? | **3** | 4 · 5 · 6 |
-| 2 | Facile | La droite | Cette ligne passe par deux points et continue sans fin des deux côtés. Comment s'appelle-t-elle ? | **Une droite** | Un segment · Une demi-droite · Un cercle |
-| 3 | Moyen | Les droites parallèles | Ces deux droites gardent toujours le même écart et ne se croisent jamais. Elles sont… | **parallèles** | sécantes · perpendiculaires · confondues |
-| 4 | Moyen | L'hexagone | Combien de sommets a cet hexagone ? | **6** | 5 · 7 · 8 |
-| 5 | Difficile | Les droites perpendiculaires | Deux droites perpendiculaires se croisent en formant un angle de combien de degrés ? | **90°** | 45° · 60° · 180° |
-| 6 | Difficile | Le cercle | Le rayon de ce cercle mesure 3 cm. Combien mesure son diamètre ? | **6 cm** | 3 cm · 9 cm · 1,5 cm |
-
-### Niveau 2 : PLUIE DE BULLES
-
-| # | Difficulté | Figure | Question | Bonne réponse | Pièges |
-|---|---|---|---|---|---|
-| 1 | Facile | Le cube | Combien de faces a ce cube ? | **6** | 4 · 8 · 12 |
-| 2 | Facile | La sphère | Quel solide a la forme d'un ballon ? | **La sphère** | Le cube · Le pavé droit · Le cône |
-| 3 | Moyen | Le losange | Quelle phrase est vraie pour un losange ? | **4 côtés de même longueur** | 3 côtés seulement · Aucun côté parallèle · 4 côtés tous différents |
-| 4 | Moyen | Le trapèze | Qu'a toujours un trapèze ? | **Deux côtés parallèles** | 4 angles droits · 4 côtés de même longueur · 5 côtés |
-| 5 | Difficile | Le périmètre | Ce rectangle mesure 4 cm sur 2 cm. Quel est son périmètre ? | **12 cm** | 8 cm · 6 cm · 16 cm |
-| 6 | Difficile | Le pavé droit | Combien d'arêtes a ce pavé droit ? | **12** | 6 · 8 · 10 |
-
-### Niveau 3 : CARROUSEL
-
-| # | Difficulté | Figure | Question | Bonne réponse | Pièges |
-|---|---|---|---|---|---|
-| 1 | Facile | Le cône | Quel solide ressemble à un cornet de glace ? | **Le cône** | Le cylindre · La pyramide · Le prisme |
-| 2 | Facile | Le cylindre | Combien de bases a ce cylindre ? | **2** | 1 · 0 · 3 |
-| 3 | Moyen | L'angle | Cet angle mesure 60°. Comment est-il ? | **Aigu (moins de 90°)** | Droit (90°) · Obtus (plus de 90°) · Plat (180°) |
-| 4 | Moyen | L'aire du rectangle | Ce rectangle est couvert de 4 × 3 carreaux de 1 cm de côté. Quelle est son aire ? | **12 cm²** | 12 cm · 14 cm² · 7 cm² |
-| 5 | Difficile | La pyramide | Combien de faces a cette pyramide à base carrée ? | **5** | 4 · 6 · 8 |
-| 6 | Difficile | L'aire du triangle | Un triangle a une base de 6 cm et une hauteur de 4 cm. Quelle est son aire ? | **12 cm²** | 24 cm² · 10 cm² · 20 cm² |
-
-### Niveau 4 : PLUIE DE MÉTÉORES
-
-| # | Difficulté | Figure | Question | Bonne réponse | Pièges |
-|---|---|---|---|---|---|
-| 1 | Facile | La symétrie axiale | Dans une symétrie axiale, la figure se reflète comme… | **dans un miroir** | en tournant · en grandissant · en rétrécissant |
-| 2 | Facile | Les axes du carré | Combien d'axes de symétrie a un carré ? | **4** | 2 · 1 · 8 |
-| 3 | Moyen | Le volume du cube | Ce cube est fait de 3 × 3 × 3 petits cubes de 1 cm³. Quel est son volume ? | **27 cm³** | 9 cm³ · 18 cm³ · 27 cm² |
-| 4 | Moyen | Le volume du pavé | Ce pavé mesure 4 cm de long, 2 cm de large et 2 cm de haut. Quel est son volume ? | **16 cm³** | 8 cm³ · 32 cm³ · 10 cm³ |
-| 5 | Difficile | La symétrie centrale | Le point A est à 3 cm du centre O. Son image A' par la symétrie de centre O est à quelle distance de A ? | **6 cm** | 3 cm · 1,5 cm · 9 cm |
-| 6 | Difficile | Le volume du cylindre | Un cylindre a un rayon de 2 cm et une hauteur de 5 cm. Quel est son volume ? (prends π = 3,14) | **62,8 cm³** | 31,4 cm³ · 20 cm³ · 125,6 cm³ |
+Les 84 questions (48 débutant, 36 intermédiaire) sont dans `Assets/GeoLab/Resources/GeoLab/questions.json`. Chaque défi en tire 6 au hasard : voir **[la banque de questions](QUESTIONS.md)** pour la liste complète et la façon de les modifier.

@@ -131,6 +131,7 @@ namespace GeoLab
 
         public static void Play(AudioClip clip, float volume = 0.6f)
         {
+            if (!GeoSettings.Sound) return;
             if (s_Source == null)
             {
                 var go = new GameObject("Sons de l'interface");

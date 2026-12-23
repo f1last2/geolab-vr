@@ -85,9 +85,17 @@ namespace GeoLab
             renderer.SetPropertyBlock(block);
         }
 
+        NetFigure m_Net;
+        bool m_FacePlayer;
+
+        /// <summary>Patron affiché à la place du solide (null sinon).</summary>
+        public NetFigure Net => m_Net;
+
         public void Show(string id, bool intermediate)
         {
             if (m_Figure != null) Destroy(m_Figure);
+            m_Net = null;
+            m_FacePlayer = false;
             m_Socle.gameObject.SetActive(true);
             m_Holder.gameObject.SetActive(true);
             m_Holder.SetPositionAndRotation(home, m_HomeRotation);
@@ -106,6 +114,26 @@ namespace GeoLab
             GeoAudio.Play(GeoAudio.Show, 0.5f);
         }
 
+        /// <summary>Remplace le solide par son patron, encore replié (il ressemble au solide).</summary>
+        public void ShowNet(string id)
+        {
+            if (m_Figure != null) Destroy(m_Figure);
+            m_Net = NetFigure.Build(id);
+            m_Figure = m_Net.gameObject;
+            m_Figure.transform.SetParent(m_Holder, false);
+            m_Collider.center = Vector3.zero;
+            m_Collider.size = new Vector3(0.5f, 0.5f, 0.4f);
+        }
+
+        /// <summary>Déplie (true) ou replie (false) le patron. À plat, il se tourne vers le joueur et ne tourne plus.</summary>
+        public void Unfold(bool flat)
+        {
+            if (m_Net == null) return;
+            m_Net.SetFlat(flat);
+            m_FacePlayer = flat;
+            if (flat && !m_Grab.isSelected) ReturnHome();
+        }
+
         float m_CelebrateUntil;
 
         /// <summary>Bonne réponse au défi : la figure fait deux tours rapides.</summary>
@@ -114,6 +142,8 @@ namespace GeoLab
         public void Clear()
         {
             if (m_Figure != null) Destroy(m_Figure);
+            m_Net = null;
+            m_FacePlayer = false;
             m_Holder.gameObject.SetActive(false);
             m_Socle.gameObject.SetActive(false);
         }
@@ -163,6 +193,13 @@ namespace GeoLab
             if (!m_Holder.gameObject.activeSelf) return;
             if (GeoApp.Desktop) MouseRotate();
             if (m_Grab.isSelected || m_Dragging || m_Returning) return;
+            if (m_FacePlayer)
+            {
+                // Patron à plat : face au joueur, pour bien voir toutes les faces.
+                m_HomeRotation = Quaternion.Slerp(m_HomeRotation, Quaternion.identity, 1f - Mathf.Exp(-5f * Time.deltaTime));
+                m_Holder.rotation = m_HomeRotation;
+                return;
+            }
             if (Time.time < m_CelebrateUntil) m_HomeRotation = Quaternion.AngleAxis(900f * Time.deltaTime, Vector3.up) * m_HomeRotation;
             if (AutoSpin) m_HomeRotation = Quaternion.AngleAxis(25f * Time.deltaTime, Vector3.up) * m_HomeRotation;
             m_Holder.rotation = m_HomeRotation;

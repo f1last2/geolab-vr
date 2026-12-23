@@ -26,6 +26,8 @@ using UnityEngine.XR.OpenXR;
 public static class GeoLabSetup
 {
     const string Report = "Logs/geolab.txt";
+    /// <summary>Version affichée de l'application (Android : versionName).</summary>
+    const string AppVersion = "1.4";
     const string ScenePath = "Assets/GeoLab/Scenes/GeoLab.unity";
     const string ResourceFolder = "Assets/GeoLab/Resources/GeoLab";
 
@@ -96,7 +98,7 @@ public static class GeoLabSetup
         PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan });
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-        PlayerSettings.bundleVersion = "1.0";
+        PlayerSettings.bundleVersion = AppVersion;
         // Un seul système d'entrée : l'Input System (Android déconseille d'utiliser les deux).
         var player = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
         var handler = player.FindProperty("activeInputHandler");
@@ -258,6 +260,7 @@ public static class GeoLabSetup
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
             EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
         PlayerSettings.Android.bundleVersionCode++;
+        PlayerSettings.bundleVersion = AppVersion;
         EditorUserBuildSettings.buildAppBundle = false;
         AssetDatabase.SaveAssets();
         EditorApplication.delayCall += () =>
@@ -279,7 +282,7 @@ public static class GeoLabSetup
     {
         foreach (bool intermediate in new[] { false, true })
             for (int level = 1; level < GeoProgress.LevelCount; level++)
-                GeoProgress.Record(level, intermediate, GeoQuiz.Levels[level].Length, GeoQuiz.Levels[level].Length, 0);
+                GeoProgress.Record(level, intermediate, GeoQuiz.QuestionCount, GeoQuiz.QuestionCount, 0, 2);
         File.WriteAllText(Report, "Tests : niveaux 1 à 3 marqués réussis, tous les niveaux sont ouverts.");
     }
 
@@ -371,6 +374,7 @@ public static class GeoLabSetup
                 if (manager != null) XRPackageMetadataStore.RemoveLoader(manager, "UnityEngine.XR.OpenXR.OpenXRLoader", BuildTargetGroup.Android);
                 if (general != null) general.InitManagerOnStart = false;
                 PlayerSettings.Android.bundleVersionCode++;
+                PlayerSettings.bundleVersion = AppVersion;
                 EditorUserBuildSettings.buildAppBundle = false;
                 AssetDatabase.SaveAssets();
 

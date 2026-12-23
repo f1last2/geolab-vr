@@ -1,64 +1,104 @@
 === Test automatique GeoLab : mode téléphone, écran 1461 x 822 ===
+RÉUSSI  La banque de questions (questions.json) est valide
+RÉUSSI  Niveau 1 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 2 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 3 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 4 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Chaque question a une figure 3D (34 figures)
+RÉUSSI  Un tirage donne 2 questions faciles, 2 moyennes, 2 difficiles (1,1,2,2,3,3)
 RÉUSSI  Le démarrage mène à la connexion
 RÉUSSI  Se connecter mène au choix du profil
-RÉUSSI  Débutant mène au choix du niveau
+RÉUSSI  Premier lancement : le tutoriel s'affiche
+RÉUSSI  « C'est parti ! » ferme le tutoriel et ouvre le choix des niveaux
 RÉUSSI  Préparation : le niveau 2 est ouvert avant l'effacement
 RÉUSSI  Premier toucher sur « Effacer » : demande de confirmation
 RÉUSSI  Deuxième toucher : progression effacée
+RÉUSSI  Le tutoriel ne revient pas au deuxième passage
+RÉUSSI  La page « Réglages » s'ouvre
+RÉUSSI  Vitesse des cibles : NORMALE devient RAPIDE
+RÉUSSI  Vitesse des cibles : RAPIDE devient LENTE
+RÉUSSI  Vitesse des cibles : retour à NORMALE
+RÉUSSI  La musique de fond joue
+RÉUSSI  « Musique : NON » arrête la musique
+RÉUSSI  « Musique : OUI » la relance
+RÉUSSI  « Sons : NON » coupe les sons
+RÉUSSI  « Sons : OUI » les remet
+RÉUSSI  « Lecture à voix haute : OUI »
+RÉUSSI  « Lecture à voix haute : NON »
+RÉUSSI  « Vibrations : NON »
+RÉUSSI  « Vibrations : OUI »
+RÉUSSI  Retour des réglages au choix des niveaux
 RÉUSSI  Le niveau 2 est verrouillé au départ
 RÉUSSI  Toucher un niveau verrouillé affiche un message et ne l'ouvre pas
 RÉUSSI  Le niveau 1 s'ouvre
 RÉUSSI  Le texte du bouton doré « LANCER LE DÉFI » est foncé, donc lisible (0.08)
 RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
+RÉUSSI  Défi 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  « Écouter » lit la question et ses réponses (« Une ligne qui relie deux points et s'arrête à chaque bout s'… »)
 RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
+RÉUSSI  Pause : les bulles sont cachées et le jeu est arrêté
+RÉUSSI  « Reprendre » : les bulles reviennent et le jeu repart
 RÉUSSI  Défi 1, question 2 : réponse juste bien comptée
+RÉUSSI  Indice : deux mauvaises réponses s'effacent, la bonne reste, un seul indice par question
 RÉUSSI  Défi 1, question 3 : réponse juste bien comptée
+RÉUSSI  Avec l'indice, la bonne réponse rapporte 50 points de moins (142 points)
 RÉUSSI  Défi 1, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Défi 1 : résultat réussi (6/6, 1165 points)
 RÉUSSI  Réussir le défi 1 débloque le niveau 2
+RÉUSSI  Trophée « Premier défi » gagné (et pas « Sans indice », car un indice a servi)
+RÉUSSI  Le résultat annonce le nouveau trophée
 RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
 RÉUSSI  « Niveau suivant » ouvre le niveau 2
 RÉUSSI  Défi 2 : l'intro du mini-jeu « PLUIE DE BULLES » s'affiche
+RÉUSSI  Défi 2 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 2 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne se cachent pas entre elles
 RÉUSSI  Défi 2, question 1 : réponse fausse bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Défi 2, question 2 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 2 : résultat raté (5/6, 974 points)
+RÉUSSI  Défi 2 : résultat raté (5/6, 972 points)
 RÉUSSI  Une erreur au défi 2 laisse le niveau 3 verrouillé
 RÉUSSI  Le bouton du résultat dit « REPRENDRE LE NIVEAU » (il dit « REPRENDRE LE NIVEAU »)
 RÉUSSI  « Reprendre le niveau » ramène au niveau 2
 RÉUSSI  Défi 2 : l'intro du mini-jeu « PLUIE DE BULLES » s'affiche
+RÉUSSI  Défi 2 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 2 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 2 (PLUIE DE BULLES), question 1 : les bulles ne se cachent pas entre elles
 RÉUSSI  Défi 2, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Défi 2, question 2 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 2 : résultat réussi (6/6, 1219 points)
+RÉUSSI  Défi 2 : résultat réussi (6/6, 1217 points)
+RÉUSSI  Deuxième partie du défi 2 : de nouvelles questions sont tirées (6 sur 6 changent)
 RÉUSSI  Réussir le défi 2 débloque le niveau 3
+RÉUSSI  Trophée « Sans indice » gagné au défi 2
 RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
 RÉUSSI  Défi 3 : l'intro du mini-jeu « CARROUSEL » s'affiche
+RÉUSSI  Défi 3 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 3 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 3 (CARROUSEL), question 1 : les bulles ne se cachent pas entre elles
 RÉUSSI  Défi 3, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Défi 3, question 2 : réponse juste bien comptée
 RÉUSSI  Défi 3, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 3, question 4 : réponse juste bien comptée
@@ -68,36 +108,88 @@ RÉUSSI  Défi 3 : résultat réussi (6/6, 1221 points)
 RÉUSSI  Réussir le défi 3 débloque le niveau 4
 RÉUSSI  Le bouton du résultat dit « NIVEAU SUIVANT » (il dit « NIVEAU SUIVANT »)
 RÉUSSI  Défi 4 : l'intro du mini-jeu « PLUIE DE MÉTÉORES » s'affiche
+RÉUSSI  Défi 4 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
 RÉUSSI  Défi 4 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 4 (PLUIE DE MÉTÉORES), question 1 : les bulles ne se cachent pas entre elles
 RÉUSSI  Défi 4, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Défi 4, question 2 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 4 : résultat réussi (6/6, 1220 points)
+RÉUSSI  Défi 4 : résultat réussi (6/6, 1221 points)
 RÉUSSI  Le défi 4 annonce la fin de GeoLab
+RÉUSSI  Trophée « Champion » gagné après les 4 défis
 RÉUSSI  Le bouton du résultat dit « RETOUR AUX NIVEAUX » (il dit « RETOUR AUX NIVEAUX »)
 RÉUSSI  Retour au choix des niveaux
+RÉUSSI  Entraînement 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
+RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,1,1,2,2,3)
+RÉUSSI  Entraînement 1 : le jeu démarre après « 3, 2, 1, GO »
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
+RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
+RÉUSSI  Entraînement 1, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
+RÉUSSI  Entraînement 1, question 2 : réponse fausse bien comptée
+RÉUSSI  Entraînement 1, question 3 : réponse juste bien comptée
+RÉUSSI  Entraînement 1, question 4 : réponse juste bien comptée
+RÉUSSI  Entraînement 1, question 5 : réponse juste bien comptée
+RÉUSSI  Entraînement 1, question 6 : réponse juste bien comptée
+RÉUSSI  Entraînement 1 : résultat raté (5/6, 875 points)
+RÉUSSI  L'entraînement ne change ni le record, ni les étoiles, ni la progression
+RÉUSSI  L'entraînement est compté (trophée « Sportif » à 5)
+RÉUSSI  Le résultat de l'entraînement propose « REJOUER »
+RÉUSSI  « Retour au niveau » après l'entraînement
+RÉUSSI  « Écouter » lit la leçon (« Le segment. Un segment relie deux points A et B. Il a un déb… »)
+RÉUSSI  Pas de bouton « Déplier » pour une figure plane
 RÉUSSI  Le panneau d'étude revient aux thèmes
+RÉUSSI  Étude du solide « cube » : le bouton « Déplier le patron » est là
+RÉUSSI  Patron du cube déplié à plat : 6 faces (attendu 6)
+RÉUSSI  Le bouton devient « Replier le solide »
+RÉUSSI  Patron du cube : entier à l'écran, à droite du panneau
+RÉUSSI  Trophée « Plieur » gagné
+RÉUSSI  Le patron du cube se replie en solide
+RÉUSSI  Étude du solide « pave » : le bouton « Déplier le patron » est là
+RÉUSSI  Patron du pave déplié à plat : 6 faces (attendu 6)
+RÉUSSI  Le bouton devient « Replier le solide »
+RÉUSSI  Patron du pave : entier à l'écran, à droite du panneau
+RÉUSSI  Le patron du pave se replie en solide
+RÉUSSI  Étude du solide « pyramide » : le bouton « Déplier le patron » est là
+RÉUSSI  Patron du pyramide déplié à plat : 5 faces (attendu 5)
+RÉUSSI  Le bouton devient « Replier le solide »
+RÉUSSI  Patron du pyramide : entier à l'écran, à droite du panneau
+RÉUSSI  Le patron du pyramide se replie en solide
+RÉUSSI  Étude du solide « prisme » : le bouton « Déplier le patron » est là
+RÉUSSI  Patron du prisme déplié à plat : 5 faces (attendu 5)
+RÉUSSI  Le bouton devient « Replier le solide »
+RÉUSSI  Patron du prisme : entier à l'écran, à droite du panneau
+RÉUSSI  Le patron du prisme se replie en solide
+RÉUSSI  « Explorateur » pas encore gagné (niveau 4 pas étudié)
+RÉUSSI  Trophée « Explorateur » gagné après un thème dans chaque niveau
+RÉUSSI  La page « Mes trophées » s'ouvre
+RÉUSSI  Les trophées gagnés sont en couleur, les autres en gris
+RÉUSSI  Retour des trophées au choix des niveaux
 RÉUSSI  « Quitter le défi » ramène au niveau
 RÉUSSI  Retour au choix du profil
 RÉUSSI  Le profil intermédiaire a sa propre progression (niveau 2 fermé)
 RÉUSSI  Défi 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
-RÉUSSI  Intermédiaire : l'intro annonce des cibles plus rapides
+RÉUSSI  Défi 1 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
+RÉUSSI  Intermédiaire : l'intro annonce des questions plus dures et des cibles plus rapides
 RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
 RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
+RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Défi 1, question 2 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 1, question 6 : réponse juste bien comptée
 RÉUSSI  Défi 1 : résultat réussi (6/6, 1221 points)
+RÉUSSI  Intermédiaire : les questions viennent de la banque intermédiaire (plus dures)
 
-=== TERMINÉ : 207 vérifications réussies, 0 échec(s), 57 captures ===
+=== TERMINÉ : 361 vérifications réussies, 0 échec(s), 78 captures ===

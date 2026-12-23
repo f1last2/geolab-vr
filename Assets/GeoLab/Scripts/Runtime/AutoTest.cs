@@ -46,7 +46,14 @@ namespace GeoLab
             Note($"=== Test automatique GeoLab : mode {mode}, écran {Screen.width} x {Screen.height} ===");
             GeoProgress.Reset(false);
             GeoProgress.Reset(true);
+            GeoTrophies.ResetAll();
+            GeoSettings.ResetDefaults();
+            GeoProgress.TutorialSeen = false;
+            GeoQuiz.ForgetHistory();
+            m_Study = FindAnyObjectByType<StudyPanel>();
+            m_Viewer = FindAnyObjectByType<FigureViewer>();
 
+            TestBank();
             yield return Shot("demarrage");
             yield return Click("Passer");
             Check(Active("Connexion"), "Le démarrage mène à la connexion");
@@ -55,32 +62,44 @@ namespace GeoLab
             Check(Active("Type"), "Se connecter mène au choix du profil");
             yield return Shot("profil");
             yield return Click("Bouton DÉBUTANT");
-            Check(Active("Niveaux"), "Débutant mène au choix du niveau");
+            yield return TestTutorial();
 
-            if (!m_Short) yield return TestReset();
+            if (!m_Short)
+            {
+                yield return TestReset();
+                Check(Active("Niveaux") && !GeoApp.TutorialVisible, "Le tutoriel ne revient pas au deuxième passage");
+                yield return TestSettings();
+            }
             yield return Shot("niveaux-verrouilles");
             Check(!GeoProgress.IsUnlocked(2, false), "Le niveau 2 est verrouillé au départ");
             yield return Click("Bouton NIVEAU 2");
             Check(Active("Niveaux") && GeoApp.LastToast.Contains("verrouillé"), "Toucher un niveau verrouillé affiche un message et ne l'ouvre pas");
 
-            // Niveau 1 : tout juste.
+            // Niveau 1 : tout juste, avec la voix, une pause et un indice.
             yield return Click("Bouton NIVEAU 1");
             Check(Active("Niveau choisi"), "Le niveau 1 s'ouvre");
             CheckDarkLabel("Bouton LANCER LE DÉFI");
             yield return Shot("niveau1");
-            yield return PlayChallenge(1, AllRight, "niveau1");
+            yield return PlayChallenge(1, AllRight, "niveau1", listenAt: 0, pauseAt: 1, hintAt: 2);
             if (m_Short) { yield return Finish(); yield break; }
             Check(GeoProgress.IsUnlocked(2, false), "Réussir le défi 1 débloque le niveau 2");
+            Check(GeoTrophies.Has("premier") && !GeoTrophies.Has("sansindice"), "Trophée « Premier défi » gagné (et pas « Sans indice », car un indice a servi)");
+            Check(m_Quiz.BadgeText.Contains("PREMIER DÉFI"), "Le résultat annonce le nouveau trophée");
             yield return ClickResult("NIVEAU SUIVANT");
             Check(Active("Niveau choisi"), "« Niveau suivant » ouvre le niveau 2");
 
-            // Niveau 2 : une erreur, puis on recommence.
+            // Niveau 2 : une erreur, puis on recommence avec d'autres questions.
             yield return PlayChallenge(2, new[] { false, true, true, true, true, true }, "niveau2-rate");
+            var first = new List<string>(m_LastQuestions);
             Check(!GeoProgress.IsUnlocked(3, false), "Une erreur au défi 2 laisse le niveau 3 verrouillé");
             yield return ClickResult("REPRENDRE LE NIVEAU");
             Check(Active("Niveau choisi"), "« Reprendre le niveau » ramène au niveau 2");
             yield return PlayChallenge(2, AllRight, "niveau2");
+            int changed = 0;
+            foreach (var text in m_LastQuestions) if (!first.Contains(text)) changed++;
+            Check(changed >= 4, $"Deuxième partie du défi 2 : de nouvelles questions sont tirées ({changed} sur 6 changent)");
             Check(GeoProgress.IsUnlocked(3, false), "Réussir le défi 2 débloque le niveau 3");
+            Check(GeoTrophies.Has("sansindice"), "Trophée « Sans indice » gagné au défi 2");
             yield return ClickResult("NIVEAU SUIVANT");
 
             yield return PlayChallenge(3, AllRight, "niveau3");
@@ -89,24 +108,41 @@ namespace GeoLab
 
             yield return PlayChallenge(4, AllRight, "niveau4");
             Check(m_Quiz.ResultMessage.Contains("tous les défis"), "Le défi 4 annonce la fin de GeoLab");
+            Check(GeoTrophies.Has("champion"), "Trophée « Champion » gagné après les 4 défis");
             yield return ClickResult("RETOUR AUX NIVEAUX");
             Check(Active("Niveaux"), "Retour au choix des niveaux");
             yield return Shot("niveaux-tous-reussis");
 
-            // Étude d'une figure, puis retour.
+            // Entraînement : on joue, rien n'est enregistré.
             yield return Click("Bouton NIVEAU 1");
-            yield return Click("Bouton LIGNES");
-            yield return new WaitForSeconds(1f);
-            yield return Shot("etude-lignes");
-            yield return Click("Lien RETOUR AUX THÈMES");
-            Check(Active("Niveau choisi"), "Le panneau d'étude revient aux thèmes");
+            int record = GeoProgress.BestPoints(1, false), stars = GeoProgress.BestStars(1, false);
+            yield return PlayChallenge(1, new[] { true, false, true, true, true, true }, "entrainement", practice: true);
+            Check(GeoProgress.BestPoints(1, false) == record && GeoProgress.BestStars(1, false) == stars && GeoProgress.IsPassed(1, false),
+                "L'entraînement ne change ni le record, ni les étoiles, ni la progression");
+            Check(GeoTrophies.PracticeCount == 1, "L'entraînement est compté (trophée « Sportif » à 5)");
+            Check(m_Quiz.PrimaryText == "REJOUER", "Le résultat de l'entraînement propose « REJOUER »");
+            yield return Click("Bouton RETOUR AUX NIVEAUX");
+            Check(Active("Niveau choisi"), "« Retour au niveau » après l'entraînement");
+
+            yield return TestStudy();
+
+            // Trophées.
+            yield return Click("Lien RETOUR");
+            yield return Click("Bouton MES TROPHÉES");
+            Check(Active("Trophées"), "La page « Mes trophées » s'ouvre");
+            Check(Active("Trophée gagné premier") && Active("Trophée gagné plieur") && Active("Trophée gagné explorateur") && Active("Trophée à gagner sportif"),
+                "Les trophées gagnés sont en couleur, les autres en gris");
+            yield return Shot("trophees");
+            yield return Click("Lien RETOUR");
+            Check(Active("Niveaux"), "Retour des trophées au choix des niveaux");
 
             // Quitter un défi pendant l'intro.
+            yield return Click("Bouton NIVEAU 1");
             yield return Click("Bouton LANCER LE DÉFI");
             yield return Click("Lien QUITTER LE DÉFI");
             Check(Active("Niveau choisi") && !m_Quiz.IntroVisible, "« Quitter le défi » ramène au niveau");
 
-            // Profil intermédiaire : progression séparée, cibles plus rapides.
+            // Profil intermédiaire : progression séparée, questions plus dures, cibles plus rapides.
             yield return Click("Lien RETOUR");
             yield return Click("Lien RETOUR");
             Check(Active("Type"), "Retour au choix du profil");
@@ -115,9 +151,191 @@ namespace GeoLab
             yield return Shot("niveaux-intermediaire");
             yield return Click("Bouton NIVEAU 1");
             yield return PlayChallenge(1, AllRight, "intermediaire-niveau1", true);
+            var pool = GeoQuiz.Pool(1, true).ConvertAll(q => q.Text);
+            Check(m_LastQuestions.TrueForAll(pool.Contains), "Intermédiaire : les questions viennent de la banque intermédiaire (plus dures)");
 
             yield return Finish();
         }
+
+        StudyPanel m_Study;
+        FigureViewer m_Viewer;
+        List<string> m_LastQuestions = new List<string>();
+
+        /// <summary>La banque de questions est complète et chaque figure existe.</summary>
+        void TestBank()
+        {
+            var problems = GeoQuiz.Validate();
+            foreach (var problem in problems) Note("         " + problem);
+            Check(GeoQuiz.BankLoaded && problems.Count == 0, "La banque de questions (questions.json) est valide");
+            for (int level = 1; level <= GeoProgress.LevelCount; level++)
+                Check(GeoQuiz.PoolSize(level, false) >= 12 && GeoQuiz.PoolSize(level, true) >= 9,
+                    $"Niveau {level} : {GeoQuiz.PoolSize(level, false)} questions débutant et {GeoQuiz.PoolSize(level, true)} intermédiaire");
+            var missing = new List<string>();
+            var seen = new HashSet<string>();
+            for (int level = 1; level <= GeoProgress.LevelCount; level++)
+                foreach (bool intermediate in new[] { false, true })
+                    foreach (var q in GeoQuiz.Pool(level, intermediate))
+                    {
+                        if (!seen.Add(q.FigureId)) continue;
+                        var figure = ShapeFactory.Build(q.FigureId, false);
+                        if (figure.GetComponentsInChildren<Renderer>().Length == 0) missing.Add(q.FigureId);
+                        Destroy(figure);
+                    }
+            Check(missing.Count == 0, $"Chaque question a une figure 3D ({seen.Count} figures){(missing.Count > 0 ? " ; manquantes : " + string.Join(", ", missing) : "")}");
+            var draw = GeoQuiz.Draw(1, false);
+            var d = System.Array.ConvertAll(draw, q => q.Difficulty);
+            Check(draw.Length == 6 && string.Join(",", d) == "1,1,2,2,3,3", $"Un tirage donne 2 questions faciles, 2 moyennes, 2 difficiles ({string.Join(",", d)})");
+            GeoQuiz.ForgetHistory();
+        }
+
+        IEnumerator TestTutorial()
+        {
+            Check(GeoApp.TutorialVisible && Active("Tutoriel"), "Premier lancement : le tutoriel s'affiche");
+            yield return Shot("tutoriel-1");
+            yield return Click("Bouton SUIVANT");
+            yield return Shot("tutoriel-2");
+            yield return Click("Bouton SUIVANT");
+            yield return Shot("tutoriel-3");
+            yield return Click("Bouton SUIVANT");
+            Check(Active("Niveaux") && GeoProgress.TutorialSeen && !GeoApp.TutorialVisible, "« C'est parti ! » ferme le tutoriel et ouvre le choix des niveaux");
+        }
+
+        IEnumerator TestSettings()
+        {
+            yield return Click("Bouton RÉGLAGES");
+            Check(Active("Réglages"), "La page « Réglages » s'ouvre");
+            yield return Shot("reglages");
+            yield return Click("Réglage Vitesse");
+            Check(GeoSettings.Speed == 2, "Vitesse des cibles : NORMALE devient RAPIDE");
+            yield return Click("Réglage Vitesse");
+            Check(GeoSettings.Speed == 0, "Vitesse des cibles : RAPIDE devient LENTE");
+            yield return Click("Réglage Vitesse");
+            Check(GeoSettings.Speed == 1, "Vitesse des cibles : retour à NORMALE");
+            Check(GeoMusic.Playing, "La musique de fond joue");
+            yield return Click("Réglage Musique");
+            Check(!GeoSettings.Music && !GeoMusic.Playing, "« Musique : NON » arrête la musique");
+            yield return Click("Réglage Musique");
+            Check(GeoSettings.Music && GeoMusic.Playing, "« Musique : OUI » la relance");
+            yield return Click("Réglage Sons");
+            Check(!GeoSettings.Sound, "« Sons : NON » coupe les sons");
+            yield return Click("Réglage Sons");
+            Check(GeoSettings.Sound, "« Sons : OUI » les remet");
+            yield return Click("Réglage Voix");
+            Check(GeoSettings.Voice, "« Lecture à voix haute : OUI »");
+            yield return Click("Réglage Voix");
+            Check(!GeoSettings.Voice, "« Lecture à voix haute : NON »");
+            if (GeoApp.Touch || m_Vr)
+            {
+                yield return Click("Réglage Vibrations");
+                Check(!GeoSettings.Vibration, "« Vibrations : NON »");
+                yield return Click("Réglage Vibrations");
+                Check(GeoSettings.Vibration, "« Vibrations : OUI »");
+            }
+            if (m_Vr)
+            {
+                // Le joueur a tourné la tête : « Recentrer » le remet face aux panneaux.
+                var head = Camera.main.transform;
+                head.rotation = Quaternion.Euler(0f, 25f, 0f);
+                yield return null;
+                yield return Click("Bouton RECENTRER LA VUE");
+                float angle = Vector3.Angle(Vector3.ProjectOnPlane(head.forward, Vector3.up), Vector3.forward);
+                Check(angle < 2f && Vector3.Distance(new Vector3(head.position.x, 0f, head.position.z), Vector3.zero) < 0.02f,
+                    $"« Recentrer la vue » remet le joueur face aux panneaux (écart {angle:0.0}°)");
+                // Joueur assis : sa tête est à 1,15 m. Le mode assis remonte la vue à 1,60 m.
+                head.position = new Vector3(0f, 1.15f, 0f);
+                yield return Click("Réglage Assis");
+                Check(GeoSettings.Seated && Mathf.Abs(head.position.y - GeoComfort.StandingEyes) < 0.02f,
+                    $"« Mode assis : OUI » remonte la vue à 1,60 m (yeux à {head.position.y:0.00} m)");
+                yield return Shot("reglages-mode-assis");
+                yield return Click("Réglage Assis");
+                Check(!GeoSettings.Seated, "« Mode assis : NON »");
+            }
+            yield return Click("Lien RETOUR");
+            Check(Active("Niveaux"), "Retour des réglages au choix des niveaux");
+        }
+
+        /// <summary>Étude : écouter une leçon, déplier les patrons des 4 solides.</summary>
+        IEnumerator TestStudy()
+        {
+            yield return Click("Bouton LIGNES");
+            yield return new WaitForSeconds(1f);
+            yield return Shot("etude-lignes");
+            yield return Click("Bouton ÉCOUTER");
+            Check(GeoVoice.LastSpoken.Contains("segment"), $"« Écouter » lit la leçon (« {Short(GeoVoice.LastSpoken)} »)");
+            Check(!m_Study.NetButtonVisible, "Pas de bouton « Déplier » pour une figure plane");
+            yield return Click("Lien RETOUR AUX THÈMES");
+            Check(Active("Niveau choisi"), "Le panneau d'étude revient aux thèmes");
+
+            yield return Click("Lien RETOUR");
+            yield return Click("Bouton NIVEAU 2");
+            yield return Click("Bouton SOLIDES");
+            yield return new WaitForSeconds(0.8f);
+            yield return Unfold("cube", 6);
+            yield return Click("Bouton SUIVANTE");
+            yield return new WaitForSeconds(0.8f);
+            yield return Unfold("pave", 6);
+            yield return Click("Lien RETOUR AUX THÈMES");
+            yield return Click("Lien RETOUR");
+            yield return Click("Bouton NIVEAU 3");
+            yield return Click("Bouton SOLIDES");
+            yield return new WaitForSeconds(0.8f);
+            yield return Unfold("pyramide", 5);
+            yield return Click("Bouton SUIVANTE");
+            yield return new WaitForSeconds(0.8f);
+            yield return Unfold("prisme", 5);
+            yield return Click("Lien RETOUR AUX THÈMES");
+            yield return Click("Lien RETOUR");
+            Check(!GeoTrophies.Has("explorateur"), "« Explorateur » pas encore gagné (niveau 4 pas étudié)");
+            yield return Click("Bouton NIVEAU 4");
+            yield return Click("Bouton MESURES");
+            yield return new WaitForSeconds(0.5f);
+            Check(GeoTrophies.Has("explorateur"), "Trophée « Explorateur » gagné après un thème dans chaque niveau");
+            yield return Click("Lien RETOUR AUX THÈMES");
+        }
+
+        IEnumerator Unfold(string id, int faces)
+        {
+            Check(m_Study.CurrentFigure == id && m_Study.NetButtonVisible, $"Étude du solide « {id} » : le bouton « Déplier le patron » est là");
+            yield return Click("Bouton DÉPLIER LE PATRON");
+            yield return new WaitForSeconds(2.4f);
+            var net = m_Viewer.Net;
+            Check(net != null && net.Fold < 0.01f && net.FaceCount == faces, $"Patron du {id} déplié à plat : {(net != null ? net.FaceCount : 0)} faces (attendu {faces})");
+            Check(m_Study.NetButtonText.StartsWith("REPLIER"), "Le bouton devient « Replier le solide »");
+            if (net != null) CheckOnScreen(net.gameObject, $"Patron du {id}");
+            yield return Shot($"patron-{id}");
+            if (id == "cube") Check(GeoTrophies.Has("plieur"), "Trophée « Plieur » gagné");
+            yield return Click("Bouton DÉPLIER LE PATRON");
+            yield return new WaitForSeconds(1.0f);
+            if (id == "cube") yield return Shot("patron-cube-repliage");
+            yield return new WaitForSeconds(1.4f);
+            Check(m_Viewer.Net != null && m_Viewer.Net.Fold > 0.99f, $"Le patron du {id} se replie en solide");
+        }
+
+        /// <summary>Le patron à plat reste entier dans l'écran (ou dans la vue du casque) et ne passe pas sous le panneau.</summary>
+        void CheckOnScreen(GameObject figure, string label)
+        {
+            var bounds = new Bounds(figure.transform.position, Vector3.zero);
+            foreach (var r in figure.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+            if (m_Vr)
+            {
+                Check(InView(bounds.min) && InView(bounds.max), $"{label} : entier dans la vue du casque");
+                return;
+            }
+            var camera = Camera.main;
+            var panel = ScreenRect((RectTransform)m_Study.GetComponentInChildren<Canvas>(true).transform.Find("Contenu/Fond"), camera);
+            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3(i % 2 == 0 ? bounds.min.x : bounds.max.x, (i / 2) % 2 == 0 ? bounds.min.y : bounds.max.y, i < 4 ? bounds.min.z : bounds.max.z);
+                Vector2 p = camera.WorldToScreenPoint(corner);
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+            bool inside = min.x >= 0 && min.y >= 0 && max.x <= Screen.width && max.y <= Screen.height;
+            Check(inside && min.x >= panel.xMax - 2f, $"{label} : entier à l'écran, à droite du panneau");
+        }
+
+        static string Short(string text) => text.Length > 60 ? text.Substring(0, 60) + "…" : text;
 
         static readonly bool[] AllRight = { true, true, true, true, true, true };
 
@@ -135,45 +353,86 @@ namespace GeoLab
             Check(!GeoProgress.IsUnlocked(2, false) && GeoApp.LastToast.Contains("effacée"), "Deuxième toucher : progression effacée");
         }
 
-        IEnumerator PlayChallenge(int level, bool[] plan, string tag, bool intermediate = false)
+        IEnumerator PlayChallenge(int level, bool[] plan, string tag, bool intermediate = false, bool practice = false,
+            int listenAt = -1, int pauseAt = -1, int hintAt = -1)
         {
-            yield return Click("Bouton LANCER LE DÉFI");
+            yield return Click(practice ? "Bouton ENTRAÎNEMENT" : "Bouton LANCER LE DÉFI");
             yield return new WaitForSeconds(0.4f);
-            Check(m_Quiz.IntroVisible, $"Défi {level} : l'intro du mini-jeu « {m_Quiz.GameName} » s'affiche");
-            if (intermediate) Check(m_Quiz.IntroLevelText.Contains("plus rapides"), "Intermédiaire : l'intro annonce des cibles plus rapides");
+            string what = practice ? $"Entraînement {level}" : $"Défi {level}";
+            Check(m_Quiz.IntroVisible && m_Quiz.Practice == practice, $"{what} : l'intro du mini-jeu « {m_Quiz.GameName} » s'affiche");
+            m_LastQuestions = new List<string>(m_Quiz.QuestionTexts);
+            Check(m_LastQuestions.Count == 6 && string.Join(",", m_Quiz.QuestionDifficulties) == "1,1,2,2,3,3" || practice && m_LastQuestions.Count == 6,
+                $"{what} : 6 questions de la plus facile à la plus difficile ({string.Join(",", m_Quiz.QuestionDifficulties)})");
+            if (intermediate) Check(m_Quiz.IntroLevelText.Contains("plus rapides"), "Intermédiaire : l'intro annonce des questions plus dures et des cibles plus rapides");
             yield return Shot($"{tag}-intro");
             yield return Click("Bouton JOUER");
             yield return new WaitForSeconds(0.3f);
             yield return Shot($"{tag}-compte-a-rebours");
             float wait = 0f;
             while (!m_Quiz.QuestionVisible && wait < 5f) { wait += Time.deltaTime; yield return null; }
-            Check(m_Quiz.QuestionVisible, $"Défi {level} : le jeu démarre après « 3, 2, 1, GO »");
+            Check(m_Quiz.QuestionVisible, $"{what} : le jeu démarre après « 3, 2, 1, GO »");
 
             int expected = 0;
             for (int q = 0; q < plan.Length; q++)
             {
                 wait = 0f;
                 while (!m_Quiz.CanAnswer && wait < 4f) { wait += Time.deltaTime; yield return null; }
-                if (!m_Quiz.CanAnswer) { Fail($"Défi {level}, question {q + 1} : impossible de répondre"); yield break; }
+                if (!m_Quiz.CanAnswer) { Fail($"{what}, question {q + 1} : impossible de répondre"); yield break; }
                 // On regarde le mini-jeu bouger pendant 1,5 s : les bulles doivent rester visibles.
                 yield return WatchBubbles(level, q, 1.5f);
                 if (q == 0 || q == 4) yield return Shot($"{tag}-q{q + 1}-jeu");
+
+                if (q == listenAt)
+                {
+                    yield return Click("Lien ÉCOUTER");
+                    string start = GeoVoice.Clean(m_Quiz.CurrentQuestion);
+                    start = start.Substring(0, Mathf.Min(20, start.Length));
+                    Check(GeoVoice.LastSpoken.StartsWith(start) && GeoVoice.LastSpoken.Contains("Les réponses"), $"« Écouter » lit la question et ses réponses (« {Short(GeoVoice.LastSpoken)} »)");
+                }
+                if (q == pauseAt)
+                {
+                    yield return Click("Lien PAUSE");
+                    bool hidden = true;
+                    for (int i = 0; i < 4; i++) if (m_Quiz.Bubble(i).gameObject.activeSelf) hidden = false;
+                    float time = m_Quiz.GameTime;
+                    yield return new WaitForSeconds(0.6f);
+                    Check(m_Quiz.Paused && hidden && Mathf.Approximately(time, m_Quiz.GameTime), "Pause : les bulles sont cachées et le jeu est arrêté");
+                    yield return Shot($"{tag}-pause");
+                    yield return Click("Bouton REPRENDRE");
+                    bool shown = true;
+                    for (int i = 0; i < 4; i++) if (!m_Quiz.Bubble(i).gameObject.activeSelf) shown = false;
+                    Check(!m_Quiz.Paused && shown, "« Reprendre » : les bulles reviennent et le jeu repart");
+                }
+                if (q == hintAt)
+                {
+                    yield return Click("Bouton INDICE");
+                    int removed = 0;
+                    for (int i = 0; i < 4; i++) if (m_Quiz.Removed(i)) removed++;
+                    Check(m_Quiz.HintsUsed == 1 && removed == 2 && !m_Quiz.Removed(m_Quiz.CorrectBubble) && !m_Quiz.HintAvailable,
+                        "Indice : deux mauvaises réponses s'effacent, la bonne reste, un seul indice par question");
+                    yield return new WaitForSeconds(0.4f);
+                    yield return Shot($"{tag}-indice");
+                }
+
                 int target = plan[q] ? m_Quiz.CorrectBubble : (m_Quiz.CorrectBubble + 1) % 4;
                 // Comme un joueur : on attend que la bulle visée soit bien visible (pas en train d'entrer ou de sortir du jeu).
                 wait = 0f;
                 while ((m_Quiz.Bubble(target).VisibleScale < 0.9f || !Uncovered(m_Quiz.Bubble(target).Target)) && wait < 8f) { wait += Time.deltaTime; yield return null; }
-                yield return Press(m_Quiz.Bubble(target).Target, $"Défi {level}, question {q + 1} : bulle", 0.08f);
+                int pulses = GeoHaptics.Count;
+                yield return Press(m_Quiz.Bubble(target).Target, $"{what}, question {q + 1} : bulle", 0.08f);
                 if (q == 0) yield return Shot($"{tag}-q1-tir");
                 yield return new WaitForSeconds(0.45f);
                 if (plan[q]) expected++;
                 Check(m_Quiz.AnsweredCount == q + 1 && m_Quiz.CorrectCount == expected,
-                    $"Défi {level}, question {q + 1} : réponse {(plan[q] ? "juste" : "fausse")} bien comptée");
+                    $"{what}, question {q + 1} : réponse {(plan[q] ? "juste" : "fausse")} bien comptée");
+                if (q == 0) Check(GeoHaptics.Count > pulses, "Une vibration accompagne le tir et la réponse");
+                if (q == hintAt) Check(m_Quiz.LastGain > 0 && m_Quiz.LastGain <= 200, $"Avec l'indice, la bonne réponse rapporte 50 points de moins ({m_Quiz.LastGain} points)");
                 if (q == 0 || !plan[q] || q == 5) yield return Shot($"{tag}-q{q + 1}-{(plan[q] ? "juste" : "faux")}");
                 yield return Click("Bouton QUESTION SUIVANTE");
             }
             yield return new WaitForSeconds(0.9f);
             bool all = expected == plan.Length;
-            Check(m_Quiz.ResultVisible && m_Quiz.Passed == all, $"Défi {level} : résultat {(all ? "réussi" : "raté")} ({m_Quiz.CorrectCount}/6, {m_Quiz.Points} points)");
+            Check(m_Quiz.ResultVisible && m_Quiz.Passed == all, $"{what} : résultat {(all ? "réussi" : "raté")} ({m_Quiz.CorrectCount}/6, {m_Quiz.Points} points)");
             yield return Shot($"{tag}-resultat");
         }
 

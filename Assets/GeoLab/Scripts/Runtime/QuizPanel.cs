@@ -33,6 +33,14 @@ namespace GeoLab
         static readonly Vector3 PlayCenter = new Vector3(1.15f, 1.52f, 1.45f);
 
         Image m_Background;
+        RectTransform m_PauseGroup;
+        Button m_HintButton, m_PauseButton, m_ListenButton;
+        TextMeshProUGUI m_Badges, m_ListenLabel;
+        bool m_Practice, m_Paused, m_HintUsed;
+        float m_PauseStart;
+        int m_HintsUsed, m_LastGain;
+        readonly bool[] m_Removed = new bool[4];
+        const int HintCost = 50;
         RectTransform m_IntroGroup;
         TextMeshProUGUI m_IntroName, m_IntroLevel, m_IntroRule, m_IntroHow, m_Countdown;
         Button m_PlayButton;
@@ -77,6 +85,7 @@ namespace GeoLab
             BuildIntro(root);
             BuildQuestion(root);
             BuildResult(root);
+            BuildPause(root);
 
             for (int i = 0; i < 4; i++)
             {
@@ -138,6 +147,14 @@ namespace GeoLab
             m_Feedback = GeoUI.Text(page, "", GeoUI.BodyFont, 23f, Width / 2f, 700f, Width - 90f, 130f);
             m_Feedback.richText = true;
 
+            // Indice : retire 2 mauvaises réponses, contre 50 points.
+            m_HintButton = GeoUI.WhiteButton(page, "INDICE", Width / 2f, 845f, 440f, 72f, UseHint);
+            m_HintButton.GetComponentInChildren<TextMeshProUGUI>().fontSize = 21f;
+            m_PauseButton = GeoUI.TextButton(page, "PAUSE", GeoUI.TitleFont, 22f, 95f, 108f, 150f, 52f, Pause);
+            m_ListenButton = GeoUI.TextButton(page, "ÉCOUTER", GeoUI.TitleFont, 20f, Width - 100f, 108f, 170f, 52f, ListenQuestion);
+            m_ListenLabel = m_ListenButton.GetComponentInChildren<TextMeshProUGUI>();
+            m_ListenButton.gameObject.SetActive(GeoVoice.Supported);
+
             m_Next = GeoUI.GradientButton(page, "QUESTION SUIVANTE", Width / 2f, 845f, 440f, 80f, 22f, Next);
             m_NextLabel = m_Next.GetComponentInChildren<TextMeshProUGUI>();
             GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 20f, Width / 2f, 950f, 400f, 44f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
@@ -157,16 +174,43 @@ namespace GeoLab
             m_ResultPoints = GeoUI.GradientTitle(page, "", 44f, Width / 2f, 432f, Width - 60f, 60f);
             m_Record = GeoUI.Text(page, "", GeoUI.TechFont, 20f, Width / 2f, 482f, Width - 60f, 30f);
             m_Record.color = QuizColors.Gold;
-            m_Message = GeoUI.Text(page, "", GeoUI.BodyFont, 26f, Width / 2f, 578f, Width - 90f, 110f);
+            m_Badges = GeoUI.Text(page, "", GeoUI.TechFont, 19f, Width / 2f, 522f, Width - 60f, 34f);
+            m_Badges.color = GeoUI.Pink;
+            m_Badges.fontStyle = FontStyles.Bold;
+            m_Badges.textWrappingMode = TextWrappingModes.NoWrap;
+            m_Badges.enableAutoSizing = true;
+            m_Badges.fontSizeMin = 12f;
+            m_Badges.fontSizeMax = 19f;
+            m_Message = GeoUI.Text(page, "", GeoUI.BodyFont, 26f, Width / 2f, 598f, Width - 90f, 100f);
             m_Message.richText = true;
-            m_Review = GeoUI.Text(page, "", GeoUI.BodyFont, 21f, Width / 2f, 680f, Width - 90f, 90f);
+            m_Review = GeoUI.Text(page, "", GeoUI.BodyFont, 21f, Width / 2f, 695f, Width - 90f, 80f);
             m_Review.color = new Color(1f, 1f, 1f, 0.75f);
 
             var primary = GeoUI.GradientButton(page, "", Width / 2f, 800f, 480f, 84f, 22f, PrimaryAction);
             primary.name = "Bouton ACTION DU RÉSULTAT";
             m_PrimaryLabel = primary.GetComponentInChildren<TextMeshProUGUI>();
-            m_Secondary = GeoUI.WhiteButton(page, "RETOUR AUX NIVEAUX", Width / 2f, 905f, 420f, 70f, () => m_App.CloseQuiz(GeoApp.QuizExit.Levels));
-            m_Secondary.GetComponentInChildren<TextMeshProUGUI>().fontSize = 20f;
+            m_Secondary = GeoUI.WhiteButton(page, "RETOUR AUX NIVEAUX", Width / 2f, 905f, 420f, 70f, SecondaryAction);
+            m_SecondaryLabel = m_Secondary.GetComponentInChildren<TextMeshProUGUI>();
+            m_SecondaryLabel.fontSize = 20f;
+        }
+
+        TextMeshProUGUI m_SecondaryLabel;
+
+        /// <summary>Menu de pause, par-dessus la question : les bulles sont cachées, le temps est arrêté.</summary>
+        void BuildPause(Transform root)
+        {
+            m_PauseGroup = GeoUI.Stretch(root, "Pause");
+            var page = m_PauseGroup;
+            var veil = GeoUI.Image(page, "Voile", Width / 2f, Height / 2f, Width, Height, GeoUI.RoundedFill, new Color(0.02f, 0.01f, 0.06f, 1f));
+            veil.raycastTarget = true;
+            GeoUI.GradientTitle(page, "PAUSE", 80f, Width / 2f, 230f, Width - 60f, 110f);
+            var info = GeoUI.Text(page, "Le temps est arrêté. Les bulles t'attendent !", GeoUI.BodyFont, 26f, Width / 2f, 330f, Width - 100f, 80f);
+            info.color = new Color(1f, 1f, 1f, 0.75f);
+            GeoUI.GradientButton(page, "REPRENDRE", Width / 2f, 480f, 420f, 92f, 30f, Resume);
+            var restart = GeoUI.WhiteButton(page, "RECOMMENCER", Width / 2f, 610f, 420f, 76f, Restart);
+            restart.GetComponentInChildren<TextMeshProUGUI>().fontSize = 22f;
+            GeoUI.TextButton(page, "QUITTER LE DÉFI", GeoUI.TitleFont, 22f, Width / 2f, 740f, 400f, 50f, () => m_App.CloseQuiz(GeoApp.QuizExit.Level));
+            m_PauseGroup.gameObject.SetActive(false);
         }
 
         // ---------- État, pour le test automatique ----------
@@ -174,7 +218,7 @@ namespace GeoLab
         public bool IntroVisible => m_Open && m_IntroGroup.gameObject.activeSelf;
         public bool QuestionVisible => m_Open && m_QuestionGroup.gameObject.activeSelf;
         public bool ResultVisible => m_Open && m_ResultGroup.gameObject.activeSelf;
-        public bool CanAnswer => m_Playing && !m_Answered && !m_Firing && Time.time > m_QuestionStart;
+        public bool CanAnswer => m_Playing && !m_Paused && !m_Answered && !m_Firing && Time.time > m_QuestionStart;
         public bool Passed => m_Passed;
         public int CorrectCount => m_Correct;
         public int Points => m_Points;
@@ -186,30 +230,51 @@ namespace GeoLab
         public string IntroLevelText => m_IntroLevel.text;
         public string PrimaryText => m_PrimaryLabel.text;
         public RectTransform PanelRect => m_Background.rectTransform;
+        public bool Paused => m_Paused;
+        public bool Practice => m_Practice;
+        public float GameTime => m_GameTime;
+        public int HintsUsed => m_HintsUsed;
+        public int LastGain => m_LastGain;
+        public bool Removed(int index) => m_Removed[index];
+        public bool HintAvailable => m_HintButton.gameObject.activeInHierarchy;
+        public float Speed => m_Speed;
+        public string BadgeText => m_Badges.text;
+        public int[] QuestionDifficulties => m_Questions == null ? new int[0] : System.Array.ConvertAll(m_Questions, q => q.Difficulty);
+        public string[] QuestionTexts => m_Questions == null ? new string[0] : System.Array.ConvertAll(m_Questions, q => q.Text);
+        public string CurrentQuestion => m_Questions != null && m_Index < m_Questions.Length ? m_Questions[m_Index].Text : "";
 
         // ---------- Déroulement ----------
 
-        public void Open(int level, bool intermediate)
+        public void Open(int level, bool intermediate, bool practice = false)
         {
             m_Level = level;
             m_Intermediate = intermediate;
-            m_Questions = GeoQuiz.Levels[level];
-            m_Index = m_Correct = m_Points = m_ShownPoints = m_Streak = m_SpeedTotal = 0;
+            m_Practice = practice;
+            m_Questions = practice ? GeoQuiz.Practice(level, intermediate) : GeoQuiz.Draw(level, intermediate);
+            m_Index = m_Correct = m_Points = m_ShownPoints = m_Streak = m_SpeedTotal = m_HintsUsed = m_LastGain = 0;
+            m_Paused = false;
+            m_PauseGroup.gameObject.SetActive(false);
+            GeoTrophies.TakeNew();
             m_Results.Clear();
             m_Missed.Clear();
             m_Game = GeoQuiz.Game(level);
             // Au niveau intermédiaire, les cibles vont un peu plus vite.
-            m_Speed = intermediate ? 1.25f : 1f;
-            m_Title.text = $"DÉFI  ·  NIVEAU {level}";
+            // Le réglage « vitesse des cibles » s'ajoute par-dessus.
+            m_Speed = (intermediate ? 1.25f : 1f) * GeoSettings.SpeedFactor;
+            m_Title.text = practice ? $"ENTRAÎNEMENT  ·  NIVEAU {level}" : $"DÉFI  ·  NIVEAU {level}";
             m_PointsLabel.text = "0";
             string how = GeoApp.Touch ? "Touche la bonne bulle avec le doigt."
                 : GeoApp.Desktop ? "Clique sur la bonne bulle, ou appuie sur sa touche (1 à 4)."
                 : "Vise la bonne bulle avec le laser et appuie sur la gâchette.";
             m_Hint.text = how;
             m_IntroName.text = m_Game.Name;
-            m_IntroLevel.text = $"Défi du niveau {level}  ·  {(intermediate ? "Intermédiaire : cibles plus rapides" : "Débutant")}";
+            m_IntroLevel.text = practice
+                ? $"Entraînement du niveau {level}  ·  questions au hasard, sans enjeu"
+                : $"Défi du niveau {level}  ·  {(intermediate ? "Intermédiaire : questions plus dures, cibles plus rapides" : "Débutant")}";
             m_IntroRule.text = m_Game.Rule;
-            m_IntroHow.text = $"{how}\n<color=#FFC83D>6 questions  ·  100 % de bonnes réponses pour gagner</color>";
+            m_IntroHow.text = practice
+                ? $"{how}\n<color=#FFC83D>6 questions au hasard  ·  rien n'est enregistré</color>"
+                : $"{how}\n<color=#FFC83D>6 questions  ·  100 % de bonnes réponses pour gagner</color>";
             m_Countdown.text = "";
             m_PlayButton.gameObject.SetActive(true);
             foreach (var bubble in m_Bubbles) { bubble.SetGlow(m_Game.Glow); bubble.Hide(); }
@@ -257,6 +322,9 @@ namespace GeoLab
         {
             m_Open = false;
             m_Playing = false;
+            m_Paused = false;
+            m_PauseGroup.gameObject.SetActive(false);
+            GeoVoice.Stop();
             StopAllCoroutines();
             if (m_Decor != null) Destroy(m_Decor.gameObject);
             m_Canvas.gameObject.SetActive(false);
@@ -272,6 +340,8 @@ namespace GeoLab
                 m_ShownPoints = (int)Mathf.MoveTowards(m_ShownPoints, m_Points, Mathf.Max(4f, 600f * Time.deltaTime));
                 m_PointsLabel.text = m_ShownPoints.ToString();
             }
+            KeyboardShortcuts();
+            if (m_Paused) return;
             if (!m_Answered && m_QuestionGroup.gameObject.activeSelf)
                 m_TimerFill.localScale = new Vector3(SpeedFactor(), 1f, 1f);
             if (m_Playing)
@@ -280,7 +350,12 @@ namespace GeoLab
                 if (!m_Answered) m_GameTime += Time.deltaTime * m_Speed * DifficultySpeed();
                 MoveBubbles();
             }
-            KeyboardShortcuts();
+        }
+
+        /// <summary>Le téléphone passe en arrière-plan (appel, autre appli) : le défi se met en pause.</summary>
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) Pause();
         }
 
         /// <summary>Sur ordinateur : touches 1 à 4 pour les bulles, Entrée pour continuer.</summary>
@@ -288,6 +363,14 @@ namespace GeoLab
         {
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard == null || !GeoApp.Desktop) return;
+            // Échap (ou le bouton « retour » du téléphone) : pause.
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (m_Paused) Resume();
+                else Pause();
+                return;
+            }
+            if (m_Paused) return;
             if (m_IntroGroup.gameObject.activeSelf)
             {
                 if (m_PlayButton.gameObject.activeSelf && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
@@ -301,6 +384,7 @@ namespace GeoLab
                     else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) Choose(1);
                     else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) Choose(2);
                     else if (keyboard.digit4Key.wasPressedThisFrame || keyboard.numpad4Key.wasPressedThisFrame) Choose(3);
+                    else if (keyboard.hKey.wasPressedThisFrame) UseHint();
                 }
                 else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame) Next();
             }
@@ -454,6 +538,13 @@ namespace GeoLab
             m_Feedback.text = "";
             m_Combo.text = m_Streak >= 2 ? $"COMBO x{m_Streak}" : "";
             m_Next.gameObject.SetActive(false);
+            m_HintUsed = false;
+            for (int i = 0; i < 4; i++) m_Removed[i] = false;
+            m_HintButton.gameObject.SetActive(true);
+            m_HintButton.GetComponentInChildren<TextMeshProUGUI>().text = $"INDICE  (-{HintCost} POINTS)";
+            m_PauseButton.gameObject.SetActive(true);
+            m_ListenLabel.text = "ÉCOUTER";
+            if (GeoSettings.Voice) ListenQuestion();
             m_TimerLabel.text = "BONUS VITESSE";
             m_TimerFill.localScale = Vector3.one;
             m_QuestionStart = Time.time + 0.6f;
@@ -464,8 +555,10 @@ namespace GeoLab
         /// <summary>On tire : un projectile part du joueur vers la bulle, puis la réponse est jugée à l'impact.</summary>
         void Choose(int index)
         {
-            if (m_Answered || !m_Open || !m_Playing || m_Firing) return;
+            if (m_Answered || !m_Open || !m_Playing || m_Firing || m_Paused || m_Removed[index]) return;
             m_Answered = true;
+            m_HintButton.gameObject.SetActive(false);
+            m_PauseButton.gameObject.SetActive(false);
             m_Firing = true;
             foreach (var bubble in m_Bubbles) bubble.Interactable = false;
             StartCoroutine(Fire(index));
@@ -477,6 +570,7 @@ namespace GeoLab
             var start = camera.position - camera.up * 0.22f + camera.forward * 0.25f;
             var shot = Fx.Orb(start, QuizColors.Gold, 0.045f);
             GeoAudio.Play(GeoAudio.Shoot, 0.6f);
+            GeoHaptics.Pulse(0.25f, 0.05f);
             float elapsed = 0f;
             const float duration = 0.22f;
             while (elapsed < duration)
@@ -500,6 +594,7 @@ namespace GeoLab
             {
                 if (m_Order[i] == 0) m_Bubbles[i].MarkGood(correct && i == index);
                 else if (i == index) m_Bubbles[i].MarkWrong();
+                else if (m_Removed[i]) continue;
                 else m_Bubbles[i].Dim();
             }
 
@@ -510,6 +605,8 @@ namespace GeoLab
                 int speed = Mathf.RoundToInt(MaxSpeedBonus * SpeedFactor());
                 int combo = m_Streak >= 2 ? Mathf.Min(ComboStep * (m_Streak - 1), MaxCombo) : 0;
                 int gained = BasePoints + speed + combo;
+                if (m_HintUsed) gained = Mathf.Max(0, gained - HintCost);
+                m_LastGain = gained;
                 m_SpeedTotal += speed;
                 m_Points += gained;
                 Fx.FloatingText(m_Bubbles[index].Center + Vector3.up * 0.12f, "+" + gained, QuizColors.Gold);
@@ -517,6 +614,7 @@ namespace GeoLab
                 m_Combo.text = m_Streak >= 2 ? $"COMBO x{m_Streak}  +{combo}" : "";
                 m_Viewer.Celebrate();
                 GeoAudio.Play(GeoAudio.Success, 0.7f);
+                GeoHaptics.Pulse(0.5f, 0.12f);
                 if (m_Streak >= 2) GeoAudio.Play(GeoAudio.Combo, 0.4f);
                 m_Feedback.text = $"<color=#2ECC71><b>{Cheer()}</b></color> {question.Explanation}";
             }
@@ -527,6 +625,8 @@ namespace GeoLab
                 m_Combo.text = "";
                 m_TimerLabel.text = "BONUS VITESSE";
                 GeoAudio.Play(GeoAudio.Error, 0.6f);
+                GeoHaptics.Pulse(0.9f, 0.3f);
+                m_LastGain = 0;
                 m_Feedback.text = $"<color=#FF4D4D><b>Raté !</b></color> La bonne bulle est en vert. {question.Explanation}";
             }
 
@@ -559,14 +659,26 @@ namespace GeoLab
             m_Passed = m_Correct == total;
             m_Playing = false;
             if (m_Decor != null) Destroy(m_Decor.gameObject);
-            bool record = GeoProgress.Record(m_Level, m_Intermediate, m_Correct, total, m_Points);
+            // 3 étoiles : tout juste et rapide ; 2 : tout juste ; 1 : au moins la moitié.
+            int stars = m_Passed ? (m_SpeedTotal >= total * MaxSpeedBonus / 2 ? 3 : 2) : m_Correct * 2 >= total ? 1 : 0;
+            // L'entraînement n'enregistre rien : ni progression, ni record.
+            bool record = !m_Practice && GeoProgress.Record(m_Level, m_Intermediate, m_Correct, total, m_Points, stars);
+            if (m_Practice) GeoTrophies.AddPractice();
+            else
+            {
+                if (m_Passed) GeoTrophies.Unlock("premier");
+                if (stars == 3) GeoTrophies.Unlock("etoiles");
+                if (m_Passed && m_HintsUsed == 0) GeoTrophies.Unlock("sansindice");
+                if (m_Points >= 1000) GeoTrophies.Unlock("mille");
+                if (GeoProgress.AllPassed(m_Intermediate)) GeoTrophies.Unlock("champion");
+            }
+            var badges = GeoTrophies.TakeNew();
+            m_Badges.text = badges.Count == 0 ? "" : (badges.Count == 1 ? "NOUVEAU TROPHÉE : " : "NOUVEAUX TROPHÉES : ") + string.Join(", ", badges.ConvertAll(b => b.Name));
             m_Viewer.Clear();
             foreach (var bubble in m_Bubbles) bubble.Hide();
             m_PointsLabel.text = m_Points.ToString();
             m_ShownPoints = m_Points;
 
-            // 3 étoiles : tout juste et rapide ; 2 : tout juste ; 1 : au moins la moitié.
-            int stars = m_Passed ? (m_SpeedTotal >= total * MaxSpeedBonus / 2 ? 3 : 2) : m_Correct * 2 >= total ? 1 : 0;
             for (int i = 0; i < 3; i++)
             {
                 m_Stars[i].color = i < stars ? QuizColors.Gold : new Color(1f, 1f, 1f, 0.15f);
@@ -580,10 +692,26 @@ namespace GeoLab
             string percentColor = m_Passed ? "#2ECC71" : "#FF4D4D";
             m_ResultLine.text = $"{m_Correct} / {total} bonnes réponses  ·  <color={percentColor}><b>{Mathf.RoundToInt(100f * m_Correct / total)} %</b></color>";
             m_ResultPoints.text = m_Points + " points";
-            m_Record.text = record ? "NOUVEAU RECORD !" : $"Record : {GeoProgress.BestPoints(m_Level, m_Intermediate)} points";
+            m_Record.text = m_Practice ? (m_HintsUsed > 0 ? $"{m_HintsUsed} indice(s) utilisé(s)" : "")
+                : record ? "NOUVEAU RECORD !" : $"Record : {GeoProgress.BestPoints(m_Level, m_Intermediate)} points";
+            m_SecondaryLabel.text = "RETOUR AUX NIVEAUX";
 
             bool lastLevel = m_Level >= GeoProgress.LevelCount;
-            if (m_Passed)
+            if (m_Practice)
+            {
+                m_ResultTitle.text = "ENTRAÎNEMENT TERMINÉ";
+                m_ResultTitle.color = QuizColors.Gold;
+                m_Message.text = m_Passed
+                    ? "<b>Parfait !</b> Tu es prêt pour le défi."
+                    : "Rejoue pour voir d'autres questions. L'entraînement ne compte pas pour la progression.";
+                m_Review.text = m_Missed.Count > 0 ? "À revoir : " + string.Join("  ·  ", m_Missed) : "";
+                m_PrimaryLabel.text = "REJOUER";
+                m_SecondaryLabel.text = "RETOUR AU NIVEAU";
+                m_Secondary.gameObject.SetActive(true);
+                if (m_Passed) Fx.Confetti(PlayCenter + new Vector3(0f, 0.2f, 0f), 50);
+                GeoAudio.Play(m_Passed ? GeoAudio.Win : GeoAudio.Click, 0.6f);
+            }
+            else if (m_Passed)
             {
                 m_Message.text = lastLevel
                     ? "<b>Bravo !</b> Tu as réussi tous les défis de GeoLab."
@@ -606,15 +734,87 @@ namespace GeoLab
 
         void PrimaryAction()
         {
+            if (m_Practice) { Restart(); return; }
             if (!m_Passed) m_App.CloseQuiz(GeoApp.QuizExit.Level);
             else if (m_Level >= GeoProgress.LevelCount) m_App.CloseQuiz(GeoApp.QuizExit.Levels);
             else m_App.CloseQuiz(GeoApp.QuizExit.NextLevel);
         }
 
+        void SecondaryAction() => m_App.CloseQuiz(m_Practice ? GeoApp.QuizExit.Level : GeoApp.QuizExit.Levels);
+
+        // ---------- Indice, pause, voix ----------
+
+        /// <summary>Indice : deux mauvaises réponses s'effacent. Une fois par question, contre 50 points.</summary>
+        void UseHint()
+        {
+            if (m_HintUsed || m_Answered || !m_Playing || m_Paused || m_Firing) return;
+            m_HintUsed = true;
+            m_HintsUsed++;
+            GeoAudio.Play(GeoAudio.Back, 0.5f);
+            var wrong = new List<int>();
+            for (int i = 0; i < 4; i++) if (m_Order[i] != 0) wrong.Add(i);
+            for (int n = 0; n < 2; n++)
+            {
+                int pick = wrong[Random.Range(0, wrong.Count)];
+                wrong.Remove(pick);
+                m_Removed[pick] = true;
+                m_Bubbles[pick].Dim();
+                m_Bubbles[pick].Interactable = false;
+                Fx.Sparks(m_Bubbles[pick].Center, Color.white, 8, 0.4f);
+            }
+            m_HintButton.gameObject.SetActive(false);
+            m_Feedback.text = $"<color=#FFC83D><b>Indice :</b></color> deux mauvaises réponses ont disparu (-{HintCost} points si tu trouves).";
+        }
+
+        void Pause()
+        {
+            if (!m_Open || !m_Playing || m_Paused || m_Firing || !m_QuestionGroup.gameObject.activeSelf) return;
+            m_Paused = true;
+            m_PauseStart = Time.time;
+            GeoAudio.Play(GeoAudio.Click);
+            GeoVoice.Stop();
+            foreach (var bubble in m_Bubbles) bubble.gameObject.SetActive(false);
+            // La question est cachée aussi : la pause ne sert pas à réfléchir sans le chrono.
+            m_QuestionGroup.gameObject.SetActive(false);
+            m_PauseGroup.gameObject.SetActive(true);
+            m_PauseGroup.SetAsLastSibling();
+        }
+
+        void Resume()
+        {
+            if (!m_Paused) return;
+            m_Paused = false;
+            // Le bonus de vitesse ne compte pas le temps passé en pause.
+            m_QuestionStart += Time.time - m_PauseStart;
+            GeoAudio.Play(GeoAudio.Click);
+            m_PauseGroup.gameObject.SetActive(false);
+            m_QuestionGroup.gameObject.SetActive(true);
+            foreach (var bubble in m_Bubbles) bubble.gameObject.SetActive(true);
+        }
+
+        /// <summary>Recommence la partie depuis l'intro (nouveau tirage de questions).</summary>
+        void Restart()
+        {
+            GeoAudio.Play(GeoAudio.Click);
+            bool practice = m_Practice;
+            Close();
+            Open(m_Level, m_Intermediate, practice);
+        }
+
+        void ListenQuestion()
+        {
+            if (m_Questions == null || m_Index >= m_Questions.Length) return;
+            var question = m_Questions[m_Index];
+            var answers = new List<string>();
+            for (int i = 0; i < 4; i++) if (!m_Removed[i]) answers.Add(question.Answers[m_Order[i]]);
+            bool ok = GeoVoice.Speak(question.Text + " Les réponses : " + string.Join(" ; ", answers) + ".");
+            m_ListenLabel.text = ok ? "ÉCOUTER" : "VOIX ABSENTE";
+        }
+
         // ---------- Étoile dessinée par le code ----------
 
         static Sprite s_Star;
-        static Sprite StarSprite => s_Star != null ? s_Star : s_Star = MakeStar(128);
+        public static Sprite StarSprite => s_Star != null ? s_Star : s_Star = MakeStar(128);
 
         static Sprite MakeStar(int size)
         {

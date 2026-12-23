@@ -85,19 +85,15 @@ Les coordonnées sont en unités de 12 cm, centrées sur la figure. Les lettres 
 
 ## Ajouter ou modifier une question de défi
 
-Dans `GeoQuiz.cs`, chaque question tient en une ligne : difficulté (1 facile, 2 moyen, 3 difficile), figure affichée, notion à revoir, énoncé, 4 réponses (**la bonne en premier**) et explication.
+Les questions sont dans `Assets/GeoLab/Resources/GeoLab/questions.json`, pas dans le code. Voir **[la banque de questions](QUESTIONS.md)** : format, règles, et liste complète.
 
-```csharp
-new Question(2, "hexagone", "L'hexagone",
-    "Combien de sommets a cet hexagone ?",
-    new[] { "6", "5", "7", "8" },
-    "Un hexagone a 6 côtés, donc aussi 6 sommets."),
-```
-
-- Garder les questions **de la plus facile à la plus difficile**.
+- Garder au moins 2 questions de chaque difficulté par niveau et par profil (4 côté débutant pour que deux parties de suite soient différentes).
 - Choisir des pièges qui correspondent à de vraies erreurs (oublier l'unité, confondre aire et périmètre…).
 - Vérifier que la figure n'affiche pas déjà la réponse (certaines figures portent des étiquettes de mesures).
-- Écrire des réponses courtes : elles doivent tenir dans une bulle.
+- Écrire des réponses courtes : 26 caractères au plus.
+- Lancer le test automatique : il vérifie tout le fichier.
+
+Si le fichier manque ou est illisible, `GeoQuiz.cs` utilise ses 24 questions de secours.
 
 Pour tester un niveau verrouillé sans le débloquer, utiliser « Effacer ma progression » sur l'écran des niveaux, ou supprimer les clés `GeoLab.*` des PlayerPrefs (**Edit > Clear All PlayerPrefs**).
 

@@ -63,6 +63,12 @@ namespace GeoLab
                     head.fieldOfView = 90f;
                     Debug.Log("GeoLab : casque simulé dans l'éditeur");
                 }
+                // Mode assis : la vue est remontée dès le départ.
+                if (GeoSettings.Seated)
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    GeoComfort.Recenter();
+                }
                 yield break;
             }
 
