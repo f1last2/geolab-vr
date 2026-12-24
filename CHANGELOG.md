@@ -32,6 +32,7 @@ Corrections issues d'un deuxième test de jeu complet (32 points), avec une mise
 - Niveaux verrouillés en bouton sombre et opaque avec cadenas ; fonds sombres sous les textes et les pages
 - Trophées : bon pluriel et **progression** (par exemple 1 / 5 entraînements) ; plus de « Record : 0 points »
 - Tutoriel : « Passer / Précédent » et « Suivant » de même taille ; réglages sans grand vide ; messages en bas de l'écran
+- Pages « Choisis un niveau » et « Choisis un thème » : le bloc de gauche (titre, profil, boutons) est **centré à la même hauteur** que la colonne de droite, et les boutons de droite sont répartis régulièrement
 
 **Tests** : téléphone 408 vérifications, casque simulé 407, ordinateur 72, aucun échec. Nouveaux contrôles : bulle touchée sans relâcher, bulle éteinte, recommencer, relancer depuis la leçon, thème suivant, figure posée sur le socle, variété des questions, météore manqué.
 

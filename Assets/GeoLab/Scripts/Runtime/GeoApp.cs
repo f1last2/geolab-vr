@@ -316,10 +316,11 @@ namespace GeoLab
         {
             var page = NewPage("Niveaux");
             GeoUI.Text(page, "Choisis un niveau !", GeoUI.TechFont, 34f, 756f, 110f, 1200f, 60f).fontStyle = FontStyles.Bold;
-            GeoUI.GradientTitle(page, "GEOLAB", 60f, 257f, 520f, 420f, 90f);
-            m_ProfileLabel = GeoUI.Text(page, "", GeoUI.TechFont, 19f, 257f, 585f, 420f, 30f);
+            // Les deux colonnes sont centrées sur la même ligne (y = 540) : le bloc de gauche face aux boutons de droite.
+            GeoUI.GradientTitle(page, "GEOLAB", 60f, 268f, 369f, 420f, 90f);
+            m_ProfileLabel = GeoUI.Text(page, "", GeoUI.TechFont, 19f, 268f, 449f, 420f, 30f);
             m_ProfileLabel.color = new Color(1f, 1f, 1f, 0.75f);
-            float[] rows = { 263f, 448f, 632f, 817f };
+            float[] rows = { 245f, 425f, 605f, 785f };
             for (int i = 0; i < 4; i++)
             {
                 int level = i + 1;
@@ -331,9 +332,9 @@ namespace GeoLab
                 m_LevelStatusBack[i] = GeoUI.Image(page, "Fond du statut", 1154f, rows[i] + 72f, 600f, 36f, GeoUI.RoundedFill, new Color(0.01f, 0.01f, 0.03f, 0.92f));
                 m_LevelStatus[i] = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 1154f, rows[i] + 72f, 600f, 32f);
             }
-            GeoUI.SecondaryButton(page, "MES TROPHÉES", 257f, 660f, 320f, 64f, () => Go(Page.Trophies));
-            GeoUI.SecondaryButton(page, "RÉGLAGES", 257f, 750f, 320f, 64f, () => Go(Page.Settings));
-            GeoUI.SecondaryButton(page, "CHANGER DE PROFIL", 257f, 892f, 320f, 58f, () => Back(Page.Type));
+            GeoUI.SecondaryButton(page, "MES TROPHÉES", 268f, 536f, 320f, 64f, () => Go(Page.Trophies));
+            GeoUI.SecondaryButton(page, "RÉGLAGES", 268f, 626f, 320f, 64f, () => Go(Page.Settings));
+            GeoUI.SecondaryButton(page, "CHANGER DE PROFIL", 268f, 727f, 320f, 58f, () => Back(Page.Type));
             return page;
         }
 
@@ -405,18 +406,22 @@ namespace GeoLab
             foreach (Transform child in page) Destroy(child.gameObject);
 
             GeoUI.Text(page, "Choisis un thème !", GeoUI.TechFont, 34f, 756f, 110f, 1200f, 60f).fontStyle = FontStyles.Bold;
-            GeoUI.GradientTitle(page, "NIVEAU " + level, 66f, 278f, 455f, 460f, 100f);
-            var type = GeoUI.Text(page, m_Intermediate ? "INTERMÉDIAIRE" : "DÉBUTANT", GeoUI.TechFont, 24f, 278f, 522f, 460f, 40f);
+            // Bloc de gauche centré sur la même ligne que les thèmes (y = 540).
+            GeoUI.GradientTitle(page, "NIVEAU " + level, 66f, 268f, 311f, 460f, 100f);
+            var type = GeoUI.Text(page, m_Intermediate ? "INTERMÉDIAIRE" : "DÉBUTANT", GeoUI.TechFont, 24f, 268f, 401f, 460f, 40f);
             type.color = new Color(1f, 1f, 1f, 0.7f);
 
             // Le défi de fin de niveau : un jeu de 6 questions.
-            GeoUI.GradientButton(page, "LANCER LE DÉFI", 278f, 615f, 400f, 76f, 0f, OpenQuiz);
+            GeoUI.GradientButton(page, "LANCER LE DÉFI", 268f, 499f, 400f, 76f, 0f, OpenQuiz);
             int count = GeoQuiz.QuestionCount;
             string next = level < GeoProgress.LevelCount ? $"débloque le niveau {level + 1}" : "termine GeoLab";
-            var status = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 278f, 686f, 480f, 50f);
+            var status = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 268f, 564f, 460f, 30f);
+            status.enableAutoSizing = true;
+            status.fontSizeMin = 15f;
+            status.fontSizeMax = 20f;
             // Entraînement : rejouer le mini-jeu librement, sans enjeu.
-            GeoUI.SecondaryButton(page, "ENTRAÎNEMENT", 278f, 775f, 400f, 76f, OpenPractice);
-            var practiceInfo = GeoUI.Text(page, "Questions au hasard, rien n'est enregistré", GeoUI.BodyFont, 18f, 278f, 832f, 480f, 30f);
+            GeoUI.SecondaryButton(page, "ENTRAÎNEMENT", 268f, 647f, 400f, 76f, OpenPractice);
+            var practiceInfo = GeoUI.Text(page, "Questions au hasard, rien n'est enregistré", GeoUI.BodyFont, 18f, 268f, 710f, 460f, 30f);
             practiceInfo.color = new Color(1f, 1f, 1f, 0.55f);
             if (GeoProgress.IsPassed(level, m_Intermediate))
             {
@@ -431,7 +436,7 @@ namespace GeoLab
             }
 
             var topics = GeoContent.Levels[level];
-            float[] rows = topics.Length == 3 ? new[] { 261f, 530f, 778f } : new[] { 390f, 680f };
+            float[] rows = topics.Length == 3 ? new[] { 290f, 540f, 790f } : new[] { 410f, 670f };
             for (int i = 0; i < topics.Length; i++)
             {
                 var topic = topics[i];
@@ -439,7 +444,7 @@ namespace GeoLab
                 GeoUI.Connector(page, 927f, rows[i], bend);
                 GeoUI.GradientButton(page, Spaced(topic.Name), 1155f, rows[i], 456f, 96f, 0f, () => OpenTopic(topic));
             }
-            GeoUI.SecondaryButton(page, "RETOUR", 278f, 892f, 240f, 58f, () => Back(Page.Levels));
+            GeoUI.SecondaryButton(page, "RETOUR", 268f, 790f, 240f, 58f, () => Back(Page.Levels));
             Go(Page.Level);
         }
 
