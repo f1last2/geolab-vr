@@ -1,0 +1,44 @@
+=== Test automatique GeoLab : mode téléphone, écran 1644 x 822 ===
+RÉUSSI  La banque de questions (questions.json) est valide
+RÉUSSI  Niveau 1 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 2 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 3 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Niveau 4 : 12 questions débutant et 9 intermédiaire
+RÉUSSI  Chaque question a une figure 3D (36 figures)
+RÉUSSI  En défi, aucune figure n'affiche la réponse
+RÉUSSI  Police des textes : les lettres fines sont assez épaisses pour s'afficher (I et l : 6.1 px dans l'atlas)
+RÉUSSI  Un tirage donne 2 questions faciles, 2 moyennes, 2 difficiles (1,1,2,2,3,3)
+RÉUSSI  Variété : aucune partie n'a deux questions qui commencent pareil (0 trouvée(s) sur 240 parties)
+RÉUSSI  Le démarrage mène à la connexion
+RÉUSSI  Se connecter mène au choix du profil
+RÉUSSI  Premier lancement : le tutoriel s'affiche
+RÉUSSI  Tutoriel : « Passer » devient « Précédent » après la première étape
+RÉUSSI  « Précédent » revient à l'étape d'avant
+RÉUSSI  Le tutoriel a 4 étapes
+RÉUSSI  « C'est parti ! » ferme le tutoriel et ouvre le choix des niveaux
+— Mise en page des pages Niveaux et Thèmes —
+RÉUSSI  Profil debutant : page des niveaux
+RÉUSSI  Page « Choisis un niveau » (debutant) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 858, milieu 529)
+RÉUSSI  Page « Choisis un niveau » (debutant) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 1 (debutant) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 1 (debutant) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 2 (debutant) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 2 (debutant) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 3 (debutant) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 3 (debutant) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 4 (debutant) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 4 (debutant) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Profil intermediaire : page des niveaux
+RÉUSSI  Page « Choisis un niveau » (intermediaire) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 858, milieu 529)
+RÉUSSI  Page « Choisis un niveau » (intermediaire) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 1 (intermediaire) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 1 (intermediaire) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 2 (intermediaire) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 2 (intermediaire) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 3 (intermediaire) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 3 (intermediaire) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Page « Choisis un thème », niveau 4 (intermediaire) : même bande verticale à gauche (200 → 860, milieu 530) et à droite (200 → 860, milieu 530)
+RÉUSSI  Page « Choisis un thème », niveau 4 (intermediaire) : les boutons de gauche sont centrés dans leur zone (milieu x = 313, attendu 313)
+RÉUSSI  Boutons uniformes : 22 boutons différents vus, tous au style commun (dégradé ou contour)
+
+=== TERMINÉ : 69 vérifications réussies, 0 échec(s), 17 captures ===

@@ -19,6 +19,8 @@ namespace GeoLab
     public class AutoTest : MonoBehaviour
     {
         public const string Flag = "GeoLab.AutoTest";
+        /// <summary>Mode « mise en page » : seulement les pages Niveaux et Thèmes, pour les deux profils et les 4 niveaux.</summary>
+        public const string LayoutFlag = "GeoLab.TestMiseEnPage";
         const string Folder = "Logs/AutoTest";
 
         readonly StringBuilder m_Log = new StringBuilder();
@@ -63,6 +65,12 @@ namespace GeoLab
             yield return Shot("profil");
             yield return Click("Bouton DÉBUTANT");
             yield return TestTutorial();
+            if (UnityEditor.EditorPrefs.GetBool(LayoutFlag, false))
+            {
+                yield return TestLayout();
+                yield return Finish();
+                yield break;
+            }
 
             if (!m_Short)
             {
@@ -719,6 +727,80 @@ namespace GeoLab
         }
 
         // ---------- Vérifications ----------
+
+        /// <summary>
+        /// Pages Niveaux et Thèmes, débutant et intermédiaire, niveaux 1 à 4 : le bloc de gauche et la colonne de droite
+        /// occupent la même bande verticale (même haut, même bas, même milieu), et le bloc de gauche est centré dans sa zone.
+        /// </summary>
+        IEnumerator TestLayout()
+        {
+            Note("— Mise en page des pages Niveaux et Thèmes —");
+            foreach (bool intermediate in new[] { false, true })
+            {
+                string profile = intermediate ? "intermediaire" : "debutant";
+                for (int level = 1; level <= GeoProgress.LevelCount; level++)
+                    GeoProgress.Record(level, intermediate, GeoQuiz.QuestionCount, GeoQuiz.QuestionCount, 900, 3);
+                if (intermediate)
+                {
+                    yield return Click("Bouton CHANGER DE PROFIL");
+                    yield return Click("Bouton INTERMÉDIAIRE");
+                }
+                else
+                {
+                    // On revient sur la page pour qu'elle affiche les niveaux ouverts.
+                    yield return Click("Bouton CHANGER DE PROFIL");
+                    yield return Click("Bouton DÉBUTANT");
+                }
+                Check(Active("Niveaux"), $"Profil {profile} : page des niveaux");
+                yield return new WaitForSeconds(0.4f);
+                CheckColumns("Niveaux", $"Page « Choisis un niveau » ({profile})");
+                yield return Shot($"mise-en-page-niveaux-{profile}");
+                for (int level = 1; level <= GeoProgress.LevelCount; level++)
+                {
+                    yield return Click("Bouton NIVEAU " + level);
+                    yield return new WaitForSeconds(0.4f);
+                    CheckColumns("Niveau choisi", $"Page « Choisis un thème », niveau {level} ({profile})");
+                    yield return Shot($"mise-en-page-niveau{level}-{profile}");
+                    yield return Click("Bouton RETOUR");
+                }
+            }
+        }
+
+        /// <summary>Compare le bloc de gauche (x &lt; 640) et la colonne de droite (x &gt; 900) d'une page.</summary>
+        void CheckColumns(string pageName, string label)
+        {
+            RectTransform page = null;
+            foreach (var rect in FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (rect.name == pageName && rect.gameObject.activeInHierarchy) page = rect;
+            if (page == null) { Fail(label + " : page introuvable"); return; }
+            float leftTop = float.MaxValue, leftBottom = float.MinValue, rightTop = float.MaxValue, rightBottom = float.MinValue;
+            float leftMin = float.MaxValue, leftMax = float.MinValue;
+            var corners = new Vector3[4];
+            foreach (Transform child in page)
+            {
+                if (!child.gameObject.activeSelf || child is not RectTransform rt) continue;
+                var text = child.GetComponent<TMP_Text>();
+                bool button = child.GetComponent<Button>() != null;
+                if (!button && (text == null || string.IsNullOrWhiteSpace(text.text))) continue;
+                rt.GetWorldCorners(corners);
+                Vector3 a = page.InverseTransformPoint(corners[0]), b = page.InverseTransformPoint(corners[2]);
+                // Coordonnées de la page : 0 en haut, vers le bas positif (comme dans GeoApp).
+                float top = page.rect.yMax - Mathf.Max(a.y, b.y), bottom = page.rect.yMax - Mathf.Min(a.y, b.y);
+                float x = (a.x + b.x) / 2f - page.rect.xMin;
+                if (top < 160f) continue; // le titre « Choisis… » au-dessus des colonnes
+                if (x < 640f)
+                {
+                    leftTop = Mathf.Min(leftTop, top); leftBottom = Mathf.Max(leftBottom, bottom);
+                    if (button) { leftMin = Mathf.Min(leftMin, Mathf.Min(a.x, b.x) - page.rect.xMin); leftMax = Mathf.Max(leftMax, Mathf.Max(a.x, b.x) - page.rect.xMin); }
+                }
+                else if (x > 900f) { rightTop = Mathf.Min(rightTop, top); rightBottom = Mathf.Max(rightBottom, bottom); }
+            }
+            float leftMiddle = (leftTop + leftBottom) / 2f, rightMiddle = (rightTop + rightBottom) / 2f;
+            Check(Mathf.Abs(leftTop - rightTop) <= 25f && Mathf.Abs(leftBottom - rightBottom) <= 25f && Mathf.Abs(leftMiddle - rightMiddle) <= 12f,
+                $"{label} : même bande verticale à gauche ({leftTop:0} → {leftBottom:0}, milieu {leftMiddle:0}) et à droite ({rightTop:0} → {rightBottom:0}, milieu {rightMiddle:0})");
+            float center = (leftMin + leftMax) / 2f;
+            Check(Mathf.Abs(center - 313f) <= 12f, $"{label} : les boutons de gauche sont centrés dans leur zone (milieu x = {center:0}, attendu 313)");
+        }
 
         static bool Active(string pageName)
         {

@@ -39,6 +39,9 @@ Après un clonage, les étapes 1 et 2 sont déjà faites : leurs résultats sont
 
 ## Test automatique
 
+> **GeoLab > Tests > Vérifier la mise en page (téléphone)** : ouvre la page des niveaux et les 4 pages de thèmes, pour les deux profils, vérifie que les deux colonnes ont le même haut, le même bas et le même milieu, et fait une capture de chaque page (rapport : `docs/tests/rapport-mise-en-page.txt`, planche : `docs/images/mise-en-page-niveaux-themes.jpg`).
+
+
 Le test automatique (`AutoTest.cs`, éditeur seulement) joue à la place d'un élève, sans toucher à la souris :
 
 1. Choisir le format de la vue **Game** (par exemple **18:9 Landscape** pour un téléphone).

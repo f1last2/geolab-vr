@@ -300,14 +300,24 @@ public static class GeoLabSetup
     static void AutoTestHeadset()
     {
         EditorPrefs.SetBool("GeoLab.TestCasque", true);
+        EditorPrefs.SetBool(AutoTest.LayoutFlag, false);
         EditorPrefs.SetBool(PhoneTestKey, false);
         EditorPrefs.SetBool(AutoTest.Flag, true);
         File.WriteAllText(Report, "Test automatique lancé (casque simulé), voir Logs/AutoTest/rapport.txt");
         EditorApplication.isPlaying = true;
     }
 
-    static void RunAutoTest(bool phone)
+    /// <summary>Pages Niveaux et Thèmes, pour les deux profils et les 4 niveaux : captures et contrôle du centrage.</summary>
+    [MenuItem("GeoLab/Tests/Vérifier la mise en page (téléphone)", priority = 53)]
+    static void AutoTestLayout()
     {
+        EditorPrefs.SetBool(AutoTest.LayoutFlag, true);
+        RunAutoTest(true, true);
+    }
+
+    static void RunAutoTest(bool phone, bool layout = false)
+    {
+        if (!layout) EditorPrefs.SetBool(AutoTest.LayoutFlag, false);
         EditorPrefs.SetBool("GeoLab.TestCasque", false);
         EditorPrefs.SetBool(PhoneTestKey, phone);
         EditorPrefs.SetBool(AutoTest.Flag, true);

@@ -47,7 +47,7 @@ RÉUSSI  Défi 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles restent dans l'écran
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne se cachent pas entre elles
-RÉUSSI  « Écouter » lit la question et ses réponses (« Combien d'angles droits a un carré ? Les réponses : 4 ; 2 ; … »)
+RÉUSSI  « Écouter » lit la question et ses réponses (« Cette ligne passe par deux points et continue sans fin des d… »)
 RÉUSSI  Défi 1, question 1 : réponse juste bien comptée
 RÉUSSI  Une vibration accompagne le tir et la réponse
 RÉUSSI  Pause : les bulles sont cachées et le jeu est arrêté
@@ -81,13 +81,13 @@ RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 2 : résultat raté (5/6, 983 points)
+RÉUSSI  Défi 2 : résultat raté (5/6, 985 points)
 RÉUSSI  Une erreur au défi 2 laisse le niveau 3 verrouillé
 RÉUSSI  Défi raté : le bouton principal propose « RELANCER LE DÉFI » (il dit « RELANCER LE DÉFI »)
 RÉUSSI  Défi raté : pas de « nouveau record »
-RÉUSSI  Défi raté : la figure ratée (cube) reste sur le socle
+RÉUSSI  Défi raté : la figure ratée (pave) reste sur le socle
 RÉUSSI  Défi raté : le résultat rappelle la question ratée avec sa bonne réponse
-RÉUSSI  « Revoir la leçon » ouvre la leçon de la figure ratée (cube)
+RÉUSSI  « Revoir la leçon » ouvre la leçon de la figure ratée (pave)
 RÉUSSI  Leçon ouverte après un défi raté : le bouton « Relancer le défi » est là
 RÉUSSI  Défi 2 : l'intro du mini-jeu « PLUIE DE BULLES » s'affiche
 RÉUSSI  Défi 2 : 6 questions de la plus facile à la plus difficile (1,1,2,2,3,3)
@@ -103,7 +103,7 @@ RÉUSSI  Défi 2, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 2, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 2 : résultat réussi (6/6, 1230 points)
+RÉUSSI  Défi 2 : résultat réussi (6/6, 1232 points)
 RÉUSSI  Deuxième partie du défi 2 : de nouvelles questions sont tirées (6 sur 6 changent)
 RÉUSSI  Réussir le défi 2 débloque le niveau 3
 RÉUSSI  Trophée « Sans indice » gagné au défi 2
@@ -142,13 +142,13 @@ RÉUSSI  Défi 4, question 3 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 4 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 5 : réponse juste bien comptée
 RÉUSSI  Défi 4, question 6 : réponse juste bien comptée
-RÉUSSI  Défi 4 : résultat réussi (6/6, 1200 points)
+RÉUSSI  Défi 4 : résultat réussi (6/6, 1178 points)
 RÉUSSI  Le défi 4 annonce la fin de GeoLab
 RÉUSSI  Trophée « Champion » gagné après les 4 défis
 RÉUSSI  Le bouton du résultat dit « RETOUR AUX NIVEAUX » (il dit « RETOUR AUX NIVEAUX »)
 RÉUSSI  Retour au choix des niveaux
 RÉUSSI  Entraînement 1 : l'intro du mini-jeu « TIR FORAIN » s'affiche
-RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,2,2,3,3,3)
+RÉUSSI  Entraînement 1 : 6 questions de la plus facile à la plus difficile (1,1,1,2,3,3)
 RÉUSSI  Entraînement 1 : pendant l'intro, le socle est vide (la figure de la première question n'est pas dévoilée)
 RÉUSSI  Entraînement 1 : le jeu démarre après « 3, 2, 1, GO »
 RÉUSSI  Défi 1 (TIR FORAIN), question 1 : les bulles ne passent pas sur le panneau
