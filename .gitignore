@@ -28,3 +28,6 @@
 *.unitypackage
 /_git/
 .utmp/
+
+# Les APK publiés pour le téléchargement
+!telechargements/*.apk
