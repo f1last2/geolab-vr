@@ -40,7 +40,7 @@ namespace GeoLab
             {
                 // ----- Lignes -----
                 case "segment":
-                    b.Edge(V(-2, 0), V(2, 0)); b.Point(V(-2, 0), "A"); b.Point(V(2, 0), "B");
+                    b.Edge(V(-2, 0), V(2, 0), EdgeColor, 0.075f); b.Point(V(-2, 0), "A"); b.Point(V(2, 0), "B");
                     if (intermediate) b.Label("AB = 4 cm", V(0, -0.6f), 0.35f, HelperColor);
                     break;
                 case "droite":
@@ -52,26 +52,26 @@ namespace GeoLab
                     break;
                 case "paralleles":
                     b.Line(V(-3, 0.8f), V(3, 0.8f), true, true); b.Line(V(-3, -0.8f), V(3, -0.8f), true, true, HelperColor);
-                    b.Label("(d1)", V(3.4f, 0.8f), 0.35f, EdgeColor); b.Label("(d2)", V(3.4f, -0.8f), 0.35f, HelperColor);
+                    b.Label("(d1)", V(4.25f, 0.8f), 0.45f, EdgeColor); b.Label("(d2)", V(4.25f, -0.8f), 0.45f, HelperColor);
                     if (intermediate) { b.Dashed(V(-1, 0.8f), V(-1, -0.8f)); b.Dashed(V(1.5f, 0.8f), V(1.5f, -0.8f)); }
                     break;
                 case "perpendiculaires":
                     b.Line(V(-3, 0), V(3, 0), true, true); b.Line(V(0, -2.2f), V(0, 2.2f), true, true, HelperColor);
                     b.RightAngle(Vector3.zero, Vector3.right, Vector3.up, 0.45f);
-                    b.Label("(d1)", V(3.3f, 0.35f), 0.35f, EdgeColor); b.Label("(d2)", V(0.45f, 2.4f), 0.35f, HelperColor);
+                    b.Label("(d1)", V(4.25f, 0f), 0.45f, EdgeColor); b.Label("(d2)", V(0f, 3.15f), 0.45f, HelperColor);
                     break;
                 case "secantes":
                     b.Line(V(-3, -1.2f), V(3, 1.2f), true, true); b.Line(V(-2.5f, 1.8f), V(2.5f, -1.8f), true, true, HelperColor);
-                    b.Point(Vector3.zero, "I");
+                    b.Point(Vector3.zero, "I", Vector3.up);
                     break;
 
                 // ----- Polygones et figures planes -----
                 case "triangle": b.Polygon(Poly(V(-2, -1.4f), V(2.2f, -1.4f), V(0.4f, 1.8f)), "ABC", intermediate); break;
                 case "carre": b.Polygon(Regular(4, 2f, 45f), "ABCD", intermediate); if (intermediate) { b.Dashed(V(-1.41f, -1.41f), V(1.41f, 1.41f)); b.Dashed(V(1.41f, -1.41f), V(-1.41f, 1.41f)); } break;
                 case "rectangle": b.Polygon(Rect(5, 2.6f), "ABCD", intermediate); break;
-                case "pentagone": b.Polygon(Regular(5, 2f, 90f), "ABCDE", intermediate); break;
+                case "pentagone": b.Polygon(Regular(5, 2f, 180f), "ABCDE", intermediate); break;
                 case "hexagone": b.Polygon(Regular(6, 2f, 90f), "ABCDEF", intermediate); break;
-                case "equilateral": b.Polygon(Regular(3, 2.2f, 90f), "ABC", intermediate); if (intermediate) b.Label("60°", V(0, 1.1f), 0.3f, HelperColor); break;
+                case "equilateral": b.Polygon(Regular(3, 2.2f, 180f), "ABC", intermediate); if (intermediate) b.Label("60°", V(0, 0.9f), 0.3f, HelperColor); break;
                 case "trianglerectangle":
                     b.Polygon(Poly(V(-2, -1.4f), V(2, -1.4f), V(-2, 1.6f)), "ABC", intermediate);
                     b.RightAngle(V(-2, -1.4f), Vector3.right, Vector3.up, 0.4f);
@@ -81,7 +81,7 @@ namespace GeoLab
                 case "parallelogramme": b.Polygon(Poly(V(-2.6f, -1.2f), V(1.4f, -1.2f), V(2.6f, 1.2f), V(-1.4f, 1.2f)), "ABCD", intermediate); break;
                 case "trapeze": b.Polygon(Poly(V(-2.6f, -1.2f), V(2.6f, -1.2f), V(1.2f, 1.2f), V(-1.2f, 1.2f)), "ABCD", intermediate); if (intermediate) b.Dashed(V(-1.2f, 1.2f), V(-1.2f, -1.2f)); break;
                 case "cercle":
-                    b.Disc(2f); b.Point(Vector3.zero, "O"); b.Edge(Vector3.zero, V(2, 0), HelperColor);
+                    b.Disc(2f); b.Point(Vector3.zero, "O", new Vector3(-1f, 1f, 0f)); b.Edge(Vector3.zero, V(2, 0), HelperColor);
                     b.Label("rayon", V(1, 0.35f), 0.3f, HelperColor);
                     break;
 
@@ -92,7 +92,7 @@ namespace GeoLab
                     b.Label("4 cm", V(0, 1.45f), 0.35f, HelperColor); b.Label("2 cm", V(-2.55f, 0), 0.35f, HelperColor);
                     break;
                 case "cercle_mesures":
-                    b.Disc(2f); b.Point(Vector3.zero, "O"); b.Edge(V(-2, 0), V(2, 0), HelperColor);
+                    b.Disc(2f); b.Point(Vector3.zero, "O", Vector3.down); b.Edge(V(-2, 0), V(2, 0), HelperColor);
                     b.Label("diamètre = 2 × rayon", V(0, 0.4f), 0.28f, HelperColor);
                     break;
                 case "aire_rectangle":
@@ -106,15 +106,15 @@ namespace GeoLab
                     break;
                 case "angle":
                     b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, Polar(60f, 3f), false, true, HelperColor);
-                    b.Arc(Vector3.zero, 0.9f, 0f, 60f); b.Point(Vector3.zero, "O"); b.Label("60°", Polar(30f, 1.35f), 0.35f, Color.white);
+                    b.Arc(Vector3.zero, 0.9f, 0f, 60f); b.Point(Vector3.zero, "O", new Vector3(-1f, -1f, 0f)); b.Label("60°", Polar(30f, 1.35f), 0.35f, Color.white);
                     break;
                 case "angle_obtus":
                     b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, Polar(120f, 3f), false, true, HelperColor);
-                    b.Arc(Vector3.zero, 0.9f, 0f, 120f); b.Point(Vector3.zero, "O"); b.Label("120°", Polar(60f, 1.35f), 0.35f, Color.white);
+                    b.Arc(Vector3.zero, 0.9f, 0f, 120f); b.Point(Vector3.zero, "O", Vector3.down); b.Label("120°", Polar(60f, 1.35f), 0.35f, Color.white);
                     break;
                 case "angle_plat":
                     b.Line(Vector3.zero, V(3, 0), false, true); b.Line(Vector3.zero, V(-3, 0), false, true, HelperColor);
-                    b.Arc(Vector3.zero, 0.9f, 0f, 180f); b.Point(Vector3.zero, "O"); b.Label("180°", V(0, 1.3f), 0.35f, Color.white);
+                    b.Arc(Vector3.zero, 0.9f, 0f, 180f); b.Point(Vector3.zero, "O", Vector3.down); b.Label("180°", V(0, 1.3f), 0.35f, Color.white);
                     break;
                 case "volume_cube": b.UnitCubes(3, 3, 3); break;
                 case "volume_pave": b.UnitCubes(4, 2, 2); break;
@@ -128,7 +128,7 @@ namespace GeoLab
                 case "pave": b.Box(4.4f, 2.2f, 2.6f); break;
                 case "sphere": b.Sphere(1.9f); break;
                 case "pyramide": b.Pyramid(3f, 3f); break;
-                case "prisme": b.Prism(Regular(3, 1.6f, 90f), 3.4f); break;
+                case "prisme": b.Prism(Regular(3, 1.6f, 180f), 3.4f); break;
                 case "cylindre": b.Cylinder(1.4f, 3f); break;
                 case "cone": b.Cone(1.6f, 3.2f); break;
 
@@ -140,6 +140,7 @@ namespace GeoLab
                     var image = new List<Vector2>();
                     foreach (var p in shape) image.Add(new Vector2(-p.x, p.y));
                     b.Polygon(image, "", false, ImageColor);
+                    b.ImageLetters(image, "A'B'C'");
                     b.Mirror(4.2f);
                     foreach (var p in shape) b.Dashed(new Vector3(p.x, p.y), new Vector3(-p.x, p.y));
                     break;
@@ -151,7 +152,8 @@ namespace GeoLab
                     var image = new List<Vector2>();
                     foreach (var p in shape) image.Add(-p);
                     b.Polygon(image, "", false, ImageColor);
-                    b.Point(Vector3.zero, "O");
+                    b.ImageLetters(image, "A'B'C'");
+                    b.Point(Vector3.zero, "O", new Vector3(0.3f, 1f, 0f));
                     foreach (var p in shape) b.Dashed(new Vector3(p.x, p.y), new Vector3(-p.x, -p.y));
                     break;
                 }
@@ -220,12 +222,16 @@ namespace GeoLab
                 renderer.SetPropertyBlock(block);
             }
 
-            public void Point(Vector3 at, string name)
+            /// <param name="outward">Direction où écrire la lettre (vers l'extérieur de la figure). Par défaut : au-dessus.</param>
+            public void Point(Vector3 at, string name, Vector3? outward = null)
             {
                 var go = Piece("Point " + name, PrimitiveType.Sphere, GlowMaterial, PointColor);
                 go.transform.localPosition = at;
-                go.transform.localScale = Vector3.one * 0.22f;
-                if (!string.IsNullOrEmpty(name)) Label(name, at + new Vector3(-0.3f, 0.35f, 0f), 0.42f, Color.white);
+                go.transform.localScale = Vector3.one * 0.24f;
+                if (string.IsNullOrEmpty(name)) return;
+                var direction = outward.HasValue && outward.Value.sqrMagnitude > 0.0001f ? outward.Value.normalized : Vector3.up;
+                // La lettre est écartée du sommet : elle ne recouvre ni le point ni les côtés.
+                Label(name, at + direction * 0.62f, 0.5f, Color.white);
             }
 
             public void Edge(Vector3 a, Vector3 b) => Edge(a, b, EdgeColor);
@@ -242,7 +248,7 @@ namespace GeoLab
             public void Line(Vector3 a, Vector3 b, bool arrowA, bool arrowB, Color? color = null)
             {
                 var c = color ?? EdgeColor;
-                Edge(a, b, c);
+                Edge(a, b, c, 0.075f);
                 if (arrowA) Arrow(a, a - b, c);
                 if (arrowB) Arrow(b, b - a, c);
             }
@@ -253,7 +259,7 @@ namespace GeoLab
                 go.transform.SetParent(m_Parent, false);
                 go.transform.localPosition = at;
                 go.transform.localRotation = Quaternion.FromToRotation(Vector3.up, direction);
-                go.transform.localScale = Vector3.one * 0.32f;
+                go.transform.localScale = Vector3.one * 0.36f;
                 go.GetComponent<MeshFilter>().sharedMesh = Meshes.Cone(1f, 1.6f, 16);
                 Paint(go.GetComponent<MeshRenderer>(), GlowMaterial, color);
             }
@@ -303,10 +309,32 @@ namespace GeoLab
                 go.GetComponent<MeshFilter>().sharedMesh = Meshes.Extrude(points, 0.06f, false);
                 Paint(go.GetComponent<MeshRenderer>(), FaceMaterial, face ?? FaceColor);
                 Outline(points, face.HasValue ? HelperColor : EdgeColor, false);
+                var center = Vector2.zero;
+                foreach (var p in points) center += p;
+                center /= points.Count;
                 for (int i = 0; i < points.Count; i++)
                 {
                     string name = i < letters.Length ? letters[i].ToString() : "";
-                    if (letters.Length > 0) Point(points[i], name);
+                    if (letters.Length == 0) continue;
+                    // Vers l'extérieur : bissectrice de l'angle du sommet (marche aussi pour les figures allongées).
+                    Vector2 prev = points[(i + points.Count - 1) % points.Count], next = points[(i + 1) % points.Count];
+                    Vector2 bisector = ((points[i] - prev).normalized + (points[i] - next).normalized);
+                    if (bisector.sqrMagnitude < 0.0001f) bisector = points[i] - center;
+                    if (Vector2.Dot(bisector, points[i] - center) < 0f) bisector = -bisector;
+                    Point(points[i], name, bisector);
+                }
+            }
+
+            /// <summary>Lettres de l'image (A', B', C') : vers l'extérieur, en bleu comme l'image.</summary>
+            public void ImageLetters(List<Vector2> points, string letters)
+            {
+                var center = Vector2.zero;
+                foreach (var p in points) center += p;
+                center /= points.Count;
+                for (int i = 0; i < points.Count && i * 2 + 1 < letters.Length; i++)
+                {
+                    Vector3 direction = (points[i] - center).normalized;
+                    Label(letters.Substring(i * 2, 2), (Vector3)points[i] + direction * 0.68f, 0.46f, HelperColor);
                 }
             }
 

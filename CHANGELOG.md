@@ -1,5 +1,40 @@
 # Journal des versions
 
+## Version 1.6, 24 décembre 2026
+
+Corrections issues d'un deuxième test de jeu complet (32 points), avec une mise en page revue écran par écran.
+
+**Jeu**
+- Les bulles réagissent **dès qu'on appuie** dessus, même si elles bougent (avant, le clic était perdu si la bulle avait glissé sous le doigt)
+- Après la première erreur, un bouton **« Recommencer le défi »** apparaît sous le message (plus besoin de chercher la pause) ; « Défi perdu » n'est plus écrit deux fois
+- Au plus **une question jumelle** par partie (« Combien de côtés a ce polygone ? » une seule fois)
+- **Pluie de météores** : laisser passer le bon météore fait baisser le bonus vitesse (−6 s), l'écran clignote en rouge
+- Sur ordinateur, les **touches 1 à 4** sont dans de grandes pastilles dorées ; les réponses longues restent lisibles
+- Indice : « deux mauvaises bulles sont éteintes » ; toucher une bulle éteinte fait un petit son, sans rien compter
+- L'intro du mini-jeu ne dévoile plus la figure de la première question
+- Le **résultat** rappelle les questions ratées avec leur bonne réponse
+
+**Figures**
+- Les lettres A, B, C… sont écartées **vers l'extérieur** de la figure (elles ne cachent plus les sommets) ; (d1) et (d2) sont après les flèches
+- Le **socle monte jusque sous la figure** : elle est posée dessus ; colonne opaque, sans points blancs
+- Droites plus épaisses ; triangle équilatéral, pentagone et prisme **pointe en haut** ; symétries avec **A', B', C'**
+- En défi, les figures sont un peu plus petites et ne touchent plus les bulles ; faces moins brillantes
+
+**Leçons**
+- Titres longs sur une seule ligne ; mise en page resserrée, boutons de même taille sur une grille
+- Sur la dernière figure : **« Thème suivant »**, puis **« Faire le défi »** après le dernier thème
+- Leçon ouverte après un défi raté : **« Relancer le défi »** à côté du retour
+- Bouton grisé vraiment gris ; l'encadré explique comment replier le patron ; « Grand texte » agrandit aussi l'encadré
+
+**Menus**
+- Les consignes s'adaptent à l'appareil : « Touche » (téléphone), « Clique » (ordinateur), « Appuie » (casque)
+- Connexion de démonstration expliquée (« pas besoin de compte ») ; toucher un champ le rappelle
+- Niveaux verrouillés en bouton sombre et opaque avec cadenas ; fonds sombres sous les textes et les pages
+- Trophées : bon pluriel et **progression** (par exemple 1 / 5 entraînements) ; plus de « Record : 0 points »
+- Tutoriel : « Passer / Précédent » et « Suivant » de même taille ; réglages sans grand vide ; messages en bas de l'écran
+
+**Tests** : téléphone 408 vérifications, casque simulé 407, ordinateur 72, aucun échec. Nouveaux contrôles : bulle touchée sans relâcher, bulle éteinte, recommencer, relancer depuis la leçon, thème suivant, figure posée sur le socle, variété des questions, météore manqué.
+
 ## Version 1.5, 24 décembre 2026
 
 Corrections issues d'une partie complète jouée comme un testeur, écran par écran.
@@ -30,7 +65,7 @@ Corrections issues d'une partie complète jouée comme un testeur, écran par é
 - Réglages : volume des sons et de la musique sur 4 niveaux, option **grand texte**, et « Effacer ma progression » avec confirmation
 - Un dessin différent pour chaque trophée ; titre « NIVEAU 1 » bien espacé ; tutoiement partout
 
-**Tests** : téléphone 390 vérifications, casque simulé 389, ordinateur 68, aucun échec.
+**Tests** : téléphone 390 vérifications, casque simulé 389, ordinateur 68, aucun échec. (Pas d'APK publié pour la 1.5 : ses corrections sont dans la 1.6.)
 
 ## Version 1.4, 23 décembre 2026
 

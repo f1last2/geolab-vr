@@ -51,6 +51,9 @@ namespace GeoLab
         /// <summary>Vrai pendant l'étude d'une figure.</summary>
         public static bool StudyOpen { get; set; }
 
+        /// <summary>Le bon verbe pour l'appareil : « Touche » (téléphone), « Clique » (ordinateur), « Appuie » (casque).</summary>
+        public static string Verb(string touch, string desktop, string headset) => Touch ? touch : Desktop ? desktop : headset;
+
         void Start()
         {
             m_MenuBackground = LoadSprite("fond_menu");
@@ -73,8 +76,8 @@ namespace GeoLab
             m_Pages[Page.Tutorial] = GeoUI.Stretch(m_Main.transform, "Tutoriel");
 
             // Messages : texte blanc sur une pastille sombre, un peu au-dessus du bas de l'écran.
-            m_ToastBack = GeoUI.Image(m_Main.transform, "Fond du message", 756f, 900f, 900f, 58f, GeoUI.RoundedFill, new Color(0.05f, 0.03f, 0.12f, 0.95f));
-            m_Toast = GeoUI.Text(m_Main.transform, "", GeoUI.BodyFont, 23f, 756f, 900f, 1240f, 58f);
+            m_ToastBack = GeoUI.Image(m_Main.transform, "Fond du message", 756f, 952f, 900f, 56f, GeoUI.RoundedFill, new Color(0.05f, 0.03f, 0.12f, 0.95f));
+            m_Toast = GeoUI.Text(m_Main.transform, "", GeoUI.BodyFont, 23f, 756f, 952f, 1240f, 56f);
             m_Toast.color = Color.white;
             m_ToastBack.gameObject.SetActive(false);
 
@@ -113,6 +116,7 @@ namespace GeoLab
                 m_ToastBack.gameObject.SetActive(false);
             }
         }
+
 
         // ---------- Outils ----------
 
@@ -253,24 +257,31 @@ namespace GeoLab
         {
             var page = NewPage("Connexion");
             GeoUI.GradientTitle(page, "GEOLAB", 60f, 756f, 307f, 400f, 80f);
-            GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 471f, 482f, 62f);
-            GeoUI.Field(page, "MOT DE PASSE", true, 753f, 561f, 482f, 62f);
-            GeoUI.GradientButton(page, "SE CONNECTER", 753f, 683f, 482f, 64f, 0f, () => Go(Page.Type));
+            // Version de démonstration : les champs ne se remplissent pas, on le dit clairement.
+            DemoField(GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 446f, 482f, 62f));
+            DemoField(GeoUI.Field(page, "MOT DE PASSE", true, 753f, 536f, 482f, 62f));
+            var demo = GeoUI.Text(page, "Démo : pas besoin de compte, les champs restent vides.", GeoUI.BodyFont, 19f, 753f, 602f, 560f, 30f);
+            demo.color = QuizColors.Gold;
+            GeoUI.GradientButton(page, "SE CONNECTER", 753f, 683f, 482f, 64f, 0f, () => { Toast("Connexion de démonstration : bienvenue !"); Go(Page.Type); });
             GeoUI.TextButton(page, "Mot de passe oublié ?", GeoUI.BodyFont, 20f, 880f, 742f, 240f, 40f,
-                () => Toast("Cette version de démonstration n'enregistre pas de compte : touche « SE CONNECTER »."), TextAlignmentOptions.Right);
+                () => Toast("Cette version de démonstration n'enregistre pas de compte : " + Verb("touche", "clique sur", "choisis") + " « SE CONNECTER »."), TextAlignmentOptions.Right);
             GeoUI.TextButton(page, "C'est ma première fois !", GeoUI.BodyFont, 21f, 753f, 845f, 360f, 44f, () => Go(Page.SignUp));
             return page;
         }
+
+        /// <summary>Toucher un champ explique qu'il n'y a rien à écrire dans la démo.</summary>
+        void DemoField(Image field) => field.GetComponent<Button>().onClick.AddListener(() =>
+            Toast("Démo : rien à écrire ici. " + Verb("Touche", "Clique sur", "Choisis") + " le grand bouton pour continuer."));
 
         RectTransform BuildSignUp()
         {
             var page = NewPage("Inscription");
             GeoUI.GradientTitle(page, "GEOLAB", 60f, 756f, 257f, 400f, 80f);
-            GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 396f, 482f, 62f);
-            GeoUI.Field(page, "ADRESSE E-MAIL", GeoUI.FieldIcon.Mail, 753f, 490f, 482f, 62f);
-            GeoUI.Field(page, "MOT DE PASSE", true, 753f, 581f, 482f, 62f);
-            GeoUI.Field(page, "CONFIRMER LE MOT DE PASSE", true, 753f, 673f, 482f, 62f);
-            GeoUI.GradientButton(page, "S'INSCRIRE", 753f, 794f, 482f, 64f, 0f, () => Go(Page.Type));
+            DemoField(GeoUI.Field(page, "NOM D'UTILISATEUR", false, 753f, 396f, 482f, 62f));
+            DemoField(GeoUI.Field(page, "ADRESSE E-MAIL", GeoUI.FieldIcon.Mail, 753f, 490f, 482f, 62f));
+            DemoField(GeoUI.Field(page, "MOT DE PASSE", true, 753f, 581f, 482f, 62f));
+            DemoField(GeoUI.Field(page, "CONFIRMER LE MOT DE PASSE", true, 753f, 673f, 482f, 62f));
+            GeoUI.GradientButton(page, "S'INSCRIRE", 753f, 794f, 482f, 64f, 0f, () => { Toast("Inscription de démonstration : bienvenue !"); Go(Page.Type); });
             GeoUI.TextButton(page, "J'ai déjà un compte", GeoUI.BodyFont, 21f, 753f, 880f, 360f, 44f, () => Back(Page.Login));
             return page;
         }
@@ -317,7 +328,7 @@ namespace GeoLab
                 m_LevelButtons[i].gameObject.AddComponent<CanvasGroup>();
                 // Cadenas sur les niveaux fermés.
                 m_LevelLocks[i] = GeoUI.Image(m_LevelButtons[i].transform, "Cadenas", 44f, 48f, 34f, 34f, GeoUI.LockSprite, Color.white);
-                m_LevelStatusBack[i] = GeoUI.Image(page, "Fond du statut", 1154f, rows[i] + 72f, 600f, 34f, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.75f));
+                m_LevelStatusBack[i] = GeoUI.Image(page, "Fond du statut", 1154f, rows[i] + 72f, 600f, 36f, GeoUI.RoundedFill, new Color(0.01f, 0.01f, 0.03f, 0.92f));
                 m_LevelStatus[i] = GeoUI.Text(page, "", GeoUI.BodyFont, 20f, 1154f, rows[i] + 72f, 600f, 32f);
             }
             GeoUI.SecondaryButton(page, "MES TROPHÉES", 257f, 660f, 320f, 64f, () => Go(Page.Trophies));
@@ -333,12 +344,14 @@ namespace GeoLab
             {
                 int level = i + 1;
                 bool open = GeoProgress.IsUnlocked(level, m_Intermediate);
-                m_LevelButtons[i].GetComponent<CanvasGroup>().alpha = open ? 1f : 0.45f;
+                // Niveau fermé : bouton sombre et opaque (le décor ne passe pas à travers), avec un cadenas.
+                m_LevelButtons[i].GetComponent<CanvasGroup>().alpha = 1f;
+                GeoUI.SetButtonStyle(m_LevelButtons[i], open);
                 m_LevelLocks[i].gameObject.SetActive(!open);
                 var status = m_LevelStatus[i];
                 if (!open)
                 {
-                    status.text = $"Verrouillé : réussis le défi du niveau {level - 1} à 100 %";
+                    status.text = $"Verrouillé : réussis le défi du niveau {level - 1}";
                     status.color = new Color(1f, 1f, 1f, 0.7f);
                 }
                 else if (GeoProgress.IsPassed(level, m_Intermediate))
@@ -354,8 +367,9 @@ namespace GeoLab
                     status.color = QuizColors.Gold;
                 }
                 // Pastille sombre à la taille du texte : les lignes du décor ne passent plus dessus.
-                status.ForceMeshUpdate();
-                m_LevelStatusBack[i].rectTransform.sizeDelta = new Vector2(status.preferredWidth + 28f, 34f);
+                // (GetPreferredValues marche aussi quand la page est encore cachée.)
+                float width = status.GetPreferredValues(status.text, 600f, 32f).x;
+                m_LevelStatusBack[i].rectTransform.sizeDelta = new Vector2(Mathf.Min(width + 32f, 640f), 36f);
             }
             m_ProfileLabel.text = "PROFIL : " + (m_Intermediate ? "INTERMÉDIAIRE" : "DÉBUTANT");
         }
@@ -368,7 +382,7 @@ namespace GeoLab
                 m_ResetArmedUntil = Time.time + 5f;
                 GeoAudio.Play(GeoAudio.Click);
                 if (m_ResetLabel != null) { m_ResetLabel.text = "CONFIRMER ?"; m_ResetLabel.color = QuizColors.Bad; }
-                Toast("Touche encore une fois pour effacer toute ta progression.");
+                Toast(Verb("Touche", "Clique", "Appuie") + " encore une fois pour effacer toute ta progression.");
                 return;
             }
             m_ResetArmedUntil = 0f;
@@ -406,7 +420,8 @@ namespace GeoLab
             practiceInfo.color = new Color(1f, 1f, 1f, 0.55f);
             if (GeoProgress.IsPassed(level, m_Intermediate))
             {
-                status.text = $"Défi réussi !  Record : {GeoProgress.BestPoints(level, m_Intermediate)} points";
+                int record = GeoProgress.BestPoints(level, m_Intermediate);
+                status.text = record > 0 ? $"Défi réussi !  Record : {record} points" : "Défi réussi !";
                 status.color = QuizColors.Good;
             }
             else
@@ -459,6 +474,7 @@ namespace GeoLab
         public void ReviewFigure(int level, string figureId)
         {
             if (!FindFigure(level, figureId, out int foundLevel, out var topic, out int index)) return;
+            m_RetryLevel = level;
             m_Quiz.Close();
             m_Viewer.Clear();
             GeoAudio.Play(GeoAudio.Click);
@@ -466,7 +482,18 @@ namespace GeoLab
             OpenLevel(foundLevel);
             Show(Page.Study);
             StudyOpen = true;
-            m_Study.Open(foundLevel, topic, m_Intermediate, index);
+            m_Study.Open(foundLevel, topic, m_Intermediate, index, true);
+        }
+
+        int m_RetryLevel = 1;
+
+        /// <summary>Depuis la leçon : « Faire le défi » (niveau en cours) ou « Relancer le défi » (le défi qui vient d'être raté).</summary>
+        public void StartQuizFromStudy(bool retry)
+        {
+            m_Study.Close();
+            m_Viewer.Clear();
+            if (retry && m_RetryLevel != m_Level) OpenLevel(m_RetryLevel);
+            OpenQuiz();
         }
 
         void OpenQuiz()
@@ -494,7 +521,7 @@ namespace GeoLab
             m_ResetLabel = null;
             m_ResetArmedUntil = 0f;
             // Fond sombre : les lignes du décor ne passent plus derrière les textes.
-            GeoUI.Image(page, "Fond des réglages", 756f, 500f, 1260f, 800f, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.62f));
+            GeoUI.Image(page, "Fond des réglages", 756f, 500f, 1260f, 800f, GeoUI.RoundedFill, new Color(0.01f, 0.01f, 0.03f, 0.9f));
             GeoUI.GradientTitle(page, "RÉGLAGES", 60f, 756f, 100f, 800f, 90f);
 
             bool vr = !Desktop;
@@ -559,7 +586,8 @@ namespace GeoLab
                 recenter.name = "Bouton RECENTRER LA VUE";
             }
             GeoUI.SecondaryButton(page, "REVOIR LE TUTORIEL", vr ? 1010f : 756f, bottom, 420f, 72f, () => OpenTutorial(Page.Settings));
-            GeoUI.SecondaryButton(page, "RETOUR", 756f, 915f, 240f, 58f, () => Back(Page.Levels));
+            // Le retour suit juste après les réglages : pas de grand vide en bas de l'écran.
+            GeoUI.SecondaryButton(page, "RETOUR", 756f, Mathf.Min(bottom + 92f, 935f), 240f, 58f, () => Back(Page.Levels));
         }
 
         static string OnOff(bool value) => value ? "OUI" : "NON";
@@ -571,9 +599,9 @@ namespace GeoLab
         {
             var page = m_Pages[Page.Trophies];
             foreach (Transform child in page) Destroy(child.gameObject);
-            GeoUI.Image(page, "Fond des trophées", 756f, 490f, 1320f, 820f, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.62f));
+            GeoUI.Image(page, "Fond des trophées", 756f, 490f, 1320f, 820f, GeoUI.RoundedFill, new Color(0.01f, 0.01f, 0.03f, 0.9f));
             GeoUI.GradientTitle(page, "MES TROPHÉES", 56f, 756f, 85f, 900f, 80f);
-            var summary = GeoUI.Text(page, $"{GeoTrophies.Count} trophée(s) sur {GeoTrophies.All.Length}   ·   étoiles : débutant {GeoProgress.TotalStars(false)} / 12, intermédiaire {GeoProgress.TotalStars(true)} / 12",
+            var summary = GeoUI.Text(page, $"{GeoTrophies.Count} trophée{(GeoTrophies.Count > 1 ? "s" : "")} sur {GeoTrophies.All.Length}   ·   étoiles : débutant {GeoProgress.TotalStars(false)} / 12, intermédiaire {GeoProgress.TotalStars(true)} / 12",
                 GeoUI.BodyFont, 22f, 756f, 145f, 1300f, 34f);
             summary.color = QuizColors.Gold;
 
@@ -604,7 +632,7 @@ namespace GeoLab
             {
                 var badge = GeoTrophies.All[i];
                 bool has = GeoTrophies.Has(badge.Id);
-                float x = 340f + (i % 4) * 278f, y = i < 4 ? 470f : 720f;
+                float x = 340f + (i % 4) * 278f, y = i < 4 ? 445f : 700f;
                 var color = has ? badge.Color : new Color(1f, 1f, 1f, 0.12f);
                 GeoUI.Image(page, "Halo du trophée", x, y, 136f, 136f, GeoUI.DiscSprite, new Color(color.r, color.g, color.b, has ? 0.3f : 0.06f));
                 var disc = GeoUI.Image(page, "Trophée " + badge.Name, x, y, 112f, 112f, GeoUI.DiscSprite, has ? color : new Color(0.2f, 0.2f, 0.28f, 1f));
@@ -615,8 +643,17 @@ namespace GeoLab
                 title.color = has ? Color.white : new Color(1f, 1f, 1f, 0.45f);
                 var info = GeoUI.Text(page, badge.Description, GeoUI.BodyFont, 17f, x, y + 128f, 250f, 50f);
                 info.color = new Color(1f, 1f, 1f, has ? 0.8f : 0.45f);
+                // Trophées qui se gagnent petit à petit : où on en est.
+                string progress = has ? "" : GeoTrophies.Progress(badge.Id);
+                if (progress != "")
+                {
+                    var step = GeoUI.Text(page, progress, GeoUI.BodyFont, 18f, x, y + 166f, 200f, 28f);
+                    step.color = QuizColors.Gold;
+                    step.fontStyle = FontStyles.Bold;
+                    step.name = "Progression " + badge.Id;
+                }
             }
-            GeoUI.SecondaryButton(page, "RETOUR", 756f, 920f, 240f, 58f, () => Back(Page.Levels));
+            GeoUI.SecondaryButton(page, "RETOUR", 756f, 932f, 240f, 56f, () => Back(Page.Levels));
         }
 
         /// <summary>Une icône différente pour chaque trophée, dessinée avec des formes simples.</summary>
@@ -680,7 +717,7 @@ namespace GeoLab
             string shoot = Touch ? "Touche la bonne bulle" : Desktop ? "Clique sur la bonne bulle (ou touches 1 à 4)" : "Vise la bonne bulle avec le laser et appuie sur la gâchette";
             return new[]
             {
-                new[] { "CHOISIS UN NIVEAU", "GeoLab a 4 niveaux. Chaque niveau a des thèmes : lignes, polygones, solides, mesures… Touche un thème pour découvrir ses figures en 3D, avec une petite leçon." },
+                new[] { "CHOISIS UN NIVEAU", "GeoLab a 4 niveaux. Chaque niveau a des thèmes : lignes, polygones, solides, mesures… " + Verb("Touche", "Clique sur", "Choisis") + " un thème pour découvrir ses figures en 3D, avec une petite leçon." },
                 new[] { "MANIPULE LES FIGURES", handle + " Les solides (cube, pavé, pyramide, prisme) se déplient aussi en patron." },
                 new[] { "RELÈVE LE DÉFI", $"Chaque niveau finit par un mini-jeu de 6 questions. {shoot} ! Il faut 100 % pour ouvrir le niveau suivant. Besoin d'aide ? Prends un indice." },
                 new[] { "PROGRESSE À TON RYTHME", "Entraîne-toi sans enjeu, mets le défi en pause quand tu veux, gagne des étoiles et des trophées. Sons, musique, vitesse et grand texte se règlent dans Réglages." },
@@ -694,7 +731,7 @@ namespace GeoLab
             var page = m_Pages[Page.Tutorial];
             foreach (Transform child in page) Destroy(child.gameObject);
             m_TutorialDots.Clear();
-            GeoUI.Image(page, "Fond du tutoriel", 756f, 470f, 1320f, 760f, GeoUI.RoundedFill, new Color(0f, 0f, 0f, 0.62f));
+            GeoUI.Image(page, "Fond du tutoriel", 756f, 470f, 1320f, 760f, GeoUI.RoundedFill, new Color(0.01f, 0.01f, 0.03f, 0.9f));
             GeoUI.GradientTitle(page, "BIENVENUE DANS GEOLAB", 52f, 756f, 140f, 1100f, 80f);
             m_TutorialArt = GeoUI.Rect(page, "Illustration", 400f, 460f, 420f, 340f);
             m_TutorialCounter = GeoUI.Text(page, "", GeoUI.BodyFont, 22f, 1000f, 290f, 760f, 34f, TextAlignmentOptions.Left);
@@ -708,9 +745,10 @@ namespace GeoLab
             m_TutorialBody = GeoUI.Text(page, "", GeoUI.BodyFont, 28f, 1000f, 500f, 760f, 220f, TextAlignmentOptions.TopLeft);
             for (int i = 0; i < TutorialCount; i++)
                 m_TutorialDots.Add(GeoUI.Image(page, "Point", 696f + i * 40f, 690f, 20f, 20f, GeoUI.DiscSprite, Color.white));
-            m_TutorialSkip = GeoUI.SecondaryButton(page, "PASSER", 520f, 790f, 300f, 96f, FinishTutorial);
-            m_TutorialBack = GeoUI.SecondaryButton(page, "PRÉCÉDENT", 520f, 790f, 300f, 96f, PreviousTutorialStep);
-            var next = GeoUI.GradientButton(page, "SUIVANT", 990f, 790f, 400f, 96f, 0f, NextTutorialStep);
+            // Deux boutons de même taille, centrés sous le texte.
+            m_TutorialSkip = GeoUI.SecondaryButton(page, "PASSER", 556f, 790f, 360f, 90f, FinishTutorial);
+            m_TutorialBack = GeoUI.SecondaryButton(page, "PRÉCÉDENT", 556f, 790f, 360f, 90f, PreviousTutorialStep);
+            var next = GeoUI.GradientButton(page, "SUIVANT", 956f, 790f, 360f, 90f, 0f, NextTutorialStep);
             m_TutorialNext = next.GetComponentInChildren<TextMeshProUGUI>();
             RefreshTutorial();
             Go(Page.Tutorial);

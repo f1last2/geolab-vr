@@ -21,7 +21,10 @@ namespace GeoLab
         BoxCollider m_Collider;
         Quaternion m_HomeRotation = Quaternion.Euler(10f, -20f, 0f);
         /// <summary>Taille maximale d'une figure (mètres) : elle ne passe ni derrière le panneau ni dans les bulles du défi.</summary>
-        public float maxFigureSize = 0.5f;
+        public float maxFigureSize = 0.55f;
+        /// <summary>Pendant un défi, la figure reste plus petite : elle ne touche jamais les bulles.</summary>
+        public float maxQuizFigureSize = 0.42f;
+        Transform m_Column, m_RingOuter, m_RingInner;
         bool m_Planar;
         float m_Swing, m_CelebrateStart = -10f;
         const float CelebrateTime = 0.8f;
@@ -73,7 +76,9 @@ namespace GeoLab
             column.transform.SetParent(m_Socle, false);
             column.transform.localPosition = new Vector3(0f, 0.5f, 0f);
             column.transform.localScale = new Vector3(0.36f, 0.5f, 0.36f);
-            Paint(column.GetComponent<Renderer>(), face, new Color(0.08f, 0.1f, 0.2f, 0.95f));
+            // Matériau opaque : les étoiles du fond ne se voient plus à travers la colonne.
+            Paint(column.GetComponent<Renderer>(), glow, new Color(0.07f, 0.08f, 0.17f, 1f));
+            m_Column = column.transform;
 
             for (int i = 0; i < 2; i++)
             {
@@ -85,6 +90,7 @@ namespace GeoLab
                 ring.transform.localPosition = new Vector3(0f, i == 0 ? 1.003f : 1.01f, 0f);
                 ring.transform.localScale = i == 0 ? new Vector3(0.38f, 0.004f, 0.38f) : new Vector3(0.355f, 0.004f, 0.355f);
                 Paint(ring.GetComponent<Renderer>(), glow, i == 0 ? GeoUI.Pink : GeoUI.Hex("#0B0E22"));
+                if (i == 0) m_RingOuter = ring.transform; else m_RingInner = ring.transform;
             }
             m_Socle.gameObject.SetActive(false);
         }
@@ -121,7 +127,7 @@ namespace GeoLab
 
             m_Figure = ShapeFactory.Build(id, intermediate, quiz);
             m_Figure.transform.SetParent(m_Holder, false);
-            FitSize(m_Figure);
+            FitSize(m_Figure, quiz ? maxQuizFigureSize : maxFigureSize);
             m_Holder.rotation = m_HomeRotation;
 
             // La zone à attraper suit la taille de la figure.
@@ -130,21 +136,36 @@ namespace GeoLab
                 if (r.GetComponent<TMPro.TMP_Text>() == null && r.GetComponent<TMPro.TMP_SubMesh>() == null) bounds.Encapsulate(r.bounds);
             m_Collider.center = m_Holder.InverseTransformPoint(bounds.center);
             m_Collider.size = Vector3.Max(m_Holder.InverseTransformVector(bounds.size).Abs(), Vector3.one * 0.15f);
+            // Le socle monte jusque sous la figure : elle est posée dessus, pas perdue dans le vide.
+            SetSocleTop(bounds.min.y - 0.06f);
 
             StartCoroutine(PopIn(m_Figure.transform));
             GeoAudio.Play(GeoAudio.Show, 0.5f);
         }
 
         /// <summary>Réduit les grandes figures (droites, grands polygones) pour qu'elles tiennent dans leur zone.</summary>
-        void FitSize(GameObject figure)
+        void FitSize(GameObject figure, float maxSize)
         {
             var bounds = new Bounds(m_Holder.position, Vector3.zero);
             foreach (var r in figure.GetComponentsInChildren<Renderer>())
                 if (r.GetComponent<TMPro.TMP_Text>() == null && r.GetComponent<TMPro.TMP_SubMesh>() == null) bounds.Encapsulate(r.bounds);
             float size = Mathf.Max(bounds.size.x, bounds.size.y);
-            if (size <= maxFigureSize || figure.transform.childCount == 0) return;
-            figure.transform.GetChild(0).localScale *= maxFigureSize / size;
+            if (size <= maxSize || figure.transform.childCount == 0) return;
+            figure.transform.GetChild(0).localScale *= maxSize / size;
         }
+
+        /// <summary>Hauteur du plateau du socle (mètres), entre 0,9 et 1,35.</summary>
+        void SetSocleTop(float top)
+        {
+            top = Mathf.Clamp(top, 0.9f, 1.35f);
+            m_Column.localPosition = new Vector3(0f, top / 2f, 0f);
+            m_Column.localScale = new Vector3(0.36f, top / 2f, 0.36f);
+            m_RingOuter.localPosition = new Vector3(0f, top + 0.003f, 0f);
+            m_RingInner.localPosition = new Vector3(0f, top + 0.01f, 0f);
+        }
+
+        /// <summary>Hauteur actuelle du plateau du socle (pour le test automatique).</summary>
+        public float SocleTop => m_RingInner.position.y;
 
         /// <summary>Remplace le solide par son patron, encore replié (il ressemble au solide).</summary>
         public void ShowNet(string id)
@@ -156,6 +177,7 @@ namespace GeoLab
             m_Figure.transform.SetParent(m_Holder, false);
             m_Collider.center = Vector3.zero;
             m_Collider.size = new Vector3(0.5f, 0.5f, 0.4f);
+            SetSocleTop(home.y - 0.36f);
         }
 
         /// <summary>Déplie (true) ou replie (false) le patron. À plat, il se tourne vers le joueur et ne tourne plus.</summary>

@@ -19,7 +19,7 @@ Chaque niveau se termine par un **mini-jeu** : on joue, et chaque tir répond à
 | Intro et règle du jeu | Bonne réponse : la bulle explose, +146 points |
 |:---:|:---:|
 | ![Intro du mini-jeu](docs/images/defi-intro.jpg) | ![Impact sur la bonne bulle](docs/images/jeu-forain-impact.jpg) |
-| **Mission réussie : niveau suivant débloqué** | **Moins de 100 % : on reprend le niveau** |
+| **Mission réussie : niveau suivant débloqué** | **Moins de 100 % : on relance le défi** |
 | ![Résultat réussi avec étoiles](docs/images/defi-reussi.jpg) | ![Mission à refaire](docs/images/defi-rate.jpg) |
 
 ### Sur chaque écran
@@ -28,7 +28,17 @@ Chaque niveau se termine par un **mini-jeu** : on joue, et chaque tir répond à
 |:---:|:---:|
 | ![Niveaux verrouillés sur téléphone](docs/images/niveaux-verrouilles.jpg) | ![Vue dans le casque](docs/images/vue-casque.jpg) |
 
-### Nouveautés de la version 1.4
+### Nouveautés de la version 1.6
+
+| Après une erreur : recommencer tout de suite | Résultat : la question ratée et sa réponse |
+|:---:|:---:|
+| ![Erreur et bouton Recommencer](docs/images/defi-erreur.jpg) | ![Résultat avec la question à revoir](docs/images/defi-rate.jpg) |
+| **Revoir la leçon, puis relancer le défi** | **Dernière figure : thème suivant** |
+| ![Leçon avec Relancer le défi](docs/images/revoir-la-lecon.jpg) | ![Thème suivant](docs/images/etude-derniere-figure.jpg) |
+| **Météore manqué : le bonus baisse** | **Ordinateur : touches 1 à 4 bien visibles** |
+| ![Météore passé](docs/images/meteore-passe.jpg) | ![Pastilles de touches](docs/images/vue-ordinateur.jpg) |
+
+### Fonctions de la version 1.4
 
 | Indice : deux mauvaises réponses s'effacent | Pause pendant le défi |
 |:---:|:---:|
@@ -103,8 +113,8 @@ Le détail des 35 figures est dans [docs/CONTENU.md](docs/CONTENU.md), et celui 
 
 | Fichier | Pour |
 |---|---|
-| [GeoLab-Android-v1.4.apk](telechargements/GeoLab-Android-v1.4.apk) | Téléphone Android 12 ou plus (64 bits) : application « GeoLab Mobile » |
-| [GeoLab-Quest-v1.4.apk](telechargements/GeoLab-Quest-v1.4.apk) | Casque Meta Quest |
+| [GeoLab-Android-v1.6.apk](telechargements/GeoLab-Android-v1.6.apk) | Téléphone Android 12 ou plus (64 bits) : application « GeoLab Mobile » |
+| [GeoLab-Quest-v1.6.apk](telechargements/GeoLab-Quest-v1.6.apk) | Casque Meta Quest |
 
 Sur la page du fichier, cliquer sur **Download raw file** (icône de téléchargement).
 
@@ -120,7 +130,7 @@ L'APK se crée depuis Unity avec **GeoLab > Exporter l'APK Meta Quest**.
 
 ### Sur un téléphone Android
 
-1. Copier `GeoLab-Android-v1.4.apk` (dossier [telechargements](telechargements)) sur le téléphone.
+1. Copier `GeoLab-Android-v1.6.apk` (dossier [telechargements](telechargements)) sur le téléphone.
 2. L'ouvrir et autoriser l'**installation d'applications inconnues** pour l'application qui l'ouvre (Fichiers, navigateur…).
 3. Lancer **GeoLab Mobile** et tenir le téléphone **à l'horizontale**.
 

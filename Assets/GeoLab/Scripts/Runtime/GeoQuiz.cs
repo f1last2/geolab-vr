@@ -131,13 +131,16 @@ namespace GeoLab
             var pool = Pool(level, intermediate);
             var chosen = new List<Question>();
             var figures = new HashSet<string>();
+            var stems = new HashSet<string>();
             for (int difficulty = 1; difficulty <= 3; difficulty++)
             {
                 var candidates = pool.FindAll(q => q.Difficulty == difficulty);
                 Shuffle(candidates);
                 // Les questions nouvelles d'abord, puis celles dont la figure n'est pas encore prise.
                 candidates.Sort((a, b) => Score(a).CompareTo(Score(b)));
-                int Score(Question q) => (last != null && last.Contains(q.Text) ? 2 : 0) + (figures.Contains(q.FigureId) ? 1 : 0);
+                // Variété : jamais deux questions jumelles dans une partie (même début, comme « Combien de côtés a ce polygone ? ») (8),
+                // puis on évite les questions de la partie précédente (2), puis une figure déjà prise (1).
+                int Score(Question q) => (stems.Contains(Stem(q.Text)) ? 8 : 0) + (last != null && last.Contains(q.Text) ? 2 : 0) + (figures.Contains(q.FigureId) ? 1 : 0);
                 int taken = 0;
                 while (taken < 2 && candidates.Count > 0)
                 {
@@ -146,6 +149,7 @@ namespace GeoLab
                     candidates.RemoveAt(0);
                     chosen.Add(pick);
                     figures.Add(pick.FigureId);
+                    stems.Add(Stem(pick.Text));
                     taken++;
                 }
             }
@@ -154,6 +158,13 @@ namespace GeoLab
                 if (chosen.Count < QuestionCount && !chosen.Contains(q)) chosen.Add(q);
             s_Last[key] = new HashSet<string>(chosen.ConvertAll(q => q.Text));
             return chosen.ToArray();
+        }
+
+        /// <summary>Début d'une question (ses 5 premiers mots) : sert à éviter deux questions jumelles dans une partie.</summary>
+        public static string Stem(string text)
+        {
+            var words = text.ToLowerInvariant().Split(' ');
+            return string.Join(" ", words, 0, Mathf.Min(5, words.Length));
         }
 
         /// <summary>Entraînement : 6 questions au hasard du niveau, de la plus facile à la plus difficile.</summary>

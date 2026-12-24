@@ -145,6 +145,33 @@ namespace GeoLab
             Unlock("explorateur");
         }
 
+        /// <summary>Avancement d'un trophée qui se gagne petit à petit (« 2 / 5 »), vide pour les autres.</summary>
+        public static string Progress(string id)
+        {
+            switch (id)
+            {
+                case "sportif": return $"{Mathf.Min(PracticeCount, 5)} / 5";
+                case "explorateur":
+                {
+                    int studied = 0;
+                    for (int l = 1; l <= GeoProgress.LevelCount; l++) if (PlayerPrefs.GetInt("GeoLab.Etudie" + l, 0) == 1) studied++;
+                    return $"{studied} / {GeoProgress.LevelCount}";
+                }
+                case "champion":
+                {
+                    int best = 0;
+                    foreach (bool intermediate in new[] { false, true })
+                    {
+                        int passed = 0;
+                        for (int l = 1; l <= GeoProgress.LevelCount; l++) if (GeoProgress.IsPassed(l, intermediate)) passed++;
+                        best = Mathf.Max(best, passed);
+                    }
+                    return $"{best} / {GeoProgress.LevelCount}";
+                }
+                default: return "";
+            }
+        }
+
         public static void ResetAll()
         {
             foreach (var badge in All) PlayerPrefs.DeleteKey("GeoLab.Trophee." + badge.Id);

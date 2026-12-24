@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GeoLab
@@ -14,13 +15,13 @@ namespace GeoLab
     {
         const float Size = 240f, CanvasScale = 0.00105f;
 
-        Image m_Glow, m_Disc, m_Ring;
+        Image m_Glow, m_Disc, m_Ring, m_KeyBadge;
         TextMeshProUGUI m_Label, m_Key;
         Button m_Button;
         Vector3 m_Home;
         float m_Phase, m_AppearAt, m_Shake, m_Target = 1f, m_Current, m_MotionScale = 1f;
         Color m_GlowColor = new Color(1f, 0.04f, 0.55f, 0.18f);
-        bool m_Bursting;
+        bool m_Bursting, m_Off;
 
         public bool Interactable { set => m_Button.interactable = value; }
 
@@ -65,20 +66,28 @@ namespace GeoLab
             colors.selectedColor = Color.white;
             colors.disabledColor = Color.white;
             m_Button.colors = colors;
-            m_Button.onClick.AddListener(onClick);
+            // La bulle bouge : elle réagit dès qu'on appuie, sans attendre qu'on relâche dessus.
+            var press = m_Disc.gameObject.AddComponent<BubblePress>();
+            press.Button = m_Button;
+            press.OnPress = onClick;
+            press.OnDisabledPress = () => { if (m_Off && gameObject.activeSelf) { GeoAudio.Play(GeoAudio.Error, 0.25f); m_Shake = 0.25f; } };
             m_Disc.gameObject.AddComponent<HoverGrow>();
 
             float inner = Size - 20f;
             m_Ring = Simple(GeoUI.Image(m_Disc.transform, "Anneau", inner / 2f, inner / 2f, inner, inner, GeoUI.RingSprite, new Color(1f, 1f, 1f, 0.85f)));
-            m_Label = GeoUI.Text(m_Disc.transform, "", GeoUI.BodyFont, 32f, inner / 2f, inner / 2f, inner - 50f, inner - 70f);
+            // Texte large au centre : les mots longs (« perpendiculaires ») restent lisibles.
+            m_Label = GeoUI.Text(m_Disc.transform, "", GeoUI.BodyFont, 32f, inner / 2f, inner / 2f + 4f, inner - 28f, inner - 64f);
             m_Label.fontStyle = FontStyles.Bold;
             m_Label.enableAutoSizing = true;
-            m_Label.fontSizeMin = 17f;
+            m_Label.fontSizeMin = 19f;
             m_Label.fontSizeMax = 40f;
+            m_Label.overflowMode = TextOverflowModes.Overflow;
 
-            // Numéro de la touche du clavier, en haut de la bulle (mode ordinateur).
-            m_Key = GeoUI.Text(m_Disc.transform, "", GeoUI.TechFont, 22f, inner / 2f, 26f, 60f, 30f);
-            m_Key.color = new Color(1f, 1f, 1f, 0.75f);
+            // Touche du clavier (mode ordinateur) : une pastille bien visible en haut à gauche de la bulle.
+            m_KeyBadge = Simple(GeoUI.Image(root, "Pastille de touche", 36f, 36f, 84f, 84f, GeoUI.DiscSprite, new Color(0.07f, 0.04f, 0.16f, 1f)));
+            Simple(GeoUI.Image(m_KeyBadge.transform, "Contour", 42f, 42f, 84f, 84f, GeoUI.RingSprite, QuizColors.Gold));
+            m_Key = GeoUI.Text(m_KeyBadge.transform, "", GeoUI.BodyFont, 46f, 42f, 44f, 80f, 70f);
+            m_Key.color = QuizColors.Gold;
             m_Key.fontStyle = FontStyles.Bold;
         }
 
@@ -94,6 +103,8 @@ namespace GeoLab
             gameObject.SetActive(true);
             m_Label.text = text;
             m_Key.text = key;
+            m_KeyBadge.gameObject.SetActive(!string.IsNullOrEmpty(key));
+            m_KeyBadge.color = new Color(0.07f, 0.04f, 0.16f, 1f);
             m_Disc.sprite = GeoUI.BubbleSprite;
             m_Disc.color = Color.white;
             m_Ring.color = new Color(1f, 1f, 1f, 0.85f);
@@ -105,6 +116,7 @@ namespace GeoLab
             m_MotionScale = 1f;
             m_Shake = 0f;
             m_Bursting = false;
+            m_Off = false;
             m_Button.interactable = true;
         }
 
@@ -131,12 +143,23 @@ namespace GeoLab
         /// <summary>Les autres bulles s'effacent un peu.</summary>
         public void Dim()
         {
+            m_KeyBadge.color = new Color(0.07f, 0.04f, 0.16f, 0.3f);
             m_Disc.color = new Color(1f, 1f, 1f, 0.25f);
             m_Ring.color = new Color(1f, 1f, 1f, 0.2f);
             m_Glow.color = Color.clear;
             m_Label.color = new Color(1f, 1f, 1f, 0.35f);
             m_Target = 0.8f;
         }
+
+        /// <summary>Indice : la bulle s'éteint et ne peut plus être choisie.</summary>
+        public void SwitchOff()
+        {
+            Dim();
+            m_Button.interactable = false;
+            m_Off = true;
+        }
+
+        public bool Off => m_Off;
 
         void Paint(Color color)
         {
@@ -175,6 +198,29 @@ namespace GeoLab
             }
             transform.position = m_Home + offset;
             transform.localScale = Vector3.one * CanvasScale * Mathf.Max(m_Current, 0f) * m_MotionScale;
+        }
+    }
+
+    /// <summary>Appui sur une bulle : compte dès l'appui (souris, doigt ou gâchette). Un simple « clic » marche aussi.</summary>
+    public class BubblePress : MonoBehaviour, IPointerDownHandler, IPointerClickHandler
+    {
+        public Button Button;
+        public UnityAction OnPress, OnDisabledPress;
+        float m_PressedAt = -10f;
+
+        public void OnPointerDown(PointerEventData eventData) => Fire();
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (Time.unscaledTime - m_PressedAt < 0.6f) return;
+            Fire();
+        }
+
+        void Fire()
+        {
+            m_PressedAt = Time.unscaledTime;
+            if (Button != null && !Button.interactable) { OnDisabledPress?.Invoke(); return; }
+            OnPress?.Invoke();
         }
     }
 }

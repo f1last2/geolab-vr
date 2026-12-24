@@ -27,7 +27,7 @@ public static class GeoLabSetup
 {
     const string Report = "Logs/geolab.txt";
     /// <summary>Version affichée de l'application (Android : versionName).</summary>
-    const string AppVersion = "1.5";
+    const string AppVersion = "1.6";
     const string ScenePath = "Assets/GeoLab/Scenes/GeoLab.unity";
     const string ResourceFolder = "Assets/GeoLab/Resources/GeoLab";
 
@@ -126,7 +126,8 @@ public static class GeoLabSetup
         face.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
         face.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
         face.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-        face.SetFloat("_Smoothness", 0.7f);
+        // Peu brillant : aucune face ne devient toute blanche sous la lumière.
+        face.SetFloat("_Smoothness", 0.4f);
         face.SetOverrideTag("RenderType", "Transparent");
         face.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         face.renderQueue = (int)RenderQueue.Transparent;

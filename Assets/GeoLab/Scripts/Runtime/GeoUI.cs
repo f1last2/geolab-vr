@@ -181,7 +181,7 @@ namespace GeoLab
         // - principal : rempli du dégradé de la maquette (action principale de l'écran) ;
         // - secondaire : fond sombre et contour du même dégradé (retour, options, autres choix).
 
-        public static readonly Color SecondaryFillColor = new Color(0.07f, 0.05f, 0.14f, 0.92f);
+        public static readonly Color SecondaryFillColor = new Color(0.07f, 0.05f, 0.14f, 1f);
 
         /// <summary>Fond plein des boutons secondaires (même forme que le dégradé).</summary>
         public static Sprite ButtonFill => s_ButtonFill != null ? s_ButtonFill : s_ButtonFill = RoundedSprite(256, 64, 14f, 0f, _ => Color.white);
